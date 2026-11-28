@@ -7,7 +7,7 @@
   "arrowParens": "avoid",
   "trailingComma": "es5",
   "semi": false,
-  "useTabs": true,
+  "useTabs": false,
   "singleQuote": true,
   "bracketSpacing": true,
   "jsxSingleQuote": true,

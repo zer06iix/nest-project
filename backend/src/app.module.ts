@@ -15,6 +15,16 @@ import { ProductsModule } from './api/v1/products/products.module';
 import { StoresModule } from './api/v1/stores/stores.module';
 import { CartModule } from 'api/v1/cart/cart.module';
 import { CheckoutModule } from 'api/v1/checkout/checkout.module';
+import { SellersModule } from './api/v1/sellers/sellers.module';
+import { AdminsModule } from './api/v1/admins/admins.module';
+import { SellerApplicationsModule } from './api/v1/seller-applications/seller-applications.module';
+import { OffersModule } from './api/v1/offers/offers.module';
+import { ContentModule } from './api/v1/content/content.module';
+import { ReviewsModule } from './api/v1/reviews/reviews.module';
+import { SettingsModule } from './api/v1/settings/settings.module';
+import { AuditLogsModule } from './api/v1/audit-logs/audit-logs.module';
+import { DashboardModule } from './api/v1/dashboard/dashboard.module';
+import { AnalyticsModule } from './api/v1/analytics/analytics.module';
 
 @Module({
 	imports: [
@@ -54,6 +64,16 @@ import { CheckoutModule } from 'api/v1/checkout/checkout.module';
 		StoresModule,
 		CartModule,
 		CheckoutModule,
+		SellersModule,
+		AdminsModule,
+		SellerApplicationsModule,
+		OffersModule,
+		ContentModule,
+		ReviewsModule,
+		SettingsModule,
+		AuditLogsModule,
+		DashboardModule,
+		AnalyticsModule,
 	],
 })
 export class AppModule {
