@@ -2,10 +2,6 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { AuthProvider } from '@/lib/auth'
-import { Inter } from 'next/font/google'
-import { cn } from '@/lib/utils'
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
 
 export const metadata: Metadata = {
   title: 'روک‌تین | مقایسه قیمت و فروشگاه‌های آنلاین',
@@ -34,7 +30,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang='fa'
       dir='rtl'
-      className={cn('font-sans', inter.variable)}
     >
       <body className='antialiased'>
         <AuthProvider>{children}</AuthProvider>

@@ -1,0 +1,150 @@
+/* IRANSansX (Pro) — webfont @font-face */
+@font-face {
+  font-family: 'IRANSansX';
+  font-style: normal;
+  font-weight: 100;
+  src: url('/fonts/iransansx/IRANSansX-Thin.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansX-Thin.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansX';
+  font-style: normal;
+  font-weight: 200;
+  src: url('/fonts/iransansx/IRANSansX-UltraLight.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansX-UltraLight.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansX';
+  font-style: normal;
+  font-weight: 300;
+  src: url('/fonts/iransansx/IRANSansX-Light.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansX-Light.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansX';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/iransansx/IRANSansX-Regular.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansX-Regular.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansX';
+  font-style: normal;
+  font-weight: 500;
+  src: url('/fonts/iransansx/IRANSansX-Medium.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansX-Medium.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansX';
+  font-style: normal;
+  font-weight: 600;
+  src: url('/fonts/iransansx/IRANSansX-DemiBold.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansX-DemiBold.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansX';
+  font-style: normal;
+  font-weight: 700;
+  src: url('/fonts/iransansx/IRANSansX-Bold.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansX-Bold.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansX';
+  font-style: normal;
+  font-weight: 800;
+  src: url('/fonts/iransansx/IRANSansX-ExtraBold.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansX-ExtraBold.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansX';
+  font-style: normal;
+  font-weight: 900;
+  src: url('/fonts/iransansx/IRANSansX-Black.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansX-Black.woff') format('woff');
+}
+
+/* Variable font — single file covering all weights (modern browsers) */
+@font-face {
+  font-family: 'IRANSansXV';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url('/fonts/iransansx/IRANSansXV.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansXV.woff') format('woff');
+}
+
+/* Farsi numerals variant — Arabic-shaped digits */
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 100;
+  src: url('/fonts/iransansx/IRANSansXFaNum-Thin.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansXFaNum-Thin.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 200;
+  src: url('/fonts/iransansx/IRANSansXFaNum-UltraLight.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansXFaNum-UltraLight.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 300;
+  src: url('/fonts/iransansx/IRANSansXFaNum-Light.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansXFaNum-Light.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/iransansx/IRANSansXFaNum-Regular.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansXFaNum-Regular.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 500;
+  src: url('/fonts/iransansx/IRANSansXFaNum-Medium.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansXFaNum-Medium.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 600;
+  src: url('/fonts/iransansx/IRANSansXFaNum-DemiBold.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansXFaNum-DemiBold.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 700;
+  src: url('/fonts/iransansx/IRANSansXFaNum-Bold.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansXFaNum-Bold.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 800;
+  src: url('/fonts/iransansx/IRANSansXFaNum-ExtraBold.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansXFaNum-ExtraBold.woff') format('woff');
+}
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 900;
+  src: url('/fonts/iransansx/IRANSansXFaNum-Black.woff2') format('woff2'),
+       url('/fonts/iransansx/IRANSansXFaNum-Black.woff') format('woff');
+}
+
+/* Global application of IRANSansX across the whole app */
+html {
+  font-family: 'IRANSansX', 'IRANSansXV', sans-serif;
+}
+body {
+  font-family: 'IRANSansX', 'IRANSansXV', sans-serif;
+  direction: rtl;
+}
+button, input, select, textarea {
+  font-family: inherit;
+}
