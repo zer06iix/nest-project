@@ -15,44 +15,45 @@ import { OverviewHeader } from './overview-header'
 import { OverviewSkeleton } from './overview-skeleton'
 import { TopShopsCard } from './top-shops-card'
 
-const EMPTY_STATS: RealStats = {
-  sellers: 0,
-  activeSellers: 0,
-  pendingSellerApplications: 0,
-  activeOffers: 0,
-  pendingReviews: 0,
-}
+type Status = 'loading' | 'ready' | 'failed'
 
 export function OverviewPage() {
   const { user } = useAuth()
   const [range, setRange] = useState<RangeKey>('30d')
   const [stats, setStats] = useState<RealStats | null>(null)
-  const [failed, setFailed] = useState(false)
+  const [status, setStatus] = useState<Status>('loading')
 
   useEffect(() => {
     fetchDashboardStats()
-      .then(setStats)
+      .then(s => {
+        setStats(s)
+        setStatus('ready')
+      })
       .catch(() => {
-        setFailed(true)
-        setStats(EMPTY_STATS)
+        setStats(null)
+        setStatus('failed')
       })
   }, [])
 
-  const data = useMemo(() => (stats ? buildOverview(range, stats) : null), [range, stats])
-  const pending = data?.attention.reduce((sum, item) => sum + item.count, 0) ?? 0
+  const data = useMemo(
+    () => (status === 'loading' ? null : buildOverview(range, stats)),
+    [range, stats, status]
+  )
+  const pending = data?.attention.reduce((sum, item) => sum + (item.demo ? 0 : item.count), 0) ?? 0
   const name = user?.fullName?.split(' ')[0] || 'مدیر'
 
   return (
     <AdminFrame title='نمای کلی'>
       <DirectionProvider direction='rtl'>
         <div className='min-h-[calc(100vh-57px)] bg-[#faf6f4] text-[#241d20]'>
-          <div className='mx-auto flex max-w-[1500px] flex-col gap-5 px-4 py-6 md:px-7 md:py-8'>
-            {failed && (
+          <div className='mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 md:px-8 md:py-8'>
+            {status === 'failed' && (
               <p
                 role='alert'
-                className='rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive'
+                className='rounded-xl bg-destructive/10 px-4 py-3 text-sm leading-6 text-destructive'
               >
-                دریافت آمار ناموفق بود؛ اعداد واقعی در دسترس نیستند.
+                دریافت آمار واقعی ناموفق بود. کارت‌های بدون عدد در دسترس نیستند و بخش‌های دارای
+                برچسب «نمونه» داده نمایشی هستند.
               </p>
             )}
 
@@ -63,12 +64,13 @@ export function OverviewPage() {
                 <OverviewHeader
                   name={name}
                   pending={pending}
+                  available={status === 'ready'}
                   health={data.health}
                   range={range}
                   onRangeChange={setRange}
                 />
 
-                <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'>
+                <div className='grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5'>
                   {data.kpis.map(kpi => (
                     <div
                       key={kpi.key}
@@ -81,7 +83,7 @@ export function OverviewPage() {
 
                 <AttentionStrip items={data.attention} />
 
-                <div className='grid gap-5 lg:grid-cols-5'>
+                <div className='grid items-start gap-6 lg:grid-cols-5'>
                   <GrowthCard
                     range={range}
                     growth={data.growth}
@@ -93,7 +95,7 @@ export function OverviewPage() {
                   />
                 </div>
 
-                <div className='grid gap-5 lg:grid-cols-2'>
+                <div className='grid items-start gap-6 lg:grid-cols-2'>
                   <ActivityCard items={data.activity} />
                   <TopShopsCard shops={data.shops} />
                 </div>

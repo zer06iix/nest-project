@@ -1,5 +1,14 @@
 export const CARD = 'rounded-2xl border border-[#eadfdb] bg-white shadow-none'
 
+export const HEAD_PAD = 'p-5 pb-0 md:p-6 md:pb-0'
+export const BODY_PAD = 'p-5 pt-4 md:p-6 md:pt-4'
+
+export const TITLE = 'text-base font-bold text-[#241d20]'
+export const SUBTITLE = 'mt-1 text-[13px] leading-5 text-[#6b6065]'
+export const INK = 'text-[#241d20]'
+export const SUB = 'text-[#5f5559]'
+export const MUTED = 'text-[#7a6f74]'
+
 export const TONE: Record<string, string> = {
   blue: '#4f6fb5',
   orange: '#d9903d',

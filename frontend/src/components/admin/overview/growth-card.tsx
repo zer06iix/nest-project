@@ -21,7 +21,8 @@ import {
   type RangeKey,
 } from '@/lib/overview-data'
 import { cn } from '@/lib/utils'
-import { CARD } from './theme'
+import { DemoBadge } from './demo-badge'
+import { BODY_PAD, CARD, HEAD_PAD, SUBTITLE, TITLE } from './theme'
 import { TrendPill } from './trend-pill'
 
 const METRICS: { value: GrowthMetric; label: string; unit: string }[] = [
@@ -29,6 +30,8 @@ const METRICS: { value: GrowthMetric; label: string; unit: string }[] = [
   { value: 'shops', label: 'فروشگاه‌ها', unit: 'فروشگاه جدید' },
   { value: 'clicks', label: 'کلیک خروجی', unit: 'کلیک خروجی' },
 ]
+
+const TICK = { fontSize: 12, fill: '#5f5559' }
 
 export function GrowthCard({
   range,
@@ -46,11 +49,16 @@ export function GrowthCard({
   const summary = METRICS.map(m => `${m.label} ${fmtPct(growth[m.value].delta)}`).join('، ')
 
   return (
-    <Card className={cn(CARD, 'gap-0 p-0', className)}>
-      <CardHeader className='flex flex-col gap-3 p-4 pb-0 md:flex-row md:items-start md:justify-between md:p-5 md:pb-0'>
+    <Card className={cn(CARD, className)}>
+      <CardHeader
+        className={cn('flex flex-col gap-3 md:flex-row md:items-start md:justify-between', HEAD_PAD)}
+      >
         <div>
-          <CardTitle className='text-[15px] font-extrabold text-[#241d20]'>رشد بازار</CardTitle>
-          <CardDescription className='mt-1 text-xs leading-5 text-[#8a7e82]'>
+          <div className='flex items-center gap-2'>
+            <CardTitle className={TITLE}>رشد بازار</CardTitle>
+            <DemoBadge />
+          </div>
+          <CardDescription className={SUBTITLE}>
             {phrase}: {summary}
           </CardDescription>
         </div>
@@ -61,16 +69,30 @@ export function GrowthCard({
         />
       </CardHeader>
 
-      <CardContent className='p-4 pt-4 md:p-5 md:pt-4'>
+      <CardContent className={BODY_PAD}>
         <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
           <span className='text-3xl font-extrabold leading-none tabular-nums text-[#241d20]'>
             {fmt(series.total)}
           </span>
-          <span className='text-[13px] text-[#6f6468]'>{active.unit}</span>
+          <span className='text-sm text-[#5f5559]'>{active.unit}</span>
           <TrendPill delta={series.delta} />
         </div>
 
-        <div className='mt-4 h-64'>
+        <div className='mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-[#5f5559]'>
+          <div className='flex items-center gap-4'>
+            <span className='flex items-center gap-1.5'>
+              <i className='block h-0.5 w-5 rounded bg-[#a52f47]' />
+              دوره جاری
+            </span>
+            <span className='flex items-center gap-1.5'>
+              <i className='block w-5 border-t-2 border-dashed border-[#b9a9a4]' />
+              دوره قبل
+            </span>
+          </div>
+          <span>محور عمودی: تعداد {active.unit}</span>
+        </div>
+
+        <div className='mt-3 h-64'>
           <ResponsiveContainer
             width='100%'
             height='100%'
@@ -111,14 +133,14 @@ export function GrowthCard({
                 tickLine={false}
                 interval='preserveStartEnd'
                 minTickGap={28}
-                tick={{ fontSize: 11, fill: '#8a7e82' }}
+                tick={TICK}
               />
               <YAxis
                 orientation='right'
                 axisLine={false}
                 tickLine={false}
-                width={48}
-                tick={{ fontSize: 11, fill: '#8a7e82' }}
+                width={52}
+                tick={TICK}
                 tickFormatter={v => fmt(Number(v))}
               />
               <Tooltip
@@ -128,7 +150,7 @@ export function GrowthCard({
                   borderRadius: 12,
                   border: '1px solid #eadfdb',
                   boxShadow: 'none',
-                  fontSize: 12,
+                  fontSize: 13,
                 }}
               />
               <Area

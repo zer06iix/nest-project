@@ -87,14 +87,21 @@ function growthSeries(range: RangeKey, metric: GrowthMetric): GrowthSeries {
 export type Kpi = {
   key: string
   label: string
-  value: number
+  value: number | null
   secondary?: string
   delta: number | null
   good: 'up' | 'down'
   href: string
+  demo?: boolean
 }
 
-export type AttentionItem = { key: string; count: number; label: string; href: string }
+export type AttentionItem = {
+  key: string
+  count: number
+  label: string
+  href: string
+  demo?: boolean
+}
 
 export type ActivityItem = {
   id: string
@@ -109,7 +116,9 @@ export type ActivityItem = {
 
 export type CategoryRow = { name: string; products: number; clicks: number }
 export type ShopRow = { name: string; clicks: number; products: number; growth: number }
-export type Health = { ok: boolean; label: string; syncedAgo: string }
+
+export type HealthState = { ok: boolean; label: string }
+export type Health = { platform: HealthState; analytics: HealthState; syncedAgo: string }
 
 export type RealStats = {
   sellers: number
@@ -147,51 +156,137 @@ const SHOPS: ShopRow[] = [
   { name: 'موبایل ۱۴۰', clicks: 74000, products: 7300, growth: 31 },
 ]
 
-export function buildOverview(range: RangeKey, stats: RealStats): OverviewData {
+const ACTIVITY: ActivityItem[] = [
+  {
+    id: 'a1',
+    title: 'کاربر جدید ثبت‌نام کرد',
+    desc: 'سارا محمدی به روک‌تین پیوست',
+    time: '۲ دقیقه پیش',
+    kind: 'user',
+    important: false,
+    tone: 'blue',
+    href: ROUTES.users,
+  },
+  {
+    id: 'a2',
+    title: 'درخواست فروشگاه جدید',
+    desc: 'فروشگاه دیجیتال آریا منتظر بررسی است',
+    time: '۱۸ دقیقه پیش',
+    kind: 'shop',
+    important: true,
+    tone: 'orange',
+    href: ROUTES.applications,
+  },
+  {
+    id: 'a3',
+    title: 'تغییر قیمت شناسایی شد',
+    desc: 'قیمت Galaxy A56 در ۳ فروشگاه تغییر کرد',
+    time: '۴۵ دقیقه پیش',
+    kind: 'price',
+    important: true,
+    tone: 'red',
+    href: ROUTES.priceHistory,
+  },
+  {
+    id: 'a4',
+    title: 'محصول جدید ثبت شد',
+    desc: 'MacBook Air M3 به کاتالوگ اضافه شد',
+    time: '۱ ساعت پیش',
+    kind: 'product',
+    important: false,
+    tone: 'green',
+    href: ROUTES.products,
+  },
+  {
+    id: 'a5',
+    title: 'فروشگاه تأیید شد',
+    desc: 'تکنولایف نشان تأیید را دریافت کرد',
+    time: '۲ ساعت پیش',
+    kind: 'shop',
+    important: false,
+    tone: 'purple',
+    href: ROUTES.shops,
+  },
+  {
+    id: 'a6',
+    title: 'نظر جدید ثبت شد',
+    desc: 'یک نظر درباره AirPods Pro 2 منتظر تأیید است',
+    time: '۳ ساعت پیش',
+    kind: 'product',
+    important: false,
+    tone: 'orange',
+    href: ROUTES.reviews,
+  },
+  {
+    id: 'a7',
+    title: 'پیشنهاد جدید ثبت شد',
+    desc: 'ایمالز قیمت iPhone 15 Pro Max را به‌روزرسانی کرد',
+    time: '۴ ساعت پیش',
+    kind: 'price',
+    important: false,
+    tone: 'red',
+    href: ROUTES.offers,
+  },
+  {
+    id: 'a8',
+    title: 'کاربر جدید ثبت‌نام کرد',
+    desc: 'علی احمدی به روک‌تین پیوست',
+    time: '۵ ساعت پیش',
+    kind: 'user',
+    important: false,
+    tone: 'blue',
+    href: ROUTES.users,
+  },
+]
+
+export function buildOverview(range: RangeKey, stats: RealStats | null): OverviewData {
   const growth = {
     users: growthSeries(range, 'users'),
     shops: growthSeries(range, 'shops'),
     clicks: growthSeries(range, 'clicks'),
   }
   const s = SEED[range]
+  const live = stats !== null
 
   return {
     health: {
-      ok: true,
-      label: 'همه سامانه‌ها پایدار هستند',
+      platform: { ok: true, label: 'پایدار' },
+      analytics: live
+        ? { ok: true, label: 'در دسترس' }
+        : { ok: false, label: 'در دسترس نیست' },
       syncedAgo: 'آخرین به‌روزرسانی قیمت ۴ دقیقه پیش',
     },
     kpis: [
       {
         key: 'sellers',
         label: 'فروشندگان فعال',
-        value: stats.activeSellers,
-        secondary: `از ${fmt(stats.sellers)} فروشنده`,
-        delta: 3 + rnd(s, 1) * 10,
+        value: live ? stats.activeSellers : null,
+        secondary: live ? `از ${fmt(stats.sellers)} فروشنده` : undefined,
+        delta: live ? 3 + rnd(s, 1) * 10 : null,
         good: 'up',
         href: ROUTES.sellers,
       },
       {
         key: 'applications',
         label: 'درخواست‌های فروشگاه در انتظار',
-        value: stats.pendingSellerApplications,
-        delta: stats.pendingSellerApplications ? -10 + rnd(s, 2) * 30 : null,
+        value: live ? stats.pendingSellerApplications : null,
+        delta: live && stats.pendingSellerApplications ? -10 + rnd(s, 2) * 30 : null,
         good: 'down',
         href: ROUTES.applications,
       },
       {
         key: 'reviews',
         label: 'نظرات در انتظار تأیید',
-        value: stats.pendingReviews,
-        delta: stats.pendingReviews ? -10 + rnd(s, 3) * 30 : null,
+        value: live ? stats.pendingReviews : null,
+        delta: live && stats.pendingReviews ? -10 + rnd(s, 3) * 30 : null,
         good: 'down',
         href: ROUTES.reviews,
       },
       {
         key: 'offers',
         label: 'تخفیف‌های فعال',
-        value: stats.activeOffers,
-        delta: 2 + rnd(s, 4) * 12,
+        value: live ? stats.activeOffers : null,
+        delta: live ? 2 + rnd(s, 4) * 12 : null,
         good: 'up',
         href: ROUTES.offers,
       },
@@ -203,83 +298,40 @@ export function buildOverview(range: RangeKey, stats: RealStats): OverviewData {
         delta: 4 + rnd(s, 5) * 10,
         good: 'up',
         href: ROUTES.products,
+        demo: true,
       },
     ],
     attention: [
       {
         key: 'apps',
-        count: stats.pendingSellerApplications,
+        count: live ? stats.pendingSellerApplications : 0,
         label: 'درخواست فروشگاه در انتظار بررسی',
         href: ROUTES.applications,
       },
       {
         key: 'reviews',
-        count: stats.pendingReviews,
+        count: live ? stats.pendingReviews : 0,
         label: 'نظر در انتظار تأیید',
         href: ROUTES.reviews,
       },
-      { key: 'reported', count: 3, label: 'محصول گزارش‌شده', href: ROUTES.products },
+      {
+        key: 'reported',
+        count: 3,
+        label: 'محصول گزارش‌شده',
+        href: ROUTES.products,
+        demo: true,
+      },
       {
         key: 'prices',
         count: 7,
         label: 'تغییر قیمت غیرعادی در ۲۴ ساعت گذشته',
         href: ROUTES.priceHistory,
+        demo: true,
       },
     ],
     growth,
     categories: CATEGORIES,
     shops: SHOPS,
-    activity: [
-      {
-        id: 'a1',
-        title: 'کاربر جدید ثبت‌نام کرد',
-        desc: 'سارا محمدی به روک‌تین پیوست',
-        time: '۲ دقیقه پیش',
-        kind: 'user',
-        important: false,
-        tone: 'blue',
-        href: ROUTES.users,
-      },
-      {
-        id: 'a2',
-        title: 'درخواست فروشگاه جدید',
-        desc: 'فروشگاه دیجیتال آریا منتظر بررسی است',
-        time: '۱۸ دقیقه پیش',
-        kind: 'shop',
-        important: true,
-        tone: 'orange',
-        href: ROUTES.applications,
-      },
-      {
-        id: 'a3',
-        title: 'تغییر قیمت شناسایی شد',
-        desc: 'قیمت Galaxy A56 در ۳ فروشگاه تغییر کرد',
-        time: '۴۵ دقیقه پیش',
-        kind: 'price',
-        important: true,
-        tone: 'red',
-        href: ROUTES.priceHistory,
-      },
-      {
-        id: 'a4',
-        title: 'محصول جدید ثبت شد',
-        desc: 'MacBook Air M3 به کاتالوگ اضافه شد',
-        time: '۱ ساعت پیش',
-        kind: 'product',
-        important: false,
-        tone: 'green',
-        href: ROUTES.products,
-      },
-      {
-        id: 'a5',
-        title: 'فروشگاه تأیید شد',
-        desc: 'تکنولایف نشان تأیید را دریافت کرد',
-        time: '۲ ساعت پیش',
-        kind: 'shop',
-        important: false,
-        tone: 'purple',
-        href: ROUTES.shops,
-      },
-    ],
+    activity: ACTIVITY,
   }
 }

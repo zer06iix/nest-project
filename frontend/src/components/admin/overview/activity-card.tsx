@@ -6,7 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Segmented } from '@/components/admin/shared/segmented'
 import { ROUTES, type ActivityItem } from '@/lib/overview-data'
 import { cn } from '@/lib/utils'
-import { CARD, TONE } from './theme'
+import { DemoBadge } from './demo-badge'
+import { BODY_PAD, CARD, HEAD_PAD, SUBTITLE, TITLE, TONE } from './theme'
 
 type Filter = 'all' | 'important' | 'shop' | 'product'
 
@@ -29,25 +30,24 @@ export function ActivityCard({ items, className }: { items: ActivityItem[]; clas
   const shown = items.filter(item => matches(item, filter))
 
   return (
-    <Card className={cn(CARD, 'gap-0 p-0', className)}>
-      <CardHeader className='flex flex-row items-start justify-between gap-3 p-4 pb-0 md:p-5 md:pb-0'>
+    <Card className={cn(CARD, className)}>
+      <CardHeader className={cn('flex flex-row items-start justify-between gap-3', HEAD_PAD)}>
         <div>
-          <CardTitle className='text-[15px] font-extrabold text-[#241d20]'>
-            فعالیت‌های اخیر
-          </CardTitle>
-          <CardDescription className='mt-1 text-xs text-[#8a7e82]'>
-            رویدادهای مهم پلتفرم
-          </CardDescription>
+          <div className='flex items-center gap-2'>
+            <CardTitle className={TITLE}>فعالیت‌های اخیر</CardTitle>
+            <DemoBadge />
+          </div>
+          <CardDescription className={SUBTITLE}>رویدادهای مهم پلتفرم</CardDescription>
         </div>
         <Link
           href={ROUTES.auditLogs}
-          className='text-xs font-bold text-[#a52f47] hover:underline'
+          className='text-[13px] font-bold text-[#a52f47] hover:underline'
         >
           مشاهده همه
         </Link>
       </CardHeader>
 
-      <CardContent className='p-4 pt-4 md:p-5 md:pt-4'>
+      <CardContent className={BODY_PAD}>
         <Segmented
           value={filter}
           onChange={setFilter}
@@ -55,11 +55,11 @@ export function ActivityCard({ items, className }: { items: ActivityItem[]; clas
         />
 
         {shown.length === 0 ? (
-          <p className='py-8 text-center text-sm text-[#8a7e82]'>
+          <p className='py-8 text-center text-sm text-[#6b6065]'>
             فعالیتی با این فیلتر وجود ندارد.
           </p>
         ) : (
-          <ul className='mt-2'>
+          <ul className='mt-3'>
             {shown.map(item => (
               <li
                 key={item.id}
@@ -67,17 +67,17 @@ export function ActivityCard({ items, className }: { items: ActivityItem[]; clas
               >
                 <Link
                   href={item.href}
-                  className='flex items-start gap-3 rounded-lg px-1 py-3 outline-none transition-colors hover:bg-[#faf6f4] focus-visible:ring-3 focus-visible:ring-[#a52f47]/30'
+                  className='flex items-center gap-3 rounded-lg px-1 py-3 outline-none transition-colors hover:bg-[#faf6f4] focus-visible:ring-3 focus-visible:ring-[#a52f47]/30'
                 >
                   <span
-                    className='mt-2 size-2 shrink-0 rounded-full'
+                    className='size-2.5 shrink-0 rounded-full'
                     style={{ background: TONE[item.tone] }}
                   />
                   <span className='min-w-0 flex-1'>
                     <b className='block text-sm font-bold text-[#241d20]'>{item.title}</b>
-                    <span className='text-xs leading-5 text-[#8a7e82]'>{item.desc}</span>
+                    <span className='block text-[13px] leading-5 text-[#6b6065]'>{item.desc}</span>
                   </span>
-                  <time className='shrink-0 pt-0.5 text-xs text-[#a89da1]'>{item.time}</time>
+                  <time className='shrink-0 text-xs text-[#7a6f74]'>{item.time}</time>
                 </Link>
               </li>
             ))}

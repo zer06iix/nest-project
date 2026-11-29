@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Segmented } from '@/components/admin/shared/segmented'
 import { faDigits, fmt, fmtCompact, percentsSumTo100, type CategoryRow } from '@/lib/overview-data'
 import { cn } from '@/lib/utils'
-import { CARD, CATEGORY_COLORS } from './theme'
+import { DemoBadge } from './demo-badge'
+import { BODY_PAD, CARD, CATEGORY_COLORS, HEAD_PAD, SUBTITLE, TITLE } from './theme'
 
 type By = 'products' | 'clicks'
 
@@ -22,11 +23,14 @@ export function CategoryCard({ rows, className }: { rows: CategoryRow[]; classNa
   }, [rows, by])
 
   return (
-    <Card className={cn(CARD, 'gap-0 p-0', className)}>
-      <CardHeader className='flex flex-row items-start justify-between gap-3 p-4 pb-0 md:p-5 md:pb-0'>
+    <Card className={cn(CARD, className)}>
+      <CardHeader className={cn('flex flex-row items-start justify-between gap-3', HEAD_PAD)}>
         <div>
-          <CardTitle className='text-[15px] font-extrabold text-[#241d20]'>دسته‌بندی‌ها</CardTitle>
-          <CardDescription className='mt-1 text-xs text-[#8a7e82]'>
+          <div className='flex items-center gap-2'>
+            <CardTitle className={TITLE}>دسته‌بندی‌ها</CardTitle>
+            <DemoBadge />
+          </div>
+          <CardDescription className={SUBTITLE}>
             {by === 'products' ? 'سهم از تعداد محصولات' : 'سهم از کلیک خروجی'}
           </CardDescription>
         </div>
@@ -40,7 +44,7 @@ export function CategoryCard({ rows, className }: { rows: CategoryRow[]; classNa
         />
       </CardHeader>
 
-      <CardContent className='p-4 pt-5 md:p-5 md:pt-5'>
+      <CardContent className={BODY_PAD}>
         <div className='flex h-3 w-full gap-0.5 overflow-hidden rounded-full'>
           {slices.map((s, i) => (
             <span
@@ -51,21 +55,21 @@ export function CategoryCard({ rows, className }: { rows: CategoryRow[]; classNa
           ))}
         </div>
 
-        <ul className='mt-5 space-y-3'>
+        <ul className='mt-5 space-y-3.5'>
           {slices.map((s, i) => (
             <li
               key={s.name}
-              className='flex items-center gap-3 text-sm'
+              className='grid grid-cols-[0.625rem_minmax(0,1fr)_6.5rem_2.75rem] items-center gap-3 text-sm'
             >
               <span
-                className='size-2.5 shrink-0 rounded-full'
+                className='size-2.5 rounded-full'
                 style={{ background: CATEGORY_COLORS[i] }}
               />
-              <span className='flex-1 text-[#3a2f33]'>{s.name}</span>
-              <span className='text-xs text-[#8a7e82]'>
+              <span className='truncate text-[#3a2f33]'>{s.name}</span>
+              <span className='text-end text-[13px] tabular-nums text-[#6b6065]'>
                 {by === 'products' ? `${fmt(s.value)} محصول` : `${fmtCompact(s.value)} کلیک`}
               </span>
-              <b className='w-10 text-end font-extrabold tabular-nums text-[#241d20]'>
+              <b className='text-end font-extrabold tabular-nums text-[#241d20]'>
                 {faDigits(s.pct)}٪
               </b>
             </li>

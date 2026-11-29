@@ -6,7 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Segmented } from '@/components/admin/shared/segmented'
 import { ROUTES, faDigits, fmt, fmtCompact, fmtPct, type ShopRow } from '@/lib/overview-data'
 import { cn } from '@/lib/utils'
-import { CARD } from './theme'
+import { DemoBadge } from './demo-badge'
+import { BODY_PAD, CARD, HEAD_PAD, SUBTITLE, TITLE } from './theme'
 
 type Sort = 'clicks' | 'products' | 'growth'
 
@@ -25,30 +26,31 @@ export function TopShopsCard({ shops, className }: { shops: ShopRow[]; className
   const hint = SORTS.find(s => s.value === sort)?.hint
 
   return (
-    <Card className={cn(CARD, 'gap-0 p-0', className)}>
-      <CardHeader className='flex flex-row items-start justify-between gap-3 p-4 pb-0 md:p-5 md:pb-0'>
+    <Card className={cn(CARD, className)}>
+      <CardHeader className={cn('flex flex-row items-start justify-between gap-3', HEAD_PAD)}>
         <div>
-          <CardTitle className='text-[15px] font-extrabold text-[#241d20]'>
-            برترین فروشگاه‌ها
-          </CardTitle>
-          <CardDescription className='mt-1 text-xs text-[#8a7e82]'>{hint}</CardDescription>
+          <div className='flex items-center gap-2'>
+            <CardTitle className={TITLE}>برترین فروشگاه‌ها</CardTitle>
+            <DemoBadge />
+          </div>
+          <CardDescription className={SUBTITLE}>{hint}</CardDescription>
         </div>
         <Link
           href={ROUTES.shops}
-          className='text-xs font-bold text-[#a52f47] hover:underline'
+          className='text-[13px] font-bold text-[#a52f47] hover:underline'
         >
           مشاهده همه
         </Link>
       </CardHeader>
 
-      <CardContent className='p-4 pt-4 md:p-5 md:pt-4'>
+      <CardContent className={BODY_PAD}>
         <Segmented
           value={sort}
           onChange={setSort}
           options={SORTS}
         />
 
-        <ol className='mt-2'>
+        <ol className='mt-3'>
           {ranked.map((shop, i) => (
             <li
               key={shop.name}
@@ -56,24 +58,26 @@ export function TopShopsCard({ shops, className }: { shops: ShopRow[]; className
             >
               <Link
                 href={ROUTES.shops}
-                className='flex items-center gap-3 rounded-lg px-1 py-3 outline-none transition-colors hover:bg-[#faf6f4] focus-visible:ring-3 focus-visible:ring-[#a52f47]/30'
+                className='grid grid-cols-[1.25rem_2.25rem_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-lg px-1 py-3 outline-none transition-colors hover:bg-[#faf6f4] focus-visible:ring-3 focus-visible:ring-[#a52f47]/30'
               >
-                <span className='w-4 text-center text-sm font-bold tabular-nums text-[#b3a8ac]'>
+                <span className='text-center text-sm font-bold tabular-nums text-[#7a6f74]'>
                   {faDigits(i + 1)}
                 </span>
-                <span className='flex size-8 items-center justify-center rounded-xl bg-[#fbeef0] text-sm font-extrabold text-[#a52f47]'>
+                <span className='flex size-9 items-center justify-center rounded-xl bg-[#fbeef0] text-sm font-extrabold text-[#a52f47]'>
                   {shop.name[0]}
                 </span>
-                <span className='min-w-0 flex-1'>
-                  <b className='block text-sm font-bold text-[#241d20]'>{shop.name}</b>
-                  <span className='flex gap-3 text-xs text-[#8a7e82]'>
+                <span className='min-w-0'>
+                  <b className='block truncate text-sm font-bold text-[#241d20]'>
+                    <bdi>{shop.name}</bdi>
+                  </b>
+                  <span className='mt-0.5 flex gap-3 text-xs text-[#6b6065]'>
                     <span>{fmtCompact(shop.clicks)} کلیک</span>
                     <span>{fmt(shop.products)} محصول</span>
                   </span>
                 </span>
                 <bdi
                   dir='ltr'
-                  className='rounded-full bg-[#e8f4ee] px-2 py-0.5 text-xs font-bold tabular-nums text-[#237a58]'
+                  className='justify-self-end rounded-full bg-[#e8f4ee] px-2 py-0.5 text-xs font-bold tabular-nums text-[#1f6e4e]'
                 >
                   {fmtPct(shop.growth)}
                 </bdi>
