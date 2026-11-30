@@ -5,21 +5,21 @@ import { CreateSellerDto } from './dto/seller.dto';
 import { UpdateSellerDto } from './dto/seller.dto';
 import { QuerySellersDto } from './dto/seller.dto';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
-import { Roles } from '../common/decorators/role.decorator';
-import { Role } from '../common/enums/role.enum';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
+import { RequirePermissions } from '../common/decorators/permissions.decorator';
+import { Permission } from '../common/enums/permission.enum';
 import { ParseEntityIdPipe } from '../common/pipes/parse-entity-id.pipe';
 
 @ApiTags('فروشندگان')
 @Controller({ path: 'sellers', version: '1' })
+@UseGuards(JwtAccessGuard, AccessControlGuard)
 export class SellersController {
 	constructor(private readonly sellersService: SellersService) {}
 
 	@Post()
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.SELLERS_CREATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'ایجاد پروفایل فروشنده (فقط مدیر)' })
+	@ApiOperation({ summary: 'ایجاد پروفایل فروشنده' })
 	create(@Body() dto: CreateSellerDto) {
 		return this.sellersService.create(dto);
 	}
@@ -37,10 +37,9 @@ export class SellersController {
 	}
 
 	@Patch(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.SELLERS_UPDATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'به‌روزرسانی فروشنده (فقط مدیر)' })
+	@ApiOperation({ summary: 'به‌روزرسانی فروشنده' })
 	update(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Body() dto: UpdateSellerDto,
@@ -49,10 +48,9 @@ export class SellersController {
 	}
 
 	@Delete(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.SELLERS_DELETE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'غیرفعال‌سازی فروشنده (فقط مدیر)' })
+	@ApiOperation({ summary: 'غیرفعال‌سازی فروشنده' })
 	deactivate(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.sellersService.deactivate(id);
 	}

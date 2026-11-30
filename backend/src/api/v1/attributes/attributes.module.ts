@@ -6,11 +6,11 @@ import { Attribute } from './entities/attribute.entity';
 import { AttributeOption } from './entities/attribute-option.entity';
 import { UsersModule } from '../users/users.module';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
 
 @Module({
 	imports: [TypeOrmModule.forFeature([Attribute, AttributeOption]), UsersModule],
 	controllers: [AttributesController],
-	providers: [AttributesService, JwtAccessGuard, RoleGuard],
+	providers: [AttributesService, JwtAccessGuard, AccessControlGuard],
 })
 export class AttributesModule {}

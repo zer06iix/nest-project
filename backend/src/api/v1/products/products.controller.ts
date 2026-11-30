@@ -12,9 +12,9 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
-import { Roles } from '../common/decorators/role.decorator';
-import { Role } from '../common/enums/role.enum';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
+import { RequirePermissions } from '../common/decorators/permissions.decorator';
+import { Permission } from '../common/enums/permission.enum';
 import { ParseEntityIdPipe } from '../common/pipes/parse-entity-id.pipe';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -31,14 +31,14 @@ import { PriceComparisonQueryDto } from '../stores/dto/price-comparison-query.dt
 
 @ApiTags('محصولات')
 @Controller({ path: 'products', version: '1' })
+@UseGuards(JwtAccessGuard, AccessControlGuard)
 export class ProductsController {
 	constructor(private readonly productsService: ProductsService) {}
 
 	@Post()
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_CREATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'ایجاد پیش‌نویس محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'ایجاد پیش‌نویس محصول' })
 	create(@Body() dto: CreateProductDto) {
 		return this.productsService.create(dto);
 	}
@@ -50,22 +50,20 @@ export class ProductsController {
 	}
 
 	@Get('admin')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_READ)
 	@ApiBearerAuth('jwt')
 	@ApiOperation({
-		summary: 'جست‌وجو در همه محصولات شامل پیش‌نویس و آرشیو (فقط مدیر)',
+		summary: 'جست‌وجو در همه محصولات شامل پیش‌نویس و آرشیو',
 	})
 	findAllForAdmin(@Query() query: QueryProductsDto) {
 		return this.productsService.findAll(query, true);
 	}
 
 	@Get('admin/:id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_READ)
 	@ApiBearerAuth('jwt')
 	@ApiOperation({
-		summary: 'دریافت هر محصول شامل پیش‌نویس و آرشیو (فقط مدیر)',
+		summary: 'دریافت هر محصول شامل پیش‌نویس و آرشیو',
 	})
 	findAdminOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.productsService.findAdminOne(id);
@@ -148,28 +146,25 @@ export class ProductsController {
 	}
 
 	@Patch(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_UPDATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'به‌روزرسانی یا انتشار محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'به‌روزرسانی یا انتشار محصول' })
 	update(@Param('id', new ParseEntityIdPipe()) id: string, @Body() dto: UpdateProductDto) {
 		return this.productsService.update(id, dto);
 	}
 
 	@Delete(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_DELETE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'آرشیو و حذف نرم محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'آرشیو و حذف نرم محصول' })
 	remove(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.productsService.remove(id);
 	}
 
 	@Post(':id/variants')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_VARIANTS)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'افزودن نوع محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'افزودن نوع محصول' })
 	createVariant(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Body() dto: CreateProductVariantDto,
@@ -178,10 +173,9 @@ export class ProductsController {
 	}
 
 	@Patch(':id/variants/:variantId')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_VARIANTS)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'به‌روزرسانی نوع محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'به‌روزرسانی نوع محصول' })
 	updateVariant(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Param('variantId', new ParseEntityIdPipe()) variantId: string,
@@ -191,10 +185,9 @@ export class ProductsController {
 	}
 
 	@Delete(':id/variants/:variantId')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_VARIANTS)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'حذف نوع محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'حذف نوع محصول' })
 	removeVariant(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Param('variantId', new ParseEntityIdPipe()) variantId: string,
@@ -203,10 +196,9 @@ export class ProductsController {
 	}
 
 	@Put(':id/attributes')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_ATTRIBUTES)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'جایگزینی مقادیر ویژگی‌های محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'جایگزینی مقادیر ویژگی‌های محصول' })
 	replaceAttributes(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Body() dto: SetAttributeValuesDto,
@@ -215,10 +207,9 @@ export class ProductsController {
 	}
 
 	@Put(':id/variants/:variantId/attributes')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_ATTRIBUTES)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'جایگزینی مقادیر ویژگی‌های نوع محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'جایگزینی مقادیر ویژگی‌های نوع محصول' })
 	replaceVariantAttributes(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Param('variantId', new ParseEntityIdPipe()) variantId: string,
@@ -228,11 +219,10 @@ export class ProductsController {
 	}
 
 	@Post(':id/images')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
 	@ApiBearerAuth('jwt')
 	@ApiOperation({
-		summary: 'افزودن نشانی تصویر محصول (فقط مدیر؛ بارگذاری از فضای ذخیره خارجی انجام می‌شود)',
+		summary: 'افزودن نشانی تصویر محصول (بارگذاری از فضای ذخیره خارجی انجام می‌شود)',
 	})
 	createImage(
 		@Param('id', new ParseEntityIdPipe()) id: string,
@@ -242,10 +232,9 @@ export class ProductsController {
 	}
 
 	@Delete(':id/images/:imageId')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'حذف تصویر محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'حذف تصویر محصول' })
 	removeImage(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Param('imageId', new ParseEntityIdPipe()) imageId: string,
@@ -254,10 +243,9 @@ export class ProductsController {
 	}
 
 	@Patch(':id/images/:imageId/primary')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'تنظیم تصویر اصلی محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'تنظیم تصویر اصلی محصول' })
 	setPrimaryImage(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Param('imageId', new ParseEntityIdPipe()) imageId: string,
@@ -266,10 +254,9 @@ export class ProductsController {
 	}
 
 	@Patch(':id/images/reorder')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'مرتب‌سازی تصاویر محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'مرتب‌سازی تصاویر محصول' })
 	reorderImages(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Body() dto: ReorderProductImagesDto,
@@ -278,10 +265,9 @@ export class ProductsController {
 	}
 
 	@Post(':id/identifiers')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IDENTIFIERS)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'افزودن شناسه محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'افزودن شناسه محصول' })
 	createIdentifier(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Body() dto: CreateProductIdentifierDto,
@@ -290,10 +276,9 @@ export class ProductsController {
 	}
 
 	@Delete(':id/identifiers/:identifierId')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IDENTIFIERS)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'حذف شناسه محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'حذف شناسه محصول' })
 	removeIdentifier(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Param('identifierId', new ParseEntityIdPipe()) identifierId: string,

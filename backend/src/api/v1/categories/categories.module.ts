@@ -7,11 +7,11 @@ import { CategoryAttribute } from '../attributes/entities/category-attribute.ent
 import { Attribute } from '../attributes/entities/attribute.entity';
 import { UsersModule } from '../users/users.module';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
 
 @Module({
 	imports: [TypeOrmModule.forFeature([Category, CategoryAttribute, Attribute]), UsersModule],
 	controllers: [CategoriesController],
-	providers: [CategoriesService, JwtAccessGuard, RoleGuard],
+	providers: [CategoriesService, JwtAccessGuard, AccessControlGuard],
 })
 export class CategoriesModule {}

@@ -6,21 +6,21 @@ import { UpdateAttributeDto } from '../dto/update-attribute.dto';
 import { CreateAttributeOptionDto } from '../dto/create-attribute-option.dto';
 import { UpdateAttributeOptionDto } from '../dto/update-attribute-option.dto';
 import { JwtAccessGuard } from '../../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../../common/guards/role.guard';
-import { Roles } from '../../common/decorators/role.decorator';
-import { Role } from '../../common/enums/role.enum';
+import { AccessControlGuard } from '../../common/guards/access-control.guard';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator';
+import { Permission } from '../../common/enums/permission.enum';
 import { ParseEntityIdPipe } from '../../common/pipes/parse-entity-id.pipe';
 
 @ApiTags('ویژگی‌ها')
 @Controller({ path: 'attributes', version: '1' })
+@UseGuards(JwtAccessGuard, AccessControlGuard)
 export class AttributesController {
 	constructor(private readonly attributesService: AttributesService) {}
 
 	@Post()
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.ATTRIBUTES_CREATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'ایجاد ویژگی (فقط مدیر)' })
+	@ApiOperation({ summary: 'ایجاد ویژگی' })
 	create(@Body() dto: CreateAttributeDto) {
 		return this.attributesService.create(dto);
 	}
@@ -44,28 +44,25 @@ export class AttributesController {
 	}
 
 	@Patch(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.ATTRIBUTES_UPDATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'به‌روزرسانی ویژگی (فقط مدیر)' })
+	@ApiOperation({ summary: 'به‌روزرسانی ویژگی' })
 	update(@Param('id', new ParseEntityIdPipe()) id: string, @Body() dto: UpdateAttributeDto) {
 		return this.attributesService.update(id, dto);
 	}
 
 	@Delete(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.ATTRIBUTES_DELETE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'غیرفعال‌سازی ویژگی (فقط مدیر)' })
+	@ApiOperation({ summary: 'غیرفعال‌سازی ویژگی' })
 	deactivate(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.attributesService.deactivate(id);
 	}
 
 	@Post(':id/options')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.ATTRIBUTES_MANAGE_OPTIONS)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'ایجاد گزینه برای ویژگی (فقط مدیر)' })
+	@ApiOperation({ summary: 'ایجاد گزینه برای ویژگی' })
 	createOption(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Body() dto: CreateAttributeOptionDto,
@@ -74,10 +71,9 @@ export class AttributesController {
 	}
 
 	@Patch('options/:optionId')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.ATTRIBUTES_MANAGE_OPTIONS)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'به‌روزرسانی گزینه ویژگی (فقط مدیر)' })
+	@ApiOperation({ summary: 'به‌روزرسانی گزینه ویژگی' })
 	updateOption(
 		@Param('optionId', new ParseEntityIdPipe()) optionId: string,
 		@Body() dto: UpdateAttributeOptionDto,
@@ -86,10 +82,9 @@ export class AttributesController {
 	}
 
 	@Delete('options/:optionId')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.ATTRIBUTES_MANAGE_OPTIONS)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'غیرفعال‌سازی گزینه ویژگی (فقط مدیر)' })
+	@ApiOperation({ summary: 'غیرفعال‌سازی گزینه ویژگی' })
 	deactivateOption(@Param('optionId', new ParseEntityIdPipe()) optionId: string) {
 		return this.attributesService.deactivateOption(optionId);
 	}

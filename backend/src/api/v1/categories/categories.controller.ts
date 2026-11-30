@@ -6,21 +6,21 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 import { CreateCategoryAttributeDto } from '../attributes/dto/create-category-attribute.dto';
 import { UpdateCategoryAttributeDto } from '../attributes/dto/update-category-attribute.dto';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
-import { Roles } from '../common/decorators/role.decorator';
-import { Role } from '../common/enums/role.enum';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
+import { RequirePermissions } from '../common/decorators/permissions.decorator';
+import { Permission } from '../common/enums/permission.enum';
 import { ParseEntityIdPipe } from '../common/pipes/parse-entity-id.pipe';
 
 @ApiTags('دسته‌بندی‌ها')
 @Controller({ path: 'categories', version: '1' })
+@UseGuards(JwtAccessGuard, AccessControlGuard)
 export class CategoriesController {
 	constructor(private readonly categoriesService: CategoriesService) {}
 
 	@Post()
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.CATEGORIES_CREATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'ایجاد دسته‌بندی (فقط مدیر)' })
+	@ApiOperation({ summary: 'ایجاد دسته‌بندی' })
 	create(@Body() dto: CreateCategoryDto) {
 		return this.categoriesService.create(dto);
 	}
@@ -44,28 +44,25 @@ export class CategoriesController {
 	}
 
 	@Patch(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.CATEGORIES_UPDATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'به‌روزرسانی دسته‌بندی (فقط مدیر)' })
+	@ApiOperation({ summary: 'به‌روزرسانی دسته‌بندی' })
 	update(@Param('id', new ParseEntityIdPipe()) id: string, @Body() dto: UpdateCategoryDto) {
 		return this.categoriesService.update(id, dto);
 	}
 
 	@Delete(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.CATEGORIES_DELETE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'غیرفعال‌سازی دسته‌بندی (فقط مدیر)' })
+	@ApiOperation({ summary: 'غیرفعال‌سازی دسته‌بندی' })
 	deactivate(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.categoriesService.deactivate(id);
 	}
 
 	@Post(':id/attributes')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.CATEGORIES_MANAGE_ATTRIBUTES)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'انتساب ویژگی به دسته‌بندی (فقط مدیر)' })
+	@ApiOperation({ summary: 'انتساب ویژگی به دسته‌بندی' })
 	addAttribute(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Body() dto: CreateCategoryAttributeDto,
@@ -74,11 +71,10 @@ export class CategoriesController {
 	}
 
 	@Patch(':id/attributes/:attributeId')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.CATEGORIES_MANAGE_ATTRIBUTES)
 	@ApiBearerAuth('jwt')
 	@ApiOperation({
-		summary: 'به‌روزرسانی پیکربندی ویژگی دسته‌بندی (فقط مدیر)',
+		summary: 'به‌روزرسانی پیکربندی ویژگی دسته‌بندی',
 	})
 	updateAttribute(
 		@Param('id', new ParseEntityIdPipe()) id: string,
@@ -89,10 +85,9 @@ export class CategoriesController {
 	}
 
 	@Delete(':id/attributes/:attributeId')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.CATEGORIES_MANAGE_ATTRIBUTES)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'حذف ویژگی از دسته‌بندی (فقط مدیر)' })
+	@ApiOperation({ summary: 'حذف ویژگی از دسته‌بندی' })
 	removeAttribute(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Param('attributeId', new ParseEntityIdPipe()) attributeId: string,

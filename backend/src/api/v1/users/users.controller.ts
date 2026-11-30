@@ -8,6 +8,7 @@ import {
 	Delete,
 	Query,
 	UseGuards,
+	Req,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -15,20 +16,27 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { QueryUsersDto } from './dto/query-users.dto';
 import { Role } from '../common/enums/role.enum';
 import { ResponseMessage } from '../common/decorators/response-message.decorator';
-import { RoleGuard } from '../common/guards/role.guard';
-import { Roles } from '../common/decorators/role.decorator';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
+import { RequirePermissions } from '../common/decorators/permissions.decorator';
+import { RequireOwnership } from '../common/decorators/ownership.decorator';
+import { Permission } from '../common/enums/permission.enum';
+import { type Request } from 'express';
+
+interface AuthenticatedRequest extends Request {
+	user: { id: string; role: Role };
+}
 
 @ApiTags('کاربران')
 @ApiBearerAuth('jwt')
 @Controller('users')
-@UseGuards(JwtAccessGuard, RoleGuard)
-@Roles(Role.ADMIN)
+@UseGuards(JwtAccessGuard, AccessControlGuard)
 export class UsersController {
 	constructor(private readonly usersService: UsersService) {}
 
 	@Post()
+	@RequirePermissions(Permission.USERS_CREATE)
 	@ResponseMessage('کاربر با موفقیت ساخته شد')
 	@ApiOperation({ summary: 'ساخت کاربر' })
 	@ApiBody({ type: CreateUserDto })
@@ -38,6 +46,7 @@ export class UsersController {
 	}
 
 	@Get()
+	@RequirePermissions(Permission.USERS_READ)
 	@ResponseMessage('لیست کاربران با موفقیت دریافت شد')
 	@ApiOperation({ summary: 'دریافت کل کاربران' })
 	async findAll(@Query() query: QueryUsersDto) {
@@ -45,7 +54,32 @@ export class UsersController {
 		return users;
 	}
 
+	@Get('me')
+	@RequirePermissions(Permission.USERS_VIEW_OWN)
+	@ResponseMessage('پروفایل کاربر با موفقیت دریافت شد')
+	@ApiOperation({ summary: 'دریافت پروفایل کاربر جاری' })
+	async findMe(@Req() req: AuthenticatedRequest) {
+		const user = await this.usersService.findOneById(req.user.id);
+		return user;
+	}
+
+	@Patch('me')
+	@RequirePermissions(Permission.USERS_UPDATE_OWN)
+	@ResponseMessage('پروفایل کاربر با موفقیت بروزرسانی شد')
+	@ApiOperation({ summary: 'بروزرسانی پروفایل کاربر جاری' })
+	@ApiBody({ type: UpdateUserDto })
+	async updateMe(@Req() req: AuthenticatedRequest, @Body() updateUserDto: UpdateUserDto) {
+		const user = await this.usersService.update(req.user.id, updateUserDto);
+		return user;
+	}
+
 	@Get(':id')
+	@RequirePermissions(Permission.USERS_READ)
+	@RequireOwnership({
+		resourceType: 'user',
+		paramName: 'id',
+		adminOverridePermissions: [Permission.USERS_READ],
+	})
 	@ResponseMessage('کاربر با موفقیت پیدا شد')
 	@ApiOperation({ summary: 'دریافت یک کاربر' })
 	@ApiParam({
@@ -58,6 +92,12 @@ export class UsersController {
 	}
 
 	@Patch(':id')
+	@RequirePermissions(Permission.USERS_UPDATE)
+	@RequireOwnership({
+		resourceType: 'user',
+		paramName: 'id',
+		adminOverridePermissions: [Permission.USERS_UPDATE],
+	})
 	@ResponseMessage('کاربر با موفقیت بروزرسانی شد')
 	@ApiOperation({ summary: 'بروزرسانی کاربر' })
 	@ApiBody({ type: UpdateUserDto })
@@ -67,6 +107,7 @@ export class UsersController {
 	}
 
 	@Delete(':id')
+	@RequirePermissions(Permission.USERS_DELETE)
 	@ResponseMessage('کاربر با موفقیت حذف شد')
 	@ApiOperation({ summary: 'حذف کاربر' })
 	async remove(@Param('id') id: string) {

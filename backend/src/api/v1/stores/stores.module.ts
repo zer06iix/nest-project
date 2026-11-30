@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
 import { Product } from '../products/entities/product.entity';
 import { ProductVariant } from '../products/entities/product-variant.entity';
 import { Store } from './entities/store.entity';
@@ -28,7 +28,7 @@ import { StoreProductsController } from './store-products.controller';
 		UsersModule,
 	],
 	controllers: [StoresController, StoreProductsController],
-	providers: [StoresService, JwtAccessGuard, RoleGuard],
+	providers: [StoresService, JwtAccessGuard, AccessControlGuard],
 	exports: [StoresService],
 })
 export class StoresModule {}

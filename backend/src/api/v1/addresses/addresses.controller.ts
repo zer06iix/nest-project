@@ -9,6 +9,8 @@ import { type Request } from 'express';
 import { UpdateAddressDto } from './dto/update-address.dto';
 import { Roles } from '../common/decorators/role.decorator';
 import { Role } from '../common/enums/role.enum';
+import { RequirePermissions } from '../common/decorators/permissions.decorator';
+import { Permission } from '../common/enums/permission.enum';
 
 type AuthenticatedRequest = Request & { user: { userId: string; role: Role } };
 
@@ -32,7 +34,7 @@ export class AddressesController {
 		return await this.addressesService.findOne(id);
 	}
 
-	@UseGuards(JwtAccessGuard, RoleGuard)
+	@RequirePermissions(Permission.ADDRESSES_VIEW_OWN)
 	@Get('user')
 	@ResponseMessage('ادرس های کاربر با موفقیت دریافت شد')
 	@ApiOperation({ summary: 'دریافت آدرس های کاربر درخواست کننده' })
@@ -40,14 +42,15 @@ export class AddressesController {
 		return await this.addressesService.findUserAddresses(req.user.userId);
 	}
 
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.ADDRESSES_READ)
 	@Get('user/:id')
 	@ResponseMessage('ادرس های کاربر با موفقیت دریافت شد')
 	@ApiOperation({ summary: 'دریافت آدرس های یک کاربر توسط ادمین' })
 	async findUserAddresses(@Param('id') userId: string) {
 		return await this.addressesService.findUserAddresses(userId);
 	}
-
+	
+	@RequirePermissions(Permission.ADDRESSES_READ)
 	@Get()
 	@ResponseMessage('ادرس های کاربران با موفقیت دریافت شد')
 	@Roles(Role.ADMIN)
@@ -55,14 +58,16 @@ export class AddressesController {
 	async findAllAddresses() {
 		return await this.addressesService.findAllAddresses();
 	}
-
+	
+	@RequirePermissions(Permission.ADDRESSES_UPDATE)
 	@Patch(':id')
 	@ResponseMessage('ادرس با موفقیت بروزرسانی شد')
 	@ApiOperation({ summary: 'بروزرسانی یک آدرس' })
 	async update(@Body() updateAddressDto: UpdateAddressDto, @Param('id') id: string) {
 		return await this.addressesService.update(id, updateAddressDto);
 	}
-
+	
+	@RequirePermissions(Permission.ADDRESSES_DELETE)
 	@Delete(':id')
 	@ResponseMessage('ادرس با موفقیت حدف شد')
 	@ApiOperation({ summary: 'حدف کردن یک آدرس' })

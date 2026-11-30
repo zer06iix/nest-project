@@ -2,9 +2,9 @@ import { Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@
 import { Body } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
-import { Roles } from '../common/decorators/role.decorator';
-import { Role } from '../common/enums/role.enum';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
+import { RequirePermissions } from '../common/decorators/permissions.decorator';
+import { Permission } from '../common/enums/permission.enum';
 import { ParseEntityIdPipe } from '../common/pipes/parse-entity-id.pipe';
 import { StoresService } from './stores.service';
 import { CreateStoreProductDto } from './dto/create-store-product.dto';
@@ -15,14 +15,14 @@ import { QueryPriceHistoryDto } from './dto/query-price-history.dto';
 
 @ApiTags('محصولات فروشگاهی')
 @Controller({ path: 'store-products', version: '1' })
+@UseGuards(JwtAccessGuard, AccessControlGuard)
 export class StoreProductsController {
 	constructor(private readonly storesService: StoresService) {}
 
 	@Post()
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.STORE_PRODUCTS_CREATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'ایجاد لیست محصول فروشگاه (فقط مدیر)' })
+	@ApiOperation({ summary: 'ایجاد لیست محصول فروشگاه' })
 	create(@Body() dto: CreateStoreProductDto) {
 		return this.storesService.createListingWithoutStoreParam(dto);
 	}
@@ -40,28 +40,25 @@ export class StoreProductsController {
 	}
 
 	@Patch(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.STORE_PRODUCTS_UPDATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'به‌روزرسانی لیست محصول فروشگاه (فقط مدیر)' })
+	@ApiOperation({ summary: 'به‌روزرسانی لیست محصول فروشگاه' })
 	update(@Param('id', new ParseEntityIdPipe()) id: string, @Body() dto: UpdateStoreProductDto) {
 		return this.storesService.updateListingById(id, dto);
 	}
 
 	@Delete(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.STORE_PRODUCTS_DELETE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'غیرفعال‌سازی لیست محصول فروشگاه (فقط مدیر)' })
+	@ApiOperation({ summary: 'غیرفعال‌سازی لیست محصول فروشگاه' })
 	remove(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.storesService.deactivateListingById(id);
 	}
 
 	@Post(':storeProductId/price')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.STORE_PRODUCTS_MANAGE_PRICES)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'ثبت قیمت اولیه لیست محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'ثبت قیمت اولیه لیست محصول' })
 	createPrice(
 		@Param('storeProductId', new ParseEntityIdPipe())
 		storeProductId: string,
@@ -71,10 +68,9 @@ export class StoreProductsController {
 	}
 
 	@Patch(':storeProductId/price')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.STORE_PRODUCTS_MANAGE_PRICES)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'به‌روزرسانی قیمت فعلی لیست محصول (فقط مدیر)' })
+	@ApiOperation({ summary: 'به‌روزرسانی قیمت فعلی لیست محصول' })
 	updatePrice(
 		@Param('storeProductId', new ParseEntityIdPipe())
 		storeProductId: string,

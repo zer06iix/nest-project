@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
-import { Roles } from '../common/decorators/role.decorator';
-import { Role } from '../common/enums/role.enum';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
+import { RequirePermissions } from '../common/decorators/permissions.decorator';
+import { Permission } from '../common/enums/permission.enum';
 import { ParseEntityIdPipe } from '../common/pipes/parse-entity-id.pipe';
 import { BrandsService } from './brands.service';
 import { CreateBrandDto } from './dto/create-brand.dto';
@@ -11,14 +11,14 @@ import { UpdateBrandDto } from './dto/update-brand.dto';
 
 @ApiTags('برندها')
 @Controller({ path: 'brands', version: '1' })
+@UseGuards(JwtAccessGuard, AccessControlGuard)
 export class BrandsController {
 	constructor(private readonly brandsService: BrandsService) {}
 
 	@Post()
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.BRANDS_CREATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'ایجاد برند (فقط مدیر)' })
+	@ApiOperation({ summary: 'ایجاد برند' })
 	create(@Body() dto: CreateBrandDto) {
 		return this.brandsService.create(dto);
 	}
@@ -36,19 +36,17 @@ export class BrandsController {
 	}
 
 	@Patch(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.BRANDS_UPDATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'به‌روزرسانی برند (فقط مدیر)' })
+	@ApiOperation({ summary: 'به‌روزرسانی برند' })
 	update(@Param('id', new ParseEntityIdPipe()) id: string, @Body() dto: UpdateBrandDto) {
 		return this.brandsService.update(id, dto);
 	}
 
 	@Delete(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.BRANDS_DELETE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'غیرفعال‌سازی برند (فقط مدیر)' })
+	@ApiOperation({ summary: 'غیرفعال‌سازی برند' })
 	deactivate(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.brandsService.deactivate(id);
 	}
