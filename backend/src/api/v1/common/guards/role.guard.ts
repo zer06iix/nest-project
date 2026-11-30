@@ -5,6 +5,7 @@ import { UsersService } from '../../users/users.service';
 import { Role } from '../enums/role.enum';
 import { User } from '../../users/entities/user.entity';
 import { isDemoAdminId } from '../utils/demo-login';
+import { ALLOW_DEMO_KEY } from '../decorators/allow-demo.decorator';
 
 interface RequestWithUser {
 	user?: Pick<User, 'id' | 'role'>;
@@ -18,28 +19,32 @@ export class RoleGuard implements CanActivate {
 	) {}
 
 	async canActivate(context: ExecutionContext): Promise<boolean> {
+		const request = context.switchToHttp().getRequest<RequestWithUser>();
+		const { user } = request;
+
+		if (user?.id && isDemoAdminId(user.id)) {
+			const allowed = this.reflector.getAllAndOverride<boolean>(ALLOW_DEMO_KEY, [
+				context.getHandler(),
+				context.getClass(),
+			]);
+			if (!allowed) {
+				throw new ForbiddenException('حساب نمایشی به داده‌های واقعی دسترسی ندارد');
+			}
+			return true;
+		}
+
 		const requiredRoles = this.reflector.getAllAndOverride<Role[]>(ROLES_KEY, [
 			context.getHandler(),
 			context.getClass(),
 		]);
-
 		if (!requiredRoles) return true;
 
-		const request = context.switchToHttp().getRequest<RequestWithUser>();
-		const { user } = request;
+		if (!user?.id) throw new ForbiddenException('کاربر احراز هویت نشده است');
 
-		if (!user?.id) {
-			throw new ForbiddenException('کاربر احراز هویت نشده است');
+		const { role } = await this.userService.findOneById(user.id);
+		if (!requiredRoles.includes(role)) {
+			throw new ForbiddenException('شما دسترسی لازم را برای این صفحه ندارید');
 		}
-
-		const role = isDemoAdminId(user.id)
-			? Role.ADMIN
-			: (await this.userService.findOneById(user.id)).role;
-
-		const hasRole = requiredRoles.includes(role);
-
-		if (!hasRole) throw new ForbiddenException('شما دسترسی لازم را برای این صفحه ندارید');
-
 		return true;
 	}
 }

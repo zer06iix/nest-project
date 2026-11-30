@@ -9,12 +9,14 @@ import { RoleGuard } from '../common/guards/role.guard';
 import { JwtAccessGuard } from './guards/jwt-access.guard';
 import { JwtRefreshGuard } from './guards/jwt-refresh.guard';
 import { GetToken } from './decorators/get-token.decorator';
+import { AllowDemo } from '../common/decorators/allow-demo.decorator';
 
 interface LoginPayload {
 	sub: string;
 	phone_number: string;
 	display_name: string;
 	role: string;
+	is_demo?: boolean;
 	jti: string;
 }
 
@@ -63,6 +65,7 @@ export class AuthController {
 		return { payload, accessToken };
 	}
 
+	@AllowDemo()
 	@UseGuards(JwtAccessGuard, RoleGuard)
 	@Post('logout')
 	@HttpCode(HttpStatus.OK)
@@ -79,6 +82,7 @@ export class AuthController {
 		res.clearCookie('refresh_token');
 	}
 
+	@AllowDemo()
 	@UseGuards(JwtRefreshGuard, RoleGuard)
 	@Post('refresh')
 	@HttpCode(HttpStatus.OK)

@@ -1,7 +1,10 @@
 'use client'
 
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth'
 import { AdminFrame } from '@/components/admin/layout'
+import { PageHeading } from '@/components/admin/shared/page-heading'
 import { PageLoading } from '@/components/admin/shared/page-loading'
 import { AnalyticsPage } from './analytics/analytics-page'
 import { AuditLogsPage } from './audit-logs/audit-logs-page'
@@ -12,9 +15,31 @@ import { OverviewPage } from './overview/overview-page'
 import { PriceHistoryPage } from './price-history/price-history-page'
 import { SettingsPage } from './settings/settings-page'
 
+function UnavailablePage({ title }: { title: string }) {
+  return (
+    <AdminFrame title={title}>
+      <div className='p-4 md:p-6'>
+        <PageHeading
+          eyebrow='داده در دسترس نیست'
+          title={title}
+          description='داده‌ای برای نمایش وجود ندارد'
+        />
+      </div>
+    </AdminFrame>
+  )
+}
+
 export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
   const { user, loading } = useAuth()
+  const router = useRouter()
   const authorized = user?.role === 'admin'
+  const isDemo = user?.isDemo === true
+
+  useEffect(() => {
+    if (!loading && (!authorized || section === 'login')) {
+      router.replace('/login')
+    }
+  }, [loading, authorized, router, section])
 
   if (loading || !authorized || section === 'login') {
     return (
@@ -28,9 +53,13 @@ export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
   if (section === 'dashboard') return <OverviewPage />
   if (section === 'analytics') return <AnalyticsPage />
   if (section === 'audit') return <AuditLogsPage />
-  if (section === 'price-history') return <PriceHistoryPage />
-  if (section === 'financial') return <FinancialReportPage />
   if (section === 'settings') return <SettingsPage />
+  if (section === 'price-history') {
+    return isDemo ? <PriceHistoryPage /> : <UnavailablePage title='تاریخچه قیمت' />
+  }
+  if (section === 'financial') {
+    return isDemo ? <FinancialReportPage /> : <UnavailablePage title='گزارش‌های مالی' />
+  }
 
   const [entity, title] = ENTITY_SECTIONS[section] ?? DEFAULT_SECTION
 

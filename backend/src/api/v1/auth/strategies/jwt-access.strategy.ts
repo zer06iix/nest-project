@@ -3,6 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ConfigService } from '@nestjs/config';
 import { Strategy, ExtractJwt } from 'passport-jwt';
 import { TokenBlacklistService } from '../blacklist/token-blacklist.service';
+import { DEMO_ADMIN_ID, isDemoLoginEnabled } from '../../common/utils/demo-login';
 
 @Injectable()
 export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt-access') {
@@ -18,6 +19,10 @@ export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt-access') 
 	}
 
 	validate(payload: Record<string, unknown>) {
+		if (payload.sub === DEMO_ADMIN_ID && !isDemoLoginEnabled()) {
+			throw new UnauthorizedException('دوباره وارد شوید');
+		}
+
 		const isBlacklisted = this.tokenBlacklistService.isBlacklisted(payload.jti as string);
 
 		if (isBlacklisted) throw new UnauthorizedException('دوباره وارد شوید');

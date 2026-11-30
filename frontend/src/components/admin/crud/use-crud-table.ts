@@ -1,13 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import type { AdminRow, EntityKey } from '@/lib/admin-data'
+import { rowsFor, type AdminRow, type EntityKey } from '@/lib/admin-data'
+import { useIsDemo } from '@/lib/auth'
 import { ENTITY_CONFIGS } from './entity-configs'
 import type { EntityConfig } from './types'
 
 const PAGE_SIZE = 20
 
 export function useCrudTable(entity: EntityKey) {
+  const isDemo = useIsDemo()
   const [rows, setRows] = useState<AdminRow[]>([])
   const [rawItems, setRawItems] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
@@ -16,6 +18,7 @@ export function useCrudTable(entity: EntityKey) {
   const [total, setTotal] = useState(0)
   const [filterStatus, setFilterStatus] = useState('')
   const [selected, setSelected] = useState<string[]>([])
+  const [demoNotice, setDemoNotice] = useState(false)
 
   const [modal, setModal] = useState(false)
   const [modalMode, setModalMode] = useState<'add' | 'edit'>('add')
@@ -26,12 +29,28 @@ export function useCrudTable(entity: EntityKey) {
 
   const entityConfig: EntityConfig | null = ENTITY_CONFIGS[entity] ?? null
 
+  const blockDemo = () => {
+    if (isDemo) setDemoNotice(true)
+    return isDemo
+  }
+
   const load = useCallback(async () => {
+    setLoading(true)
+
+    if (isDemo) {
+      const all = rowsFor(entity)
+      setRawItems([])
+      setRows(all)
+      setTotal(all.length)
+      setLoading(false)
+      return
+    }
+
     if (!entityConfig) {
       setLoading(false)
       return
     }
-    setLoading(true)
+
     try {
       const data = await entityConfig.list({
         page,
@@ -46,19 +65,19 @@ export function useCrudTable(entity: EntityKey) {
     } finally {
       setLoading(false)
     }
-  }, [entityConfig, page, query, filterStatus])
+  }, [isDemo, entity, entityConfig, page, query, filterStatus])
 
   useEffect(() => {
-    load()
+    void load()
   }, [load])
 
   const filtered = useMemo(
-    () => rows.filter(r => `${r.name} ${r.subtitle}`.includes(query)),
+    () => rows.filter(row => `${row.name} ${row.subtitle}`.includes(query)),
     [rows, query]
   )
 
   const visibleFields = useMemo(
-    () => (entityConfig?.fields ?? []).filter(f => !f.only || f.only === modalMode),
+    () => (entityConfig?.fields ?? []).filter(field => !field.only || field.only === modalMode),
     [entityConfig, modalMode]
   )
 
@@ -72,12 +91,16 @@ export function useCrudTable(entity: EntityKey) {
     setPage(1)
   }
 
-  const setField = (key: string, value: string) => setForm(prev => ({ ...prev, [key]: value }))
+  const setField = (key: string, value: string) => {
+    setForm(previous => ({ ...previous, [key]: value }))
+  }
 
   const openAdd = () => {
+    if (blockDemo()) return
+
     const initial: Record<string, string> = {}
-    entityConfig?.fields.forEach(f => {
-      initial[f.key] = f.type === 'select' ? (f.options?.[0]?.value ?? '') : ''
+    entityConfig?.fields.forEach(field => {
+      initial[field.key] = field.type === 'select' ? (field.options?.[0]?.value ?? '') : ''
     })
     setForm(initial)
     setFormError('')
@@ -87,11 +110,13 @@ export function useCrudTable(entity: EntityKey) {
   }
 
   const openEdit = (id: string) => {
+    if (blockDemo()) return
+
     const raw = rawItems.find(item => item.id === id)
     const initial: Record<string, string> = {}
-    entityConfig?.fields.forEach(f => {
-      const v = raw?.[f.key]
-      initial[f.key] = v === null || v === undefined ? '' : String(v)
+    entityConfig?.fields.forEach(field => {
+      const value = raw?.[field.key]
+      initial[field.key] = value === null || value === undefined ? '' : String(value)
     })
     setForm(initial)
     setFormError('')
@@ -108,25 +133,30 @@ export function useCrudTable(entity: EntityKey) {
   }
 
   const handleRemove = async (id: string) => {
+    if (blockDemo()) return
     if (!entityConfig) return
+
     try {
       await entityConfig.remove(id)
-      setRows(v => v.filter(r => r.id !== id))
-      setTotal(prev => Math.max(0, prev - 1))
+      setRows(previous => previous.filter(row => row.id !== id))
+      setTotal(previous => Math.max(0, previous - 1))
     } catch {}
   }
 
   const removeSelected = () => {
+    if (blockDemo()) return
+
     const ids = [...selected]
     Promise.all(ids.map(id => handleRemove(id))).then(() => setSelected([]))
   }
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (blockDemo()) return
     if (!entityConfig) return
 
     if (modalMode === 'add') {
-      const missing = visibleFields.find(f => f.required && !form[f.key]?.trim())
+      const missing = visibleFields.find(field => field.required && !form[field.key]?.trim())
       if (missing) {
         setFormError(`فیلد «${missing.label}» الزامی است.`)
         return
@@ -134,22 +164,24 @@ export function useCrudTable(entity: EntityKey) {
     }
 
     const payload: Record<string, string | number> = {}
-    visibleFields.forEach(f => {
-      const value = form[f.key]?.trim() ?? ''
+    visibleFields.forEach(field => {
+      const value = form[field.key]?.trim() ?? ''
       if (value === '') return
-      payload[f.key] = f.type === 'number' ? Number(value) : value
+      payload[field.key] = field.type === 'number' ? Number(value) : value
     })
 
     setSaving(true)
     setFormError('')
+
     try {
       if (modalMode === 'add') {
         await entityConfig.create(payload)
       } else if (editingId) {
         await entityConfig.update(editingId, payload)
       }
+
       closeModal()
-      load()
+      await load()
     } catch {
       setFormError('ذخیره اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.')
     } finally {
@@ -184,5 +216,8 @@ export function useCrudTable(entity: EntityKey) {
     handleRemove,
     removeSelected,
     handleSubmit,
+    isDemo,
+    demoNotice,
+    closeDemoNotice: () => setDemoNotice(false),
   }
 }

@@ -1,4 +1,4 @@
-import { getAuthToken } from './auth-token'
+import { getAuthToken, isDemoSession } from './auth-token'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1'
 
@@ -16,7 +16,16 @@ interface ApiResponse<T> {
   data: T
 }
 
+export class DemoModeError extends Error {
+  constructor() {
+    super('حالت نمایشی: اتصال به سرور فعال نیست')
+    this.name = 'DemoModeError'
+  }
+}
+
 async function request<T>(input: string, init?: RequestInit): Promise<T> {
+  if (isDemoSession()) throw new DemoModeError()
+
   const token = getAuthToken()
   const res = await fetch(input, {
     ...init,
@@ -252,8 +261,6 @@ export interface AnalyticsOverview {
   activeOffers: number
   activeContent: number
 }
-
-// Sellers
 export function fetchSellers(filters?: SellerFilters) {
   return getList<Seller>('sellers', filters)
 }
@@ -290,8 +297,6 @@ export function updateSeller(
 export function deactivateSeller(id: string) {
   return deactivateItem('sellers', id)
 }
-
-// Admins
 export function fetchAdmins(filters?: AdminFilters) {
   return getList<Admin>('admins', filters)
 }
@@ -320,8 +325,6 @@ export function updateAdmin(
 export function deactivateAdmin(id: string) {
   return deactivateItem('admins', id)
 }
-
-// Seller Applications
 export function fetchSellerApplications(filters?: ApplicationFilters) {
   return getList<SellerApplication>('seller-applications', filters)
 }
@@ -348,8 +351,6 @@ export function updateSellerApplication(
 ) {
   return updateItem<SellerApplication, typeof dto>('seller-applications', id, dto)
 }
-
-// Offers
 export function fetchOffers(filters?: OfferFilters) {
   return getList<Offer>('offers', filters)
 }
@@ -388,8 +389,6 @@ export function updateOffer(
 export function deactivateOffer(id: string) {
   return deactivateItem('offers', id)
 }
-
-// Content
 export function fetchContent(filters?: ContentFilters) {
   return getList<ContentItem>('content', filters)
 }
@@ -426,8 +425,6 @@ export function updateContent(
 export function deactivateContent(id: string) {
   return deactivateItem('content', id)
 }
-
-// Reviews
 export function fetchReviews(filters?: ReviewFilters) {
   return getList<Review>('reviews', filters)
 }
@@ -458,8 +455,6 @@ export function updateReview(
 ) {
   return updateItem<Review, typeof dto>('reviews', id, dto)
 }
-
-// Settings
 export function fetchSettings(filters?: SettingFilters) {
   return getList<Setting>('settings', filters)
 }
@@ -492,8 +487,6 @@ export function updateSetting(
 export function deactivateSetting(id: string) {
   return deactivateItem('settings', id)
 }
-
-// Audit Logs
 export function fetchAuditLogs(filters?: AuditLogFilters) {
   return getList<AuditLog>('audit-logs', filters)
 }
@@ -511,13 +504,9 @@ export function createAuditLog(dto: {
 }) {
   return createItem<AuditLog, typeof dto>('audit-logs', dto)
 }
-
-// Dashboard
 export function fetchDashboardStats(): Promise<DashboardStats> {
   return request<ApiResponse<DashboardStats>>(`${API_URL}/dashboard/stats`).then(json => json.data)
 }
-
-// Analytics
 export function fetchAnalyticsOverview(): Promise<AnalyticsOverview> {
   return request<ApiResponse<AnalyticsOverview>>(`${API_URL}/analytics/overview`).then(
     json => json.data

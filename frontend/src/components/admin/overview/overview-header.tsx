@@ -84,7 +84,7 @@ export function OverviewHeader({
             label={health.analytics.label}
             caption='آمار'
           />
-          <span className='text-[#7a6f74]'>{health.syncedAgo}</span>
+          {health.syncedAgo && <span className='text-[#7a6f74]'>{health.syncedAgo}</span>}
         </p>
       </div>
 

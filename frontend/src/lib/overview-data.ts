@@ -132,10 +132,12 @@ export type OverviewData = {
   health: Health
   kpis: Kpi[]
   attention: AttentionItem[]
-  growth: Record<GrowthMetric, GrowthSeries>
-  categories: CategoryRow[]
-  activity: ActivityItem[]
-  shops: ShopRow[]
+  sample: {
+    growth: Record<GrowthMetric, GrowthSeries>
+    categories: CategoryRow[]
+    activity: ActivityItem[]
+    shops: ShopRow[]
+  } | null
 }
 
 const CATEGORIES: CategoryRow[] = [
@@ -239,99 +241,125 @@ const ACTIVITY: ActivityItem[] = [
   },
 ]
 
-export function buildOverview(range: RangeKey, stats: RealStats | null): OverviewData {
-  const growth = {
-    users: growthSeries(range, 'users'),
-    shops: growthSeries(range, 'shops'),
-    clicks: growthSeries(range, 'clicks'),
-  }
-  const s = SEED[range]
-  const live = stats !== null
+export const DEMO_STATS: RealStats = {
+  sellers: 128,
+  activeSellers: 96,
+  pendingSellerApplications: 4,
+  activeOffers: 412,
+  pendingReviews: 9,
+}
 
-  return {
-    health: {
-      platform: { ok: true, label: 'پایدار' },
-      analytics: live
-        ? { ok: true, label: 'در دسترس' }
-        : { ok: false, label: 'در دسترس نیست' },
-      syncedAgo: 'آخرین به‌روزرسانی قیمت ۴ دقیقه پیش',
+export function buildOverview(
+  range: RangeKey,
+  stats: RealStats | null,
+  demo = false
+): OverviewData {
+  const seed = SEED[range]
+  const live = stats !== null
+  const delta = (value: number) => (demo && live ? value : null)
+
+  const kpis: Kpi[] = [
+    {
+      key: 'sellers',
+      label: 'فروشندگان فعال',
+      value: live ? stats.activeSellers : null,
+      secondary: live ? `از ${fmt(stats.sellers)} فروشنده` : undefined,
+      delta: delta(3 + rnd(seed, 1) * 10),
+      good: 'up',
+      href: ROUTES.sellers,
+      demo,
     },
-    kpis: [
-      {
-        key: 'sellers',
-        label: 'فروشندگان فعال',
-        value: live ? stats.activeSellers : null,
-        secondary: live ? `از ${fmt(stats.sellers)} فروشنده` : undefined,
-        delta: live ? 3 + rnd(s, 1) * 10 : null,
-        good: 'up',
-        href: ROUTES.sellers,
-      },
-      {
-        key: 'applications',
-        label: 'درخواست‌های فروشگاه در انتظار',
-        value: live ? stats.pendingSellerApplications : null,
-        delta: live && stats.pendingSellerApplications ? -10 + rnd(s, 2) * 30 : null,
-        good: 'down',
-        href: ROUTES.applications,
-      },
-      {
-        key: 'reviews',
-        label: 'نظرات در انتظار تأیید',
-        value: live ? stats.pendingReviews : null,
-        delta: live && stats.pendingReviews ? -10 + rnd(s, 3) * 30 : null,
-        good: 'down',
-        href: ROUTES.reviews,
-      },
-      {
-        key: 'offers',
-        label: 'تخفیف‌های فعال',
-        value: live ? stats.activeOffers : null,
-        delta: live ? 2 + rnd(s, 4) * 12 : null,
-        good: 'up',
-        href: ROUTES.offers,
-      },
-      {
-        key: 'products',
-        label: 'محصولات فعال',
-        value: 9340,
-        secondary: `${fmt(112)} بدون قیمت`,
-        delta: 4 + rnd(s, 5) * 10,
-        good: 'up',
-        href: ROUTES.products,
-        demo: true,
-      },
-    ],
-    attention: [
-      {
-        key: 'apps',
-        count: live ? stats.pendingSellerApplications : 0,
-        label: 'درخواست فروشگاه در انتظار بررسی',
-        href: ROUTES.applications,
-      },
-      {
-        key: 'reviews',
-        count: live ? stats.pendingReviews : 0,
-        label: 'نظر در انتظار تأیید',
-        href: ROUTES.reviews,
-      },
-      {
-        key: 'reported',
-        count: 3,
-        label: 'محصول گزارش‌شده',
-        href: ROUTES.products,
-        demo: true,
-      },
+    {
+      key: 'applications',
+      label: 'درخواست‌های فروشگاه در انتظار',
+      value: live ? stats.pendingSellerApplications : null,
+      delta: delta(-10 + rnd(seed, 2) * 30),
+      good: 'down',
+      href: ROUTES.applications,
+      demo,
+    },
+    {
+      key: 'reviews',
+      label: 'نظرات در انتظار تأیید',
+      value: live ? stats.pendingReviews : null,
+      delta: delta(-10 + rnd(seed, 3) * 30),
+      good: 'down',
+      href: ROUTES.reviews,
+      demo,
+    },
+    {
+      key: 'offers',
+      label: 'تخفیف‌های فعال',
+      value: live ? stats.activeOffers : null,
+      delta: delta(2 + rnd(seed, 4) * 12),
+      good: 'up',
+      href: ROUTES.offers,
+      demo,
+    },
+  ]
+
+  if (demo) {
+    kpis.push({
+      key: 'products',
+      label: 'محصولات فعال',
+      value: 9340,
+      secondary: `${fmt(112)} بدون قیمت`,
+      delta: 4 + rnd(seed, 5) * 10,
+      good: 'up',
+      href: ROUTES.products,
+      demo: true,
+    })
+  }
+
+  const attention: AttentionItem[] = [
+    {
+      key: 'apps',
+      count: live ? stats.pendingSellerApplications : 0,
+      label: 'درخواست فروشگاه در انتظار بررسی',
+      href: ROUTES.applications,
+      demo,
+    },
+    {
+      key: 'reviews',
+      count: live ? stats.pendingReviews : 0,
+      label: 'نظر در انتظار تأیید',
+      href: ROUTES.reviews,
+      demo,
+    },
+  ]
+
+  if (demo) {
+    attention.push(
+      { key: 'reported', count: 3, label: 'محصول گزارش‌شده', href: ROUTES.products, demo: true },
       {
         key: 'prices',
         count: 7,
         label: 'تغییر قیمت غیرعادی در ۲۴ ساعت گذشته',
         href: ROUTES.priceHistory,
         demo: true,
-      },
-    ],
-    growth,
-    categories: CATEGORIES,
-    shops: SHOPS,
-    activity: ACTIVITY,
+      }
+    )
+  }
+
+  return {
+    health: {
+      platform: { ok: true, label: 'پایدار' },
+      analytics: live ? { ok: true, label: 'در دسترس' } : { ok: false, label: 'در دسترس نیست' },
+      syncedAgo: demo ? 'آخرین به‌روزرسانی قیمت ۴ دقیقه پیش' : '',
+    },
+    kpis,
+    attention,
+    sample: demo
+      ? {
+          growth: {
+            users: growthSeries(range, 'users'),
+            shops: growthSeries(range, 'shops'),
+            clicks: growthSeries(range, 'clicks'),
+          },
+          categories: CATEGORIES,
+          activity: ACTIVITY,
+          shops: SHOPS,
+        }
+      : null,
   }
 }

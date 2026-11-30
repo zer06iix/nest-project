@@ -12,6 +12,7 @@ import {
 	DEMO_ADMIN_ID,
 	DEMO_ADMIN_DISPLAY_NAME,
 	isDemoAdminId,
+	isDemoLoginEnabled,
 	isEmptyDemoLogin,
 } from '../common/utils/demo-login';
 
@@ -25,6 +26,7 @@ interface TokenPayload {
 	phone_number: string;
 	display_name: string;
 	role: string;
+	is_demo?: boolean;
 	jti: string;
 }
 
@@ -78,13 +80,18 @@ export class AuthService {
 
 		const secondsRemaining = decoded.exp - Math.floor(Date.now() / 1000);
 
-		if (secondsRemaining > 0)
+		if (secondsRemaining > 0) {
 			this.tokenBlacklistService.blacklistToken(decoded.jti, secondsRemaining);
+		}
 
 		return null;
 	}
 
 	async refreshTokens(id: string, incomingRefreshToken: string) {
+		if (id === DEMO_ADMIN_ID && !isDemoLoginEnabled()) {
+			throw new UnauthorizedException('لطفا دوباره وارد شوید');
+		}
+
 		if (isDemoAdminId(id)) {
 			return this.generateTokens(this.buildDemoAdmin());
 		}
@@ -106,7 +113,6 @@ export class AuthService {
 	}
 
 	async storeRefreshToken(id: string, refreshToken: string) {
-		// The demo admin has no database row, so there is nothing to store.
 		if (isDemoAdminId(id)) return;
 
 		const hashed = await bcrypt.hash(refreshToken, 10);
@@ -119,6 +125,7 @@ export class AuthService {
 			phone_number: user.phoneNumber,
 			display_name: user.displayName,
 			role: user.role,
+			is_demo: isDemoAdminId(user.id),
 			jti: uuidV4(),
 		};
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { TOKEN_KEY, USER_KEY } from './auth-token'
 import {
   createContext,
   useContext,
@@ -22,6 +23,7 @@ export interface User {
   phone: string
   role: UserRole
   avatar?: string
+  isDemo?: boolean
 }
 
 export interface SellerApplication {
@@ -54,9 +56,7 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-export const USER_KEY = 'rookteen_user'
 const APP_KEY = 'rookteen_seller_application'
-export const TOKEN_KEY = 'rookteen_access_token'
 
 function mapUser(payload: unknown, fallbackPhone?: string): User {
   const p = payload as Record<string, unknown> | undefined
@@ -69,6 +69,7 @@ function mapUser(payload: unknown, fallbackPhone?: string): User {
     email: p?.email ? String(p.email) : undefined,
     role: backendRole === 'admin' ? 'admin' : backendRole === 'seller' ? 'seller' : 'customer',
     avatar: p?.avatar ? String(p.avatar) : undefined,
+    isDemo: p?.is_demo === true,
   }
 }
 
@@ -221,6 +222,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useIsDemo() {
+  return useAuth().user?.isDemo === true
 }
 
 export function useAuth() {

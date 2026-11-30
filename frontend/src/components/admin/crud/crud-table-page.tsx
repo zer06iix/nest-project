@@ -8,6 +8,7 @@ import { CrudFormModal } from './crud-form-modal'
 import { CrudPagination } from './crud-pagination'
 import { CrudTable } from './crud-table'
 import { CrudToolbar } from './crud-toolbar'
+import { DemoNoticeModal } from './demo-notice-modal'
 import { useCrudTable } from './use-crud-table'
 
 export function CrudTablePage({ entity, title }: { entity: EntityKey; title: string }) {
@@ -33,7 +34,7 @@ export function CrudTablePage({ entity, title }: { entity: EntityKey; title: str
         <CrudToolbar
           query={crud.query}
           onQueryChange={crud.changeQuery}
-          statusOptions={crud.entityConfig?.statusOptions}
+          statusOptions={crud.isDemo ? undefined : crud.entityConfig?.statusOptions}
           filterStatus={crud.filterStatus}
           onStatusChange={crud.changeStatus}
           selectedCount={crud.selected.length}
@@ -51,6 +52,7 @@ export function CrudTablePage({ entity, title }: { entity: EntityKey; title: str
             onSelectedChange={crud.setSelected}
             onEdit={crud.openEdit}
             onRemove={crud.handleRemove}
+            demo={crud.isDemo}
           />
         )}
 
@@ -77,6 +79,8 @@ export function CrudTablePage({ entity, title }: { entity: EntityKey; title: str
           onClose={crud.closeModal}
         />
       )}
+
+      {crud.demoNotice && <DemoNoticeModal onClose={crud.closeDemoNotice} />}
     </AdminFrame>
   )
 }

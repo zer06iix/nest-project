@@ -1,7 +1,6 @@
 'use client'
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Menu, X, ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -23,26 +22,30 @@ const SIDEBAR_COLLAPSED_WIDTH = '80px'
 
 export function AdminFrame({ title, children }: AdminFrameProps) {
   const pathname = usePathname()
+  const router = useRouter()
   const [collapsed, setCollapsed] = useState(false)
   const [mobile, setMobile] = useState(false)
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
 
   const role: AdminRole = user?.role === 'admin' ? 'admin' : adminUser.role
+  const isDemo = user?.isDemo === true
 
-  // Close the mobile sheet whenever the route changes
   useEffect(() => {
     setMobile(false)
   }, [pathname])
 
   const sidebarWidth = collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH
 
+  const handleLogout = () => {
+    logout()
+    router.push('/login')
+  }
+
   return (
     <div
       className='admin-layout relative min-h-screen bg-background text-foreground'
-      // Single CSS variable so Tailwind sees only static class names below
       style={{ '--sidebar-w': sidebarWidth } as React.CSSProperties}
     >
-      {/* Mobile menu button + sheet sidebar (controlled by `mobile`) */}
       <button
         type='button'
         className='fixed inset-y-0 right-0 z-40 flex items-center pl-4 pr-2 lg:hidden'
@@ -67,7 +70,6 @@ export function AdminFrame({ title, children }: AdminFrameProps) {
         </SheetContent>
       </Sheet>
 
-      {/* Desktop sidebar */}
       <Sidebar style={{ width: sidebarWidth }}>
         <div className='flex items-center gap-2.5 border-l border-border/50 px-3 py-4'>
           <div className='flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground'>
@@ -102,23 +104,32 @@ export function AdminFrame({ title, children }: AdminFrameProps) {
 
         <div className='mt-auto border-t border-border/50 bg-background/50 px-3 py-4'>
           <p className='text-[10px] text-sidebar-foreground/50'>نسخه آزمایشی ۱.۰</p>
-          <Link
-            href='/login'
-            className='mt-3 flex w-full items-center gap-2 rounded-lg border border-border/60 bg-background px-3 py-2 text-left text-sm text-sidebar-foreground/70 transition-colors hover:bg-accent'
+          <button
+            type='button'
+            onClick={handleLogout}
+            className='mt-3 flex w-full items-center gap-2 rounded-lg border border-border/60 bg-background px-3 py-2 text-sm text-sidebar-foreground/70 transition-colors hover:bg-accent'
           >
             <X className='size-4' />
             <span className='truncate'>خروج از حساب</span>
-          </Link>
+          </button>
         </div>
       </Sidebar>
 
-      {/* Content: reserves space for the sidebar only at lg and up */}
       <div
         className={cn(
           'flex min-w-0 flex-col transition-[margin] duration-300 ease-in-out',
           'lg:mr-[var(--sidebar-w)]'
         )}
       >
+        {isDemo && (
+          <div
+            role='status'
+            className='border-b border-[#e6d9c8] bg-[#fbf3e6] px-4 py-2 text-center text-sm font-medium text-[#8a5a12]'
+          >
+            حالت نمایشی: همهٔ داده‌ها «نمونه» هستند و امکان ثبت یا تغییر اطلاعات وجود ندارد.
+          </div>
+        )}
+
         <AdminHeader
           title={title}
           onMenu={() => setMobile(prev => !prev)}
