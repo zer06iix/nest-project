@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ReviewsService } from './reviews.service';
 import { CreateReviewDto } from './dto/review.dto';
@@ -26,7 +26,7 @@ export class ReviewsController {
 
 	@Get()
 	@ApiOperation({ summary: 'دریافت لیست نظرات' })
-	findAll(dto: QueryReviewsDto) {
+	findAll(@Query() dto: QueryReviewsDto) {
 		return this.reviewsService.findAll(dto);
 	}
 

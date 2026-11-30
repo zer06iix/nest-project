@@ -278,8 +278,10 @@ export function LoginForm() {
 }
 
 export function SellerRegisterForm() {
-  const { user, application, applyAsSeller } = useAuth()
+  const { user, application, createSellerApplication } = useAuth()
   const [done, setDone] = useState(!!application)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   const [data, setData] = useState({
     shopName: '',
@@ -311,10 +313,20 @@ export function SellerRegisterForm() {
     )
   }
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    applyAsSeller(data)
-    setDone(true)
+    setSubmitError('')
+    setSubmitting(true)
+    try {
+      await createSellerApplication(data)
+      setDone(true)
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'ثبت درخواست فروشنده انجام نشد. لطفاً دوباره تلاش کنید.'
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (done) {
@@ -414,11 +426,20 @@ export function SellerRegisterForm() {
           />
         </label>
 
+        {submitError && <p className='text-sm text-red-600'>{submitError}</p>}
+
         <button
           className='primary-btn'
           type='submit'
+          disabled={submitting}
         >
-          <Store className='size-4' /> ارسال درخواست
+          {submitting ? (
+            'در حال ثبت...'
+          ) : (
+            <>
+              <Store className='size-4' /> ارسال درخواست
+            </>
+          )}
         </button>
       </form>
     </AuthShell>

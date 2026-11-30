@@ -1,4 +1,4 @@
-import { getAuthToken, isDemoSession } from './auth-token'
+import { getAuthToken } from './auth-token'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1'
 
@@ -16,16 +16,7 @@ interface ApiResponse<T> {
   data: T
 }
 
-export class DemoModeError extends Error {
-  constructor() {
-    super('حالت نمایشی: اتصال به سرور فعال نیست')
-    this.name = 'DemoModeError'
-  }
-}
-
 async function request<T>(input: string, init?: RequestInit): Promise<T> {
-  if (isDemoSession()) throw new DemoModeError()
-
   const token = getAuthToken()
   const res = await fetch(input, {
     ...init,
@@ -261,6 +252,171 @@ export interface AnalyticsOverview {
   activeOffers: number
   activeContent: number
 }
+
+export interface User {
+  id: string
+  phoneNumber: string
+  displayName: string
+  role: string
+  email: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface UserFilters {
+  page?: number
+  limit?: number
+  role?: string
+  search?: string
+}
+
+export interface Store {
+  id: string
+  name: string
+  slug: string
+  description: string | null
+  logo: string | null
+  website: string | null
+  email: string | null
+  phone: string | null
+  status: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface StoreFilters {
+  page?: number
+  limit?: number
+  status?: string
+  search?: string
+}
+
+export interface Product {
+  id: string
+  name: string
+  slug: string
+  description: string | null
+  categoryId: string
+  brandId: string | null
+  status: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProductFilters {
+  page?: number
+  limit?: number
+  search?: string
+  categoryId?: string
+  brandId?: string
+  status?: string
+}
+
+export interface Category {
+  id: string
+  name: string
+  slug: string
+  description: string | null
+  imageUrl: string | null
+  isActive: boolean
+  seoTitle: string | null
+  seoDescription: string | null
+  parentId: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CategoryFilters {
+  page?: number
+  limit?: number
+  search?: string
+  isActive?: boolean
+}
+
+export interface Brand {
+  id: string
+  name: string
+  slug: string
+  description: string | null
+  logo: string | null
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface BrandFilters {
+  page?: number
+  limit?: number
+  search?: string
+  isActive?: boolean
+}
+
+export interface Attribute {
+  id: string
+  name: string
+  slug: string
+  dataType: string
+  unit: string | null
+  description: string | null
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AttributeFilters {
+  page?: number
+  limit?: number
+  search?: string
+  isActive?: boolean
+}
+
+export interface Ticket {
+  id: string
+  subject: string
+  category: string
+  description: string
+  status: string
+  userId: string
+  assignedToId: string | null
+  createdAt: string
+  updatedAt: string
+  closedAt: string | null
+}
+
+export interface TicketFilters {
+  page?: number
+  limit?: number
+  status?: string
+  search?: string
+}
+
+export interface StoreProduct {
+  id: string
+  storeId: string
+  productVariantId: string
+  externalProductId: string | null
+  externalUrl: string | null
+  title: string | null
+  description: string | null
+  availabilityStatus: string
+  stockStatus: string
+  stockQuantity: number | null
+  status: string
+  isActive: boolean
+  lastCheckedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface StoreProductFilters {
+  page?: number
+  limit?: number
+  search?: string
+  storeId?: string
+  productId?: string
+  status?: string
+}
+
 export function fetchSellers(filters?: SellerFilters) {
   return getList<Seller>('sellers', filters)
 }
@@ -297,6 +453,7 @@ export function updateSeller(
 export function deactivateSeller(id: string) {
   return deactivateItem('sellers', id)
 }
+
 export function fetchAdmins(filters?: AdminFilters) {
   return getList<Admin>('admins', filters)
 }
@@ -325,6 +482,7 @@ export function updateAdmin(
 export function deactivateAdmin(id: string) {
   return deactivateItem('admins', id)
 }
+
 export function fetchSellerApplications(filters?: ApplicationFilters) {
   return getList<SellerApplication>('seller-applications', filters)
 }
@@ -351,6 +509,11 @@ export function updateSellerApplication(
 ) {
   return updateItem<SellerApplication, typeof dto>('seller-applications', id, dto)
 }
+
+export function deactivateSellerApplication(id: string) {
+  return deactivateItem('seller-applications', id)
+}
+
 export function fetchOffers(filters?: OfferFilters) {
   return getList<Offer>('offers', filters)
 }
@@ -389,6 +552,7 @@ export function updateOffer(
 export function deactivateOffer(id: string) {
   return deactivateItem('offers', id)
 }
+
 export function fetchContent(filters?: ContentFilters) {
   return getList<ContentItem>('content', filters)
 }
@@ -425,6 +589,7 @@ export function updateContent(
 export function deactivateContent(id: string) {
   return deactivateItem('content', id)
 }
+
 export function fetchReviews(filters?: ReviewFilters) {
   return getList<Review>('reviews', filters)
 }
@@ -455,6 +620,11 @@ export function updateReview(
 ) {
   return updateItem<Review, typeof dto>('reviews', id, dto)
 }
+
+export function deactivateReview(id: string) {
+  return deactivateItem('reviews', id)
+}
+
 export function fetchSettings(filters?: SettingFilters) {
   return getList<Setting>('settings', filters)
 }
@@ -487,6 +657,7 @@ export function updateSetting(
 export function deactivateSetting(id: string) {
   return deactivateItem('settings', id)
 }
+
 export function fetchAuditLogs(filters?: AuditLogFilters) {
   return getList<AuditLog>('audit-logs', filters)
 }
@@ -504,9 +675,15 @@ export function createAuditLog(dto: {
 }) {
   return createItem<AuditLog, typeof dto>('audit-logs', dto)
 }
+
+export function deactivateAuditLog(id: string) {
+  return deactivateItem('audit-logs', id)
+}
+
 export function fetchDashboardStats(): Promise<DashboardStats> {
   return request<ApiResponse<DashboardStats>>(`${API_URL}/dashboard/stats`).then(json => json.data)
 }
+
 export function fetchAnalyticsOverview(): Promise<AnalyticsOverview> {
   return request<ApiResponse<AnalyticsOverview>>(`${API_URL}/analytics/overview`).then(
     json => json.data
@@ -523,4 +700,298 @@ export function fetchApplicationsGrowth() {
 
 export function fetchReviewsGrowth() {
   return request(`${API_URL}/analytics/reviews-growth`)
+}
+
+export function fetchUsers(filters?: UserFilters) {
+  return getList<User>('users', filters)
+}
+
+export function fetchUser(id: string) {
+  return getOne<User>('users', id)
+}
+
+export function createUser(dto: {
+  phoneNumber: string
+  displayName: string
+  email?: string
+  password?: string
+  role?: string
+}) {
+  return createItem<User, typeof dto>('users', dto)
+}
+
+export function updateUser(
+  id: string,
+  dto: Partial<{ displayName: string; email: string; role: string; phoneNumber: string }>
+) {
+  return updateItem<User, typeof dto>('users', id, dto)
+}
+
+export function deactivateUser(id: string) {
+  return deactivateItem('users', id)
+}
+
+export function fetchStores(filters?: StoreFilters) {
+  return getList<Store>('stores', filters)
+}
+
+export function fetchStore(id: string) {
+  return getOne<Store>('stores', id)
+}
+
+export function fetchStoresAdmin(filters?: StoreFilters) {
+  return getList<Store>('stores/admin', filters)
+}
+
+export function createStore(dto: {
+  name: string
+  slug: string
+  description?: string
+  logo?: string
+  website?: string
+  email?: string
+  phone?: string
+  status?: string
+}) {
+  return createItem<Store, typeof dto>('stores', dto)
+}
+
+export function updateStore(
+  id: string,
+  dto: Partial<{
+    name: string
+    slug: string
+    description: string
+    logo: string
+    website: string
+    email: string
+    phone: string
+    status: string
+  }>
+) {
+  return updateItem<Store, typeof dto>('stores', id, dto)
+}
+
+export function deactivateStore(id: string) {
+  return deactivateItem('stores', id)
+}
+
+export function fetchProducts(filters?: ProductFilters) {
+  return getList<Product>('products/admin', filters)
+}
+
+export function fetchProduct(id: string) {
+  return getOne<Product>('products/admin', id)
+}
+
+export function createProduct(dto: {
+  name: string
+  slug: string
+  description?: string
+  categoryId: string
+  brandId?: string
+  status?: string
+}) {
+  return createItem<Product, typeof dto>('products', dto)
+}
+
+export function updateProduct(
+  id: string,
+  dto: Partial<{
+    name: string
+    slug: string
+    description: string
+    categoryId: string
+    brandId: string
+    status: string
+  }>
+) {
+  return updateItem<Product, typeof dto>('products', id, dto)
+}
+
+export function deactivateProduct(id: string) {
+  return deactivateItem('products', id)
+}
+
+export function fetchCategories(filters?: CategoryFilters) {
+  return getList<Category>('categories', filters)
+}
+
+export function fetchCategory(id: string) {
+  return getOne<Category>('categories', id)
+}
+
+export function createCategory(dto: {
+  name: string
+  slug: string
+  description?: string
+  imageUrl?: string
+  isActive?: boolean
+  seoTitle?: string
+  seoDescription?: string
+  parentId?: string
+}) {
+  return createItem<Category, typeof dto>('categories', dto)
+}
+
+export function updateCategory(
+  id: string,
+  dto: Partial<{
+    name: string
+    slug: string
+    description: string
+    imageUrl: string
+    isActive: boolean
+    seoTitle: string
+    seoDescription: string
+    parentId: string
+  }>
+) {
+  return updateItem<Category, typeof dto>('categories', id, dto)
+}
+
+export function deactivateCategory(id: string) {
+  return deactivateItem('categories', id)
+}
+
+export function fetchBrands(filters?: BrandFilters) {
+  return getList<Brand>('brands', filters)
+}
+
+export function fetchBrand(id: string) {
+  return getOne<Brand>('brands', id)
+}
+
+export function createBrand(dto: {
+  name: string
+  slug: string
+  description?: string
+  logo?: string
+  isActive?: boolean
+}) {
+  return createItem<Brand, typeof dto>('brands', dto)
+}
+
+export function updateBrand(
+  id: string,
+  dto: Partial<{ name: string; slug: string; description: string; logo: string; isActive: boolean }>
+) {
+  return updateItem<Brand, typeof dto>('brands', id, dto)
+}
+
+export function deactivateBrand(id: string) {
+  return deactivateItem('brands', id)
+}
+
+export function fetchAttributes(filters?: AttributeFilters) {
+  return getList<Attribute>('attributes', filters)
+}
+
+export function fetchAttribute(id: string) {
+  return getOne<Attribute>('attributes', id)
+}
+
+export function createAttribute(dto: {
+  name: string
+  slug: string
+  dataType: string
+  unit?: string
+  description?: string
+  isActive?: boolean
+}) {
+  return createItem<Attribute, typeof dto>('attributes', dto)
+}
+
+export function updateAttribute(
+  id: string,
+  dto: Partial<{
+    name: string
+    slug: string
+    dataType: string
+    unit: string
+    description: string
+    isActive: boolean
+  }>
+) {
+  return updateItem<Attribute, typeof dto>('attributes', id, dto)
+}
+
+export function deactivateAttribute(id: string) {
+  return deactivateItem('attributes', id)
+}
+
+export function fetchTickets(filters?: TicketFilters) {
+  return getList<Ticket>('tickets', filters)
+}
+
+export function fetchTicket(id: string) {
+  return getOne<Ticket>('tickets', id)
+}
+
+export function createTicket(dto: {
+  subject: string
+  category: string
+  description: string
+}) {
+  return createItem<Ticket, typeof dto>('tickets', dto)
+}
+
+export function updateTicket(
+  id: string,
+  dto: Partial<{
+    subject: string
+    category: string
+    description: string
+    status: string
+    assignedToId: string
+  }>
+) {
+  return updateItem<Ticket, typeof dto>('tickets', id, dto)
+}
+
+export function fetchStoreProducts(filters?: StoreProductFilters) {
+  return getList<StoreProduct>('store-products', filters)
+}
+
+export function fetchStoreProduct(id: string) {
+  return getOne<StoreProduct>('store-products', id)
+}
+
+export function createStoreProduct(dto: {
+  storeId: string
+  productVariantId: string
+  currentPrice: string
+  originalPrice?: string
+  currency?: string
+  externalProductId?: string
+  title?: string
+  description?: string
+  availabilityStatus?: string
+  stockStatus?: string
+  stockQuantity?: number
+  status?: string
+  isActive?: boolean
+}) {
+  return createItem<StoreProduct, typeof dto>('store-products', dto)
+}
+
+export function updateStoreProduct(
+  id: string,
+  dto: Partial<{
+    externalUrl: string
+    externalProductId: string
+    title: string
+    description: string
+    availabilityStatus: string
+    stockStatus: string
+    isActive: boolean
+    stockQuantity: number
+    status: string
+  }>
+) {
+  return updateItem<StoreProduct, typeof dto>('store-products', id, dto)
+}
+
+export function deactivateStoreProduct(id: string) {
+  return deactivateItem('store-products', id)
 }

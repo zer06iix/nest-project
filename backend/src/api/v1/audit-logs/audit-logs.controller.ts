@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuditLogsService } from './audit-logs.service';
 import { QueryAuditLogsDto } from './dto/audit-log.dto';
@@ -38,12 +38,18 @@ export class AuditLogsController {
 	}
 
 	@Get()
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت لیست ثبت‌وقایع' })
-	findAll(dto: QueryAuditLogsDto) {
+	findAll(@Query() dto: QueryAuditLogsDto) {
 		return this.auditLogsService.findAll(dto);
 	}
 
 	@Get(':id')
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت ثبت‌وقایع بر اساس آیدی' })
 	findOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.auditLogsService.findOne(id);

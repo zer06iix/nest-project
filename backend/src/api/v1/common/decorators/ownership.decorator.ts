@@ -1,4 +1,6 @@
 import { SetMetadata } from '@nestjs/common';
+import { Request } from 'express';
+import { Permission } from '../enums/permission.enum';
 
 export const OWNERSHIP_KEY = 'ownership';
 
@@ -23,7 +25,7 @@ export interface OwnershipConfig {
   /** Custom extractor function */
   extractor?: (request: Request) => string | undefined;
   /** Permissions that override ownership check (admin permissions) */
-  adminOverridePermissions?: string[];
+  adminOverridePermissions?: Permission[];
 }
 
 /**

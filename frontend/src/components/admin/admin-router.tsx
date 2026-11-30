@@ -29,6 +29,20 @@ function UnavailablePage({ title }: { title: string }) {
   )
 }
 
+function NotFoundPage() {
+  return (
+    <AdminFrame title='صفحه یافت نشد'>
+      <div className='p-4 md:p-6'>
+        <PageHeading
+          eyebrow='خطای ۴۰۴'
+          title='صفحه یافت نشد'
+          description='صفحه مورد نظر وجود ندارد.'
+        />
+      </div>
+    </AdminFrame>
+  )
+}
+
 export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
   const { user, loading } = useAuth()
   const router = useRouter()
@@ -52,7 +66,7 @@ export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
 
   if (section === 'dashboard') return <OverviewPage />
   if (section === 'analytics') return <AnalyticsPage />
-  if (section === 'audit') return <AuditLogsPage />
+  if (section === 'audit-logs') return <AuditLogsPage />
   if (section === 'settings') return <SettingsPage />
   if (section === 'price-history') {
     return isDemo ? <PriceHistoryPage /> : <UnavailablePage title='تاریخچه قیمت' />
@@ -61,7 +75,10 @@ export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
     return isDemo ? <FinancialReportPage /> : <UnavailablePage title='گزارش‌های مالی' />
   }
 
-  const [entity, title] = ENTITY_SECTIONS[section] ?? DEFAULT_SECTION
+  const config = ENTITY_SECTIONS[section]
+  if (!config) return <NotFoundPage />
+
+  const [entity, title] = config
 
   return (
     <CrudTablePage

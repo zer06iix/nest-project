@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { OffersService } from './offers.service';
 import { CreateOfferDto } from './dto/offer.dto';
@@ -26,7 +26,7 @@ export class OffersController {
 
 	@Get()
 	@ApiOperation({ summary: 'دریافت لیست تخفیف‌ها' })
-	findAll(dto: QueryOffersDto) {
+	findAll(@Query() dto: QueryOffersDto) {
 		return this.offersService.findAll(dto);
 	}
 

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ContentService } from './content.service';
 import { CreateContentDto } from './dto/content.dto';
@@ -26,7 +26,7 @@ export class ContentController {
 
 	@Get()
 	@ApiOperation({ summary: 'دریافت لیست محتوا' })
-	findAll(dto: QueryContentDto) {
+	findAll(@Query() dto: QueryContentDto) {
 		return this.contentService.findAll(dto);
 	}
 

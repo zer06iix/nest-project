@@ -1,12 +1,26 @@
 import type { AdminRow } from '@/lib/admin-data'
 
+export type FieldType =
+  | 'text'
+  | 'number'
+  | 'email'
+  | 'url'
+  | 'tel'
+  | 'password'
+  | 'textarea'
+  | 'select'
+  | 'checkbox'
+  | 'date'
+
 export type FieldDef = {
   key: string
   label: string
-  type?: 'text' | 'number' | 'textarea' | 'select'
+  type?: FieldType
   options?: { label: string; value: string }[]
   only?: 'add' | 'edit'
   required?: boolean
+  pattern?: string
+  patternMessage?: string
 }
 
 export type ListParams = {
@@ -16,6 +30,10 @@ export type ListParams = {
   status?: string
   role?: string
   isActive?: boolean
+  categoryId?: string
+  brandId?: string
+  storeId?: string
+  productId?: string
 }
 
 export type EntityConfig = {

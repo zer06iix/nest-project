@@ -1,3 +1,5 @@
+'use client'
+
 import type { FormEvent } from 'react'
 import { Plus, X } from 'lucide-react'
 import type { EntityConfig, FieldDef } from './types'
@@ -15,8 +17,9 @@ function FieldInput({
   onChange: (value: string) => void
 }) {
   const id = `field-${field.key}`
+  const isSelect = field.type === 'select'
 
-  if (field.type === 'select') {
+  if (isSelect) {
     return (
       <select
         id={id}
@@ -25,10 +28,7 @@ function FieldInput({
         onChange={e => onChange(e.target.value)}
       >
         {field.options?.map(opt => (
-          <option
-            key={opt.value}
-            value={opt.value}
-          >
+          <option key={opt.value} value={opt.value}>
             {opt.label}
           </option>
         ))}
@@ -48,10 +48,29 @@ function FieldInput({
     )
   }
 
+  if (field.type === 'checkbox') {
+    return (
+      <div className='flex items-center gap-2'>
+        <input
+          id={id}
+          type='checkbox'
+          className='rounded border-input bg-background text-ring focus:ring-ring'
+          checked={value === 'true'}
+          onChange={e => onChange(String(e.target.checked))}
+        />
+        <label htmlFor={id} className='text-xs text-muted-foreground'>
+          فعال
+        </label>
+      </div>
+    )
+  }
+
+  const inputType = field.type === 'password' ? 'password' : field.type
+
   return (
     <input
       id={id}
-      type={field.type === 'number' ? 'number' : 'text'}
+      type={inputType}
       className={INPUT_CLASS}
       value={value}
       onChange={e => onChange(e.target.value)}
@@ -105,15 +124,9 @@ export function CrudFormModal({
         <p className='text-xs text-muted-foreground mt-1 mb-5'>ثبت اطلاعات از طریق سرور</p>
 
         {entityConfig ? (
-          <form
-            className='space-y-3'
-            onSubmit={onSubmit}
-          >
+          <form className='space-y-3' onSubmit={onSubmit}>
             {fields.map(f => (
-              <div
-                key={f.key}
-                className='text-left'
-              >
+              <div key={f.key} className='text-left'>
                 <label
                   htmlFor={`field-${f.key}`}
                   className='block text-xs font-medium text-muted-foreground mb-1'

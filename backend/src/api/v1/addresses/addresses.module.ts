@@ -9,7 +9,7 @@ import { AccessControlGuard } from '../common/guards/access-control.guard';
 
 @Module({
 	imports: [TypeOrmModule.forFeature([User, Address]), UsersModule],
-	controllers: [AddressesController, AccessControlGuard],
-	providers: [AddressesService],
+	controllers: [AddressesController],
+	providers: [AddressesService, AccessControlGuard],
 })
 export class AddressesModule {}

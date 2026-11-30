@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AdminsService } from './admins.service';
 import { CreateAdminDto } from './dto/admin.dto';
@@ -26,7 +26,7 @@ export class AdminsController {
 
 	@Get()
 	@ApiOperation({ summary: 'دریافت لیست مدیران' })
-	findAll(dto: QueryAdminsDto) {
+	findAll(@Query() dto: QueryAdminsDto) {
 		return this.adminsService.findAll(dto);
 	}
 

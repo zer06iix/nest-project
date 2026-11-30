@@ -16,6 +16,11 @@ export function CrudTablePage({ entity, title }: { entity: EntityKey; title: str
 
   return (
     <AdminFrame title={title}>
+      {crud.removeError && (
+        <div className='mb-4 p-3 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm'>
+          {crud.removeError}
+        </div>
+      )}
       <PageHeading
         eyebrow='مدیریت داده‌ها'
         title={title}

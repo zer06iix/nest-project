@@ -2,6 +2,9 @@
 
 import { TOKEN_KEY, USER_KEY } from './auth-token'
 import {
+  createSellerApplication as createSellerApplicationApi,
+} from './admin-api'
+import {
   createContext,
   useContext,
   useCallback,
@@ -51,7 +54,9 @@ type AuthContextValue = {
     password: string
   }) => Promise<void>
   logout: () => void
-  applyAsSeller: (data: Omit<SellerApplication, 'id' | 'userId' | 'status' | 'createdAt'>) => void
+  createSellerApplication: (
+    data: Omit<SellerApplication, 'id' | 'userId' | 'status' | 'createdAt'>
+  ) => Promise<SellerApplication>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -198,27 +203,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }).catch(() => {})
   }, [persist])
 
-  const applyAsSeller = useCallback(
-    (data: Omit<SellerApplication, 'id' | 'userId' | 'status' | 'createdAt'>) => {
-      if (!user) return
+  const createSellerApplication = useCallback(
+    async (
+      data: Omit<SellerApplication, 'id' | 'userId' | 'status' | 'createdAt'>
+    ): Promise<SellerApplication> => {
+      if (!user) {
+        throw new Error('ابتدا باید وارد حساب کاربری شوید.')
+      }
+
+      const created = await createSellerApplicationApi({
+        userId: user.id,
+        shopName: data.shopName,
+        websiteUrl: data.websiteUrl,
+        contactPhone: data.contactPhone,
+        category: data.category,
+        productCount: data.productCount,
+        description: data.description,
+      })
 
       const next: SellerApplication = {
-        ...data,
-        id: crypto.randomUUID(),
-        userId: user.id,
-        status: 'pending',
-        createdAt: new Date().toISOString(),
+        id: created.id,
+        userId: created.userId ?? '',
+        shopName: created.shopName,
+        websiteUrl: created.websiteUrl ?? '',
+        contactPhone: created.contactPhone ?? '',
+        category: created.category ?? '',
+        productCount: created.productCount ?? '',
+        description: created.description ?? '',
+        status: String(created.status ?? 'pending') as SellerApplicationStatus,
+        createdAt: created.createdAt,
       }
 
       setApplication(next)
       localStorage.setItem(APP_KEY, JSON.stringify(next))
+
+      return next
     },
     [user]
   )
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, application, loading, login, signup, logout, applyAsSeller }),
-    [user, application, loading, login, signup, logout, applyAsSeller]
+    () => ({
+      user,
+      application,
+      loading,
+      login,
+      signup,
+      logout,
+      createSellerApplication,
+    }),
+    [user, application, loading, login, signup, logout, createSellerApplication]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

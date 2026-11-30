@@ -121,7 +121,8 @@ export class AccessControlGuard implements CanActivate {
   ): string | undefined {
     // Check params first
     if (config.paramName && request.params[config.paramName]) {
-      return request.params[config.paramName];
+      const value = request.params[config.paramName];
+      return typeof value === 'string' ? value : undefined;
     }
 
     // Check body

@@ -4,7 +4,7 @@ export const ENTITY_SECTIONS: Record<string, [EntityKey, string]> = {
   users: ['users', 'همه کاربران'],
   sellers: ['sellers', 'مدیریت فروشندگان'],
   shops: ['shops', 'مدیریت فروشگاه‌ها'],
-  applications: ['applications', 'درخواست‌های ثبت فروشگاه'],
+  'seller-applications': ['applications', 'درخواست‌های ثبت فروشگاه'],
   products: ['products', 'مدیریت محصولات'],
   categories: ['categories', 'دسته‌بندی‌ها'],
   brands: ['brands', 'مدیریت برندها'],

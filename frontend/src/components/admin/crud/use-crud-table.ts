@@ -25,6 +25,7 @@ export function useCrudTable(entity: EntityKey) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState('')
+  const [removeError, setRemoveError] = useState('')
   const [saving, setSaving] = useState(false)
 
   const entityConfig: EntityConfig | null = ENTITY_CONFIGS[entity] ?? null
@@ -92,7 +93,17 @@ export function useCrudTable(entity: EntityKey) {
   }
 
   const setField = (key: string, value: string) => {
-    setForm(previous => ({ ...previous, [key]: value }))
+    setForm(previous => {
+      const updated = { ...previous, [key]: value }
+      // Auto-generate slug from name when slug field exists and is empty
+      if (key === 'name' && updated.slug !== undefined && !updated.slug) {
+        updated.slug = value
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+      }
+      return updated
+    })
   }
 
   const openAdd = () => {
@@ -136,11 +147,16 @@ export function useCrudTable(entity: EntityKey) {
     if (blockDemo()) return
     if (!entityConfig) return
 
+    setRemoveError('')
     try {
       await entityConfig.remove(id)
       setRows(previous => previous.filter(row => row.id !== id))
       setTotal(previous => Math.max(0, previous - 1))
-    } catch {}
+    } catch (err) {
+      setRemoveError(
+        err instanceof Error ? err.message : 'حذف رکورد انجام نشد. لطفاً دوباره تلاش کنید.'
+      )
+    }
   }
 
   const removeSelected = () => {
@@ -163,10 +179,23 @@ export function useCrudTable(entity: EntityKey) {
       }
     }
 
-    const payload: Record<string, string | number> = {}
+    // Validate field patterns before sending to server
+    for (const field of visibleFields) {
+      const value = form[field.key]?.trim()
+      if (field.pattern && value && !new RegExp(field.pattern).test(value)) {
+        setFormError(field.patternMessage || `قالب فیلد «${field.label}» معتبر نیست.`)
+        return
+      }
+    }
+
+    const payload: Record<string, string | number | boolean> = {}
     visibleFields.forEach(field => {
       const value = form[field.key]?.trim() ?? ''
       if (value === '') return
+      if (field.type === 'checkbox') {
+        payload[field.key] = value === 'true'
+        return
+      }
       payload[field.key] = field.type === 'number' ? Number(value) : value
     })
 
@@ -182,8 +211,10 @@ export function useCrudTable(entity: EntityKey) {
 
       closeModal()
       await load()
-    } catch {
-      setFormError('ذخیره اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.')
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : 'ذخیره اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.'
+      )
     } finally {
       setSaving(false)
     }
@@ -208,6 +239,7 @@ export function useCrudTable(entity: EntityKey) {
     form,
     setField,
     formError,
+    removeError,
     saving,
     visibleFields,
     openAdd,

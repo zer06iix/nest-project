@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SellersService } from './sellers.service';
 import { CreateSellerDto } from './dto/seller.dto';
@@ -26,7 +26,7 @@ export class SellersController {
 
 	@Get()
 	@ApiOperation({ summary: 'دریافت لیست فروشندگان' })
-	findAll(dto: QuerySellersDto) {
+	findAll(@Query() dto: QuerySellersDto) {
 		return this.sellersService.findAll(dto);
 	}
 

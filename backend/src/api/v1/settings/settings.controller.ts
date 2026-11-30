@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SettingsService } from './settings.service';
 import { CreateSettingDto } from './dto/setting.dto';
@@ -26,7 +26,7 @@ export class SettingsController {
 
 	@Get()
 	@ApiOperation({ summary: 'دریافت لیست تنظیمات' })
-	findAll(dto: QuerySettingsDto) {
+	findAll(@Query() dto: QuerySettingsDto) {
 		return this.settingsService.findAll(dto);
 	}
 
