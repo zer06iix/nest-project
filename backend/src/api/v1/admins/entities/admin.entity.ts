@@ -14,7 +14,14 @@ export class Admin extends NanoidEntity {
 
 	@Column({
 		type: 'enum',
-		enum: ['super_admin', 'admin', 'product_manager', 'seller_manager', 'support_manager', 'analyst'],
+		enum: [
+			'super_admin',
+			'admin',
+			'product_manager',
+			'seller_manager',
+			'support_manager',
+			'analyst',
+		],
 		default: 'admin',
 	})
 	role!: string;

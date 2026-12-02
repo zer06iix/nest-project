@@ -7,13 +7,13 @@ export class AnalyticsService {
 
 	async getOverview() {
 		const sellersByStatus = await this.dataSource.query(
-			"SELECT status, COUNT(*)::int AS count FROM sellers GROUP BY status",
+			'SELECT status, COUNT(*)::int AS count FROM sellers GROUP BY status',
 		);
 		const applicationsByStatus = await this.dataSource.query(
-			"SELECT status, COUNT(*)::int AS count FROM seller_applications GROUP BY status",
+			'SELECT status, COUNT(*)::int AS count FROM seller_applications GROUP BY status',
 		);
 		const reviewsByStatus = await this.dataSource.query(
-			"SELECT status, COUNT(*)::int AS count FROM reviews GROUP BY status",
+			'SELECT status, COUNT(*)::int AS count FROM reviews GROUP BY status',
 		);
 		const reviewsByRating = await this.dataSource.query(
 			'SELECT rating, COUNT(*)::int AS count FROM reviews GROUP BY rating ORDER BY rating',
@@ -37,19 +37,19 @@ export class AnalyticsService {
 
 	async getSellersGrowth() {
 		return this.dataSource.query(
-			"SELECT DATE(created_at) AS date, COUNT(*)::int AS count FROM sellers GROUP BY DATE(created_at) ORDER BY date",
+			'SELECT DATE(created_at) AS date, COUNT(*)::int AS count FROM sellers GROUP BY DATE(created_at) ORDER BY date',
 		);
 	}
 
 	async getApplicationsGrowth() {
 		return this.dataSource.query(
-			"SELECT DATE(created_at) AS date, COUNT(*)::int AS count FROM seller_applications GROUP BY DATE(created_at) ORDER BY date",
+			'SELECT DATE(created_at) AS date, COUNT(*)::int AS count FROM seller_applications GROUP BY DATE(created_at) ORDER BY date',
 		);
 	}
 
 	async getReviewsGrowth() {
 		return this.dataSource.query(
-			"SELECT DATE(created_at) AS date, COUNT(*)::int AS count FROM reviews GROUP BY DATE(created_at) ORDER BY date",
+			'SELECT DATE(created_at) AS date, COUNT(*)::int AS count FROM reviews GROUP BY DATE(created_at) ORDER BY date',
 		);
 	}
 }

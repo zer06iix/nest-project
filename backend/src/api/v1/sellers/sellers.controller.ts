@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	Param,
+	Patch,
+	Post,
+	Query,
+	UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SellersService } from './sellers.service';
 import { CreateSellerDto } from './dto/seller.dto';
@@ -40,10 +50,7 @@ export class SellersController {
 	@RequirePermissions(Permission.SELLERS_UPDATE)
 	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'به‌روزرسانی فروشنده' })
-	update(
-		@Param('id', new ParseEntityIdPipe()) id: string,
-		@Body() dto: UpdateSellerDto,
-	) {
+	update(@Param('id', new ParseEntityIdPipe()) id: string, @Body() dto: UpdateSellerDto) {
 		return this.sellersService.update(id, dto);
 	}
 

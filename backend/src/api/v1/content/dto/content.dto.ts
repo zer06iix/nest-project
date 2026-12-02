@@ -18,7 +18,10 @@ export class CreateContentDto {
 	@IsOptional()
 	body?: string;
 
-	@ApiPropertyOptional({ description: 'آدرس تصویر', example: 'https://cdn.example.com/banner.jpg' })
+	@ApiPropertyOptional({
+		description: 'آدرس تصویر',
+		example: 'https://cdn.example.com/banner.jpg',
+	})
 	@IsString()
 	@IsOptional()
 	imageUrl?: string;

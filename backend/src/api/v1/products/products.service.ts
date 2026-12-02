@@ -33,6 +33,12 @@ import { ReorderProductImagesDto } from './dto/reorder-product-images.dto';
 import { CreateProductIdentifierDto } from './dto/create-product-identifier.dto';
 import { QueryProductIdentifiersDto } from './dto/query-product-identifiers.dto';
 import { AttributeValueDto } from './dto/attribute-value.dto';
+import { UploadsService } from '../uploads/uploads.service';
+import {
+	MultipleUploadResponseDto,
+	UploadResponseDto,
+	DeleteUploadResponseDto,
+} from '../uploads/dto/upload-response.dto';
 
 @Injectable()
 export class ProductsService {
@@ -62,6 +68,7 @@ export class ProductsService {
 		@InjectRepository(StoreProduct)
 		private readonly storeProductRepository: Repository<StoreProduct>,
 		private readonly dataSource: DataSource,
+		private readonly uploadsService: UploadsService,
 	) {}
 
 	async create(dto: CreateProductDto) {
@@ -426,7 +433,70 @@ export class ProductsService {
 		product.status = ProductStatus.ARCHIVED;
 		await this.productRepository.save(product);
 		await this.productRepository.softDelete({ id });
+		// Delete associated uploads
+		await this.uploadsService.deleteByRelatedEntity('product', id);
 		return { id, status: ProductStatus.ARCHIVED };
+	}
+
+	// Image upload methods using UploadsService
+	async uploadImages(
+		productId: string,
+		files: Express.Multer.File[],
+	): Promise<MultipleUploadResponseDto> {
+		await this.findProductById(productId);
+		return this.uploadsService.uploadFiles(files, {
+			relatedEntityType: 'product',
+			relatedEntityId: productId,
+		});
+	}
+
+	async uploadSingleImage(
+		productId: string,
+		file: Express.Multer.File,
+	): Promise<UploadResponseDto> {
+		await this.findProductById(productId);
+		return this.uploadsService.uploadSingleFile(file, {
+			relatedEntityType: 'product',
+			relatedEntityId: productId,
+		});
+	}
+
+	async getProductImages(productId: string): Promise<UploadResponseDto[]> {
+		await this.findProductById(productId);
+		return this.uploadsService.findByRelatedEntity('product', productId);
+	}
+
+	async setPrimaryProductImage(productId: string, uploadId: string): Promise<UploadResponseDto> {
+		await this.findProductById(productId);
+		const upload = await this.uploadsService.findById(uploadId);
+		if (upload.relatedEntityType !== 'product' || upload.relatedEntityId !== productId) {
+			throw new BadRequestException('این تصویر به این محصول تعلق ندارد');
+		}
+		return this.uploadsService.setPrimary(uploadId);
+	}
+
+	async reorderProductImages(
+		productId: string,
+		uploads: { imageId: string; sortOrder: number }[],
+	): Promise<UploadResponseDto[]> {
+		await this.findProductById(productId);
+		return this.uploadsService.reorder({
+			relatedEntityType: 'product',
+			relatedEntityId: productId,
+			uploads: uploads.map((u) => ({ uploadId: u.imageId, sortOrder: u.sortOrder })),
+		});
+	}
+
+	async deleteProductImage(
+		productId: string,
+		uploadId: string,
+	): Promise<DeleteUploadResponseDto> {
+		await this.findProductById(productId);
+		const upload = await this.uploadsService.findById(uploadId);
+		if (upload.relatedEntityType !== 'product' || upload.relatedEntityId !== productId) {
+			throw new BadRequestException('این تصویر به این محصول تعلق ندارد');
+		}
+		return this.uploadsService.delete(uploadId);
 	}
 
 	async createVariant(productId: string, dto: CreateProductVariantDto) {

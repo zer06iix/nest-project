@@ -30,11 +30,16 @@
 		"format:backend": "prettier --write --config backend/.prettierrc \"backend/src/**/*.ts\" \"backend/*.{json,ts,js,mjs,cjs}\""
 	},
 	"devDependencies": {
+		"@types/multer": "^2.3.0",
 		"concurrently": "^9.1.0",
 		"prettier": "^3.4.2"
 	},
 	"packageManager": "pnpm@12.21.0",
 	"engines": {
 		"node": ">=20"
+	},
+	"dependencies": {
+		"@nestjs/platform-express": "^12.6.3",
+		"multer": "^2.5.0"
 	}
 }

@@ -19,6 +19,7 @@ import { BrandsController } from './brands.controller';
 import { ProductsController } from './products.controller';
 import { BrandsService } from './brands.service';
 import { ProductsService } from './products.service';
+import { UploadsModule } from '../uploads/uploads.module';
 
 @Module({
 	imports: [
@@ -37,6 +38,7 @@ import { ProductsService } from './products.service';
 			StoreProduct,
 		]),
 		UsersModule,
+		UploadsModule
 	],
 	controllers: [BrandsController, ProductsController],
 	providers: [BrandsService, ProductsService, JwtAccessGuard, AccessControlGuard],

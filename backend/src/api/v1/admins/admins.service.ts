@@ -37,10 +37,9 @@ export class AdminsService {
 			builder.andWhere('admin.role = :role', { role: query.role });
 		}
 		if (query.search) {
-			builder.andWhere(
-				'(admin.displayName ILIKE :search OR admin.email ILIKE :search)',
-				{ search: `%${query.search.trim()}%` },
-			);
+			builder.andWhere('(admin.displayName ILIKE :search OR admin.email ILIKE :search)', {
+				search: `%${query.search.trim()}%`,
+			});
 		}
 		builder.orderBy('admin.createdAt', 'DESC');
 		builder.skip((query.page - 1) * query.limit).take(query.limit);

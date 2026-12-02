@@ -25,6 +25,7 @@ import { SettingsModule } from './api/v1/settings/settings.module';
 import { AuditLogsModule } from './api/v1/audit-logs/audit-logs.module';
 import { DashboardModule } from './api/v1/dashboard/dashboard.module';
 import { AnalyticsModule } from './api/v1/analytics/analytics.module';
+import { UploadsModule } from 'api/v1/uploads/uploads.module';
 
 @Module({
 	imports: [
@@ -74,6 +75,7 @@ import { AnalyticsModule } from './api/v1/analytics/analytics.module';
 		AuditLogsModule,
 		DashboardModule,
 		AnalyticsModule,
+		UploadsModule,
 	],
 })
 export class AppModule {

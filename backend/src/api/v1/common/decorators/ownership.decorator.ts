@@ -5,27 +5,27 @@ import { Permission } from '../enums/permission.enum';
 export const OWNERSHIP_KEY = 'ownership';
 
 export interface OwnershipConfig {
-  /** Type of resource for ownership check */
-  resourceType:
-    | 'self'
-    | 'user'
-    | 'address'
-    | 'ticket'
-    | 'cart'
-    | 'order'
-    | 'review'
-    | 'seller_application'
-    | 'custom';
-  /** Parameter name in route params (e.g., 'id', 'userId') */
-  paramName?: string;
-  /** Field name in request body */
-  bodyField?: string;
-  /** Query parameter name */
-  queryParam?: string;
-  /** Custom extractor function */
-  extractor?: (request: Request) => string | undefined;
-  /** Permissions that override ownership check (admin permissions) */
-  adminOverridePermissions?: Permission[];
+	/** Type of resource for ownership check */
+	resourceType:
+		| 'self'
+		| 'user'
+		| 'address'
+		| 'ticket'
+		| 'cart'
+		| 'order'
+		| 'review'
+		| 'seller_application'
+		| 'custom';
+	/** Parameter name in route params (e.g., 'id', 'userId') */
+	paramName?: string;
+	/** Field name in request body */
+	bodyField?: string;
+	/** Query parameter name */
+	queryParam?: string;
+	/** Custom extractor function */
+	extractor?: (request: Request) => string | undefined;
+	/** Permissions that override ownership check (admin permissions) */
+	adminOverridePermissions?: Permission[];
 }
 
 /**
@@ -48,5 +48,4 @@ export interface OwnershipConfig {
  * @RequireOwnership({ resourceType: 'self' })
  * ```
  */
-export const RequireOwnership = (config: OwnershipConfig) =>
-  SetMetadata(OWNERSHIP_KEY, config);
+export const RequireOwnership = (config: OwnershipConfig) => SetMetadata(OWNERSHIP_KEY, config);

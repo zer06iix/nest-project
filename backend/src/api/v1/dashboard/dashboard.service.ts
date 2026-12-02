@@ -15,9 +15,7 @@ export class DashboardService {
 		const pendingApplicationCount = await this.dataSource.query(
 			"SELECT COUNT(*)::int AS count FROM seller_applications WHERE status = 'pending'",
 		);
-		const offerCount = await this.dataSource.query(
-			'SELECT COUNT(*)::int AS count FROM offers',
-		);
+		const offerCount = await this.dataSource.query('SELECT COUNT(*)::int AS count FROM offers');
 		const activeOfferCount = await this.dataSource.query(
 			'SELECT COUNT(*)::int AS count FROM offers WHERE is_active = true',
 		);
@@ -30,9 +28,7 @@ export class DashboardService {
 		const pendingReviewCount = await this.dataSource.query(
 			"SELECT COUNT(*)::int AS count FROM reviews WHERE status = 'pending'",
 		);
-		const adminCount = await this.dataSource.query(
-			'SELECT COUNT(*)::int AS count FROM admins',
-		);
+		const adminCount = await this.dataSource.query('SELECT COUNT(*)::int AS count FROM admins');
 		const settingCount = await this.dataSource.query(
 			'SELECT COUNT(*)::int AS count FROM settings',
 		);

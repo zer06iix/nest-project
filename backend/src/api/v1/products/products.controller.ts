@@ -1,4 +1,5 @@
 import {
+	BadRequestException,
 	Body,
 	Controller,
 	Delete,
@@ -8,9 +9,13 @@ import {
 	Post,
 	Put,
 	Query,
+	UploadedFile,
+	UploadedFiles,
 	UseGuards,
+	UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
 import { AccessControlGuard } from '../common/guards/access-control.guard';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
@@ -28,6 +33,13 @@ import { CreateProductIdentifierDto } from './dto/create-product-identifier.dto'
 import { QueryProductIdentifiersDto } from './dto/query-product-identifiers.dto';
 import { SetAttributeValuesDto } from './dto/set-attribute-values.dto';
 import { PriceComparisonQueryDto } from '../stores/dto/price-comparison-query.dto';
+import { getImageMulterConfig } from '../uploads/uploads.config';
+import {
+	MultipleUploadResponseDto,
+	UploadResponseDto,
+	DeleteUploadResponseDto,
+} from '../uploads/dto/upload-response.dto';
+import { ResponseMessage } from '../common/decorators/response-message.decorator';
 
 @ApiTags('محصولات')
 @Controller({ path: 'products', version: '1' })
@@ -231,6 +243,69 @@ export class ProductsController {
 		return this.productsService.createImage(id, dto);
 	}
 
+	@Post(':id/upload/images')
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
+	@ApiBearerAuth('jwt')
+	@ApiOperation({ summary: 'آپلود چندین تصویر برای محصول (حداکثر ۵ فایل)' })
+	@ApiConsumes('multipart/form-data')
+	@ApiBody({
+		schema: {
+			type: 'object',
+			properties: {
+				images: {
+					type: 'array',
+					items: { type: 'string', format: 'binary' },
+					maxItems: 5,
+				},
+			},
+		},
+	})
+	@UseInterceptors(FilesInterceptor('images', 5, getImageMulterConfig()))
+	@ResponseMessage('تصاویر با موفقیت آپلود شدند')
+	async uploadImages(
+		@Param('id', new ParseEntityIdPipe()) id: string,
+		@UploadedFiles() files: Express.Multer.File[],
+	): Promise<MultipleUploadResponseDto> {
+		if (!files || files.length === 0) {
+			throw new BadRequestException('تصاویر الزامی هستند');
+		}
+		return this.productsService.uploadImages(id, files);
+	}
+
+	@Post(':id/upload/image')
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
+	@ApiBearerAuth('jwt')
+	@ApiOperation({ summary: 'آپلود یک تصویر برای محصول' })
+	@ApiConsumes('multipart/form-data')
+	@ApiBody({
+		schema: {
+			type: 'object',
+			properties: {
+				image: { type: 'string', format: 'binary' },
+			},
+		},
+	})
+	@UseInterceptors(FileInterceptor('image', getImageMulterConfig()))
+	@ResponseMessage('تصویر با موفقیت آپلود شد')
+	async uploadSingleImage(
+		@Param('id', new ParseEntityIdPipe()) id: string,
+		@UploadedFile() file: Express.Multer.File,
+	): Promise<UploadResponseDto> {
+		if (!file) {
+			throw new BadRequestException('تصویر الزامی است');
+		}
+		return this.productsService.uploadSingleImage(id, file);
+	}
+
+	@Get(':id/images')
+	@ApiOperation({ summary: 'دریافت لیست تصاویر آپلود شده محصول' })
+	@ResponseMessage('لیست تصاویر با موفقیت دریافت شد')
+	async getImages(
+		@Param('id', new ParseEntityIdPipe()) id: string,
+	): Promise<UploadResponseDto[]> {
+		return this.productsService.getProductImages(id);
+	}
+
 	@Delete(':id/images/:imageId')
 	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
 	@ApiBearerAuth('jwt')
@@ -240,6 +315,18 @@ export class ProductsController {
 		@Param('imageId', new ParseEntityIdPipe()) imageId: string,
 	) {
 		return this.productsService.removeImage(id, imageId);
+	}
+
+	@Delete(':id/upload/images/:uploadId')
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
+	@ApiBearerAuth('jwt')
+	@ApiOperation({ summary: 'حذف تصویر آپلود شده محصول' })
+	@ResponseMessage('تصویر با موفقیت حذف شد')
+	async deleteUploadedImage(
+		@Param('id', new ParseEntityIdPipe()) id: string,
+		@Param('uploadId', new ParseEntityIdPipe()) uploadId: string,
+	): Promise<DeleteUploadResponseDto> {
+		return this.productsService.deleteProductImage(id, uploadId);
 	}
 
 	@Patch(':id/images/:imageId/primary')
@@ -253,6 +340,18 @@ export class ProductsController {
 		return this.productsService.setPrimaryImage(id, imageId);
 	}
 
+	@Patch(':id/upload/images/:uploadId/primary')
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
+	@ApiBearerAuth('jwt')
+	@ApiOperation({ summary: 'تنظیم تصویر آپلود شده به عنوان اصلی' })
+	@ResponseMessage('تصویر اصلی تنظیم شد')
+	async setPrimaryUploadedImage(
+		@Param('id', new ParseEntityIdPipe()) id: string,
+		@Param('uploadId', new ParseEntityIdPipe()) uploadId: string,
+	): Promise<UploadResponseDto> {
+		return this.productsService.setPrimaryProductImage(id, uploadId);
+	}
+
 	@Patch(':id/images/reorder')
 	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
 	@ApiBearerAuth('jwt')
@@ -262,6 +361,18 @@ export class ProductsController {
 		@Body() dto: ReorderProductImagesDto,
 	) {
 		return this.productsService.reorderImages(id, dto);
+	}
+
+	@Patch(':id/upload/images/reorder')
+	@RequirePermissions(Permission.PRODUCTS_MANAGE_IMAGES)
+	@ApiBearerAuth('jwt')
+	@ApiOperation({ summary: 'مرتب‌سازی تصاویر آپلود شده محصول' })
+	@ResponseMessage('تصاویر مرتب‌سازی شدند')
+	async reorderUploadedImages(
+		@Param('id', new ParseEntityIdPipe()) id: string,
+		@Body() dto: ReorderProductImagesDto,
+	): Promise<UploadResponseDto[]> {
+		return this.productsService.reorderProductImages(id, dto.images);
 	}
 
 	@Post(':id/identifiers')

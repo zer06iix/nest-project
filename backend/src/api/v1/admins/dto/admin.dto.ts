@@ -21,10 +21,24 @@ export class CreateAdminDto {
 
 	@ApiPropertyOptional({
 		description: 'نقش',
-		enum: ['super_admin', 'admin', 'product_manager', 'seller_manager', 'support_manager', 'analyst'],
+		enum: [
+			'super_admin',
+			'admin',
+			'product_manager',
+			'seller_manager',
+			'support_manager',
+			'analyst',
+		],
 		default: 'admin',
 	})
-	@IsEnum(['super_admin', 'admin', 'product_manager', 'seller_manager', 'support_manager', 'analyst'])
+	@IsEnum([
+		'super_admin',
+		'admin',
+		'product_manager',
+		'seller_manager',
+		'support_manager',
+		'analyst',
+	])
 	@IsOptional()
 	role?: string;
 
@@ -47,9 +61,23 @@ export class UpdateAdminDto {
 
 	@ApiPropertyOptional({
 		description: 'نقش',
-		enum: ['super_admin', 'admin', 'product_manager', 'seller_manager', 'support_manager', 'analyst'],
+		enum: [
+			'super_admin',
+			'admin',
+			'product_manager',
+			'seller_manager',
+			'support_manager',
+			'analyst',
+		],
 	})
-	@IsEnum(['super_admin', 'admin', 'product_manager', 'seller_manager', 'support_manager', 'analyst'])
+	@IsEnum([
+		'super_admin',
+		'admin',
+		'product_manager',
+		'seller_manager',
+		'support_manager',
+		'analyst',
+	])
 	@IsOptional()
 	role?: string;
 
@@ -70,7 +98,14 @@ export class QueryAdminsDto {
 	limit = 20;
 
 	@ApiPropertyOptional({
-		enum: ['super_admin', 'admin', 'product_manager', 'seller_manager', 'support_manager', 'analyst'],
+		enum: [
+			'super_admin',
+			'admin',
+			'product_manager',
+			'seller_manager',
+			'support_manager',
+			'analyst',
+		],
 	})
 	@IsOptional()
 	role?: string;

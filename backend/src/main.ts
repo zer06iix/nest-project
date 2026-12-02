@@ -6,6 +6,8 @@ import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { TransformInterceptor } from './api/v1/common/interceptors/response.interceptor';
 import { AllExceptionsFilter } from './api/v1/common/filters/http-exception.filter';
 import cookieParser from 'cookie-parser';
+import express from 'express';
+import { join } from 'node:path';
 
 interface HotModule {
 	hot?: {
@@ -18,7 +20,10 @@ declare const module: HotModule;
 
 async function bootstrap() {
 	const app = await NestFactory.create(AppModule);
+
 	app.use(cookieParser());
+	app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
+
 	app.enableCors({
 		origin: process.env.CORS_ORIGIN ?? 'http://localhost:3001',
 		credentials: true,

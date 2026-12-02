@@ -4,12 +4,19 @@ import { QueryFailedError, Repository } from 'typeorm';
 import { Brand } from './entities/brand.entity';
 import { CreateBrandDto } from './dto/create-brand.dto';
 import { UpdateBrandDto } from './dto/update-brand.dto';
+import { UploadsService } from '../uploads/uploads.service';
+import {
+	MultipleUploadResponseDto,
+	UploadResponseDto,
+	DeleteUploadResponseDto,
+} from '../uploads/dto/upload-response.dto';
 
 @Injectable()
 export class BrandsService {
 	constructor(
 		@InjectRepository(Brand)
 		private readonly brandRepository: Repository<Brand>,
+		private readonly uploadsService: UploadsService,
 	) {}
 
 	async create(dto: CreateBrandDto) {
@@ -46,7 +53,67 @@ export class BrandsService {
 		if (!brand) throw new NotFoundException('Brand not found');
 		brand.isActive = false;
 		await this.brandRepository.save(brand);
+		// Delete associated uploads
+		await this.uploadsService.deleteByRelatedEntity('brand', id);
 		return { id, isActive: false };
+	}
+
+	// Image upload methods using UploadsService
+	async uploadImages(
+		brandId: string,
+		files: Express.Multer.File[],
+	): Promise<MultipleUploadResponseDto> {
+		await this.findOne(brandId);
+		return this.uploadsService.uploadFiles(files, {
+			relatedEntityType: 'brand',
+			relatedEntityId: brandId,
+		});
+	}
+
+	async uploadSingleImage(
+		brandId: string,
+		file: Express.Multer.File,
+	): Promise<UploadResponseDto> {
+		await this.findOne(brandId);
+		return this.uploadsService.uploadSingleFile(file, {
+			relatedEntityType: 'brand',
+			relatedEntityId: brandId,
+		});
+	}
+
+	async getBrandImages(brandId: string): Promise<UploadResponseDto[]> {
+		await this.findOne(brandId);
+		return this.uploadsService.findByRelatedEntity('brand', brandId);
+	}
+
+	async setPrimaryBrandImage(brandId: string, uploadId: string): Promise<UploadResponseDto> {
+		await this.findOne(brandId);
+		const upload = await this.uploadsService.findById(uploadId);
+		if (upload.relatedEntityType !== 'brand' || upload.relatedEntityId !== brandId) {
+			throw new ConflictException('این تصویر به این برند تعلق ندارد');
+		}
+		return this.uploadsService.setPrimary(uploadId);
+	}
+
+	async reorderBrandImages(
+		brandId: string,
+		uploads: { uploadId: string; sortOrder: number }[],
+	): Promise<UploadResponseDto[]> {
+		await this.findOne(brandId);
+		return this.uploadsService.reorder({
+			relatedEntityType: 'brand',
+			relatedEntityId: brandId,
+			uploads,
+		});
+	}
+
+	async deleteBrandImage(brandId: string, uploadId: string): Promise<DeleteUploadResponseDto> {
+		await this.findOne(brandId);
+		const upload = await this.uploadsService.findById(uploadId);
+		if (upload.relatedEntityType !== 'brand' || upload.relatedEntityId !== brandId) {
+			throw new ConflictException('این تصویر به این برند تعلق ندارد');
+		}
+		return this.uploadsService.delete(uploadId);
 	}
 
 	private async saveWithConflict<T>(save: () => Promise<T>): Promise<T> {

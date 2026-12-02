@@ -18,24 +18,24 @@ import { StoresModule } from '../stores/stores.module';
 import { AddressesModule } from '../addresses/addresses.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-      Cart,
-      CartItem,
-      StoreProduct,
-      Store,
-      ProductVariant,
-      Product,
-      Price,
-      Address,
-      ShippingMethod,
-    ]),
-    CartModule,
-    StoresModule,
-    AddressesModule,
-  ],
-  controllers: [CheckoutController],
-  providers: [CheckoutService, CheckoutValidationService, CheckoutPricingService],
-  exports: [CheckoutService],
+	imports: [
+		TypeOrmModule.forFeature([
+			Cart,
+			CartItem,
+			StoreProduct,
+			Store,
+			ProductVariant,
+			Product,
+			Price,
+			Address,
+			ShippingMethod,
+		]),
+		CartModule,
+		StoresModule,
+		AddressesModule,
+	],
+	controllers: [CheckoutController],
+	providers: [CheckoutService, CheckoutValidationService, CheckoutPricingService],
+	exports: [CheckoutService],
 })
 export class CheckoutModule {}
