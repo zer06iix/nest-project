@@ -23,52 +23,90 @@ type Handler = (exception: unknown) => ErrorResponse;
 
 type ExceptionConstructor = new (...args: unknown[]) => Error;
 
+const handlerEntries: readonly [ExceptionConstructor, Handler][] = [
+	[
+		ConflictException,
+		((exception: ConflictException): ErrorResponse => ({
+			status: HttpStatus.CONFLICT,
+			message: exception.message,
+		})) as Handler,
+	],
+	[
+		UnauthorizedException,
+		((exception: UnauthorizedException): ErrorResponse => ({
+			status: HttpStatus.UNAUTHORIZED,
+			message:
+				exception.message === 'Unauthorized'
+					? 'لطفا وارد حساب خود شوید'
+					: exception.message,
+		})) as Handler,
+	],
+	[
+		ForbiddenException,
+		((exception: ForbiddenException): ErrorResponse => ({
+			status: HttpStatus.FORBIDDEN,
+			message: exception.message,
+		})) as Handler,
+	],
+	[
+		NotFoundException,
+		((exception: NotFoundException): ErrorResponse => ({
+			status: HttpStatus.NOT_FOUND,
+			message: exception.message,
+		})) as Handler,
+	],
+	[
+		BadRequestException,
+		((exception: BadRequestException): ErrorResponse => {
+			const response = exception.getResponse() as string | { message?: string | string[] };
+			return {
+				status: HttpStatus.BAD_REQUEST,
+				message:
+					typeof response === 'object' && response !== null
+						? Array.isArray(response.message)
+							? response.message
+							: response.message ?? 'درخواست شما نامعتبر است'
+						: 'درخواست شما نامعتبر است',
+			};
+		}) as Handler,
+	],
+	[
+		QueryFailedError as unknown as ExceptionConstructor,
+		((exception: QueryFailedError): ErrorResponse => {
+			const driverError = exception.driverError as { code?: string } | undefined;
+
+			switch (driverError?.code) {
+				case '23505': // Postgres unique_violation
+					return {
+						status: HttpStatus.CONFLICT,
+						message: 'این مقدار قبلا ثبت شده است',
+					};
+				case '23503': // Postgres foreign_key_violation
+					return {
+						status: HttpStatus.BAD_REQUEST,
+						message: 'رکورد مرتبط یافت نشد',
+					};
+				case '23502': // Postgres not_null_violation
+					return {
+						status: HttpStatus.BAD_REQUEST,
+						message: 'مقدار الزامی وارد نشده است',
+					};
+				default:
+					return {
+						status: HttpStatus.INTERNAL_SERVER_ERROR,
+						message: 'خطا در ارتباط با پایگاه داده',
+					};
+			}
+		}) as Handler,
+	],
+];
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
 	private readonly handlers: Map<ExceptionConstructor, Handler> = new Map<
 		ExceptionConstructor,
 		Handler
-	>([
-		[
-			ConflictException,
-			(exception: ConflictException): ErrorResponse => ({
-				status: HttpStatus.CONFLICT,
-				message: exception.message,
-			}),
-		],
-		[
-			UnauthorizedException,
-			(exception: UnauthorizedException): ErrorResponse => ({
-				status: HttpStatus.UNAUTHORIZED,
-				message:
-					exception.message === 'Unauthorized'
-						? 'لطفا وارد حساب خود شوید'
-						: exception.message,
-			}),
-		],
-		[
-			ForbiddenException,
-			(exception: ForbiddenException): ErrorResponse => ({
-				status: HttpStatus.FORBIDDEN,
-				message: exception.message,
-			}),
-		],
-		[
-			NotFoundException,
-			(exception: NotFoundException): ErrorResponse => ({
-				status: HttpStatus.NOT_FOUND,
-				message: exception.message,
-			}),
-		],
-		[
-			BadRequestException,
-			(exception: BadRequestException): ErrorResponse => this.handleBadRequest(exception),
-		],
-		[
-			QueryFailedError,
-			(exception: QueryFailedError): ErrorResponse => this.handleDatabaseError(exception),
-		],
-	]);
+	>(handlerEntries);
 
 	// @SentryExceptionCaptured()
 	catch(exception: unknown, host: ArgumentsHost) {
@@ -107,45 +145,5 @@ export class AllExceptionsFilter implements ExceptionFilter {
 				message: exception.message,
 			};
 		return { status: 500, message: 'خطای داخلی سرور رخ داده است' };
-	}
-
-	private handleBadRequest(exception: BadRequestException) {
-		const response = exception.getResponse() as string | { message?: string | string[] };
-		return {
-			status: 400,
-			message:
-				typeof response === 'object' && response !== null
-					? Array.isArray(response.message)
-						? response.message
-						: (response.message ?? 'درخواست شما نامعتبر است')
-					: 'درخواست شما نامعتبر است',
-		};
-	}
-
-	private handleDatabaseError(exception: QueryFailedError) {
-		const driverError = exception.driverError as { code?: string } | undefined;
-
-		switch (driverError?.code) {
-			case '23505': // Postgres unique_violation
-				return {
-					status: HttpStatus.CONFLICT,
-					message: 'این مقدار قبلا ثبت شده است',
-				};
-			case '23503': // Postgres foreign_key_violation
-				return {
-					status: HttpStatus.BAD_REQUEST,
-					message: 'رکورد مرتبط یافت نشد',
-				};
-			case '23502': // Postgres not_null_violation
-				return {
-					status: HttpStatus.BAD_REQUEST,
-					message: 'مقدار الزامی وارد نشده است',
-				};
-			default:
-				return {
-					status: HttpStatus.INTERNAL_SERVER_ERROR,
-					message: 'خطا در ارتباط با پایگاه داده',
-				};
-		}
 	}
 }
