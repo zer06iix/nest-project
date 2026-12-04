@@ -2,3 +2,6 @@ allowBuilds:
   '@parcel/watcher': true
   '@scarf/scarf': true
   '@sentry/node-cpu-profiler': true
+permissions:
+  dotenv:
+    skills: false

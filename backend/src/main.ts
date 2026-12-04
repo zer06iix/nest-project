@@ -8,6 +8,7 @@ import { AllExceptionsFilter } from './api/v1/common/filters/http-exception.filt
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import { join } from 'node:path';
+import { doubleCsrf } from 'csrf-csrf';
 
 interface HotModule {
 	hot?: {
@@ -20,13 +21,27 @@ declare const module: HotModule;
 
 async function bootstrap() {
 	const app = await NestFactory.create(AppModule);
+	const csrfSecret = process.env.CSRF_SECRET ?? process.env.JWT_SECRET;
+	if (!csrfSecret) {
+		throw new Error('CSRF_SECRET or JWT_SECRET must be configured');
+	}
+	const { doubleCsrfProtection } = doubleCsrf({
+		getSecret: () => csrfSecret,
+		getSessionIdentifier: (req) => req.ip ?? 'unknown',
+	});
 
 	app.use(cookieParser());
+	app.use(doubleCsrfProtection);
 	app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
 
+	app.useSecurityHeaders();
+
 	app.enableCors({
-		origin: process.env.CORS_ORIGIN ?? 'http://localhost:3001',
+		origin: process.env.FRONTEND_URL ?? 'http://localhost:3001',
 		credentials: true,
+	});
+	app.enableCsrfProtection({
+		trustedOrigins: [process.env.FRONTEND_URL ?? 'http://localhost:3001'],
 	});
 
 	if (module.hot) {
@@ -48,11 +63,11 @@ async function bootstrap() {
 
 	app.enableVersioning({
 		type: VersioningType.URI,
-		defaultVersion: process.env.API_VERSION,
+		defaultVersion: process.env.API_VERSION || "1",
 	});
 
 	const config = new DocumentBuilder()
-		.setTitle('فروشگاه لباس api')
+		.setTitle('فروشگاه api')
 		.setDescription('برای کلاینت api مستندات و راهنمای مسیر های')
 		.setVersion('1.0.0')
 		.addBearerAuth(
