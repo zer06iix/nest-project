@@ -26,6 +26,8 @@ import { AuditLogsModule } from './api/v1/audit-logs/audit-logs.module';
 import { DashboardModule } from './api/v1/dashboard/dashboard.module';
 import { AnalyticsModule } from './api/v1/analytics/analytics.module';
 import { UploadsModule } from 'api/v1/uploads/uploads.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
 	imports: [
@@ -33,6 +35,26 @@ import { UploadsModule } from 'api/v1/uploads/uploads.module';
 			isGlobal: true,
 		}),
 
+		ThrottlerModule.forRoot({
+			throttlers: [
+				{
+					name: 'short',
+					ttl: 1000,
+					limit: 3
+				},
+				{
+					name: 'default',
+					ttl: 10000,
+					limit: 20
+				},
+				{
+					name: 'long',
+					ttl: 60000,
+					limit: 50
+				},
+			],
+			errorMessage: 'به دلیل درخواست زیاد محدود شدید. کمی صبر کنید و دوباره تلاش کنید.',
+		}),
 		// SentryModule.forRoot(),
 
 		TypeOrmModule.forRootAsync({
@@ -77,6 +99,12 @@ import { UploadsModule } from 'api/v1/uploads/uploads.module';
 		AnalyticsModule,
 		UploadsModule,
 	],
+	providers: [
+		{
+			provide: APP_GUARD,
+			useClass: ThrottlerGuard
+		}
+	]
 })
 export class AppModule {
 	configure(consumer: MiddlewareConsumer) {
