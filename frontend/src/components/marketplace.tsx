@@ -6,136 +6,29 @@ import {
   ArrowLeft,
   BarChart3,
   ChevronDown,
-  CircleUserRound,
   ExternalLink,
-  Menu,
   Search,
   ShieldCheck,
   SlidersHorizontal,
   Star,
   Store,
-  Tag,
   TrendingDown,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { categories, getShop, products, toman, type Product } from '@/lib/mock-data'
-import { useAuth } from '@/lib/auth'
 
-export function Logo() {
-  return (
-    <Link
-      href='/'
-      className='flex items-center gap-3 font-black text-slate-950'
-    >
-      <span className='brand-mark'>ر</span>
-      <span className='text-lg'>روک‌تین</span>
-    </Link>
-  )
-}
-export function Header() {
-  const [menu, setMenu] = useState(false)
-  const { user, application, logout } = useAuth()
-  const sellerReady = user?.role === 'seller' && application?.status === 'approved'
-  return (
-    <header className='sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur'>
-      <div className='container flex min-h-20 items-center gap-5 py-3'>
-        <button
-          onClick={() => setMenu(!menu)}
-          className='icon-button lg:hidden'
-          aria-label='نمایش منو'
-        >
-          {menu ? <X /> : <Menu />}
-        </button>
-        <Logo />
-        <div className='hidden flex-1 lg:block'>
-          <SearchBar />
-        </div>
-        <nav className='mr-auto hidden items-center gap-5 text-sm font-bold text-slate-600 lg:flex'>
-          <Link href='/search'>محصولات</Link>
-          <Link href='/shop/digikala'>فروشگاه‌ها</Link>
-          {sellerReady && (
-            <Link
-              href='/seller/dashboard'
-              className='text-primary'
-            >
-              داشبورد فروشنده
-            </Link>
-          )}
-        </nav>
-        {user ? (
-          <div className='hidden items-center gap-3 sm:flex'>
-            <Link
-              href={sellerReady ? '/seller/dashboard' : '/account'}
-              className='flex items-center gap-2 text-sm font-bold text-slate-600'
-            >
-              <CircleUserRound className='size-5' /> {user.fullName}
-            </Link>
-            <button
-              onClick={logout}
-              className='text-xs text-slate-400'
-            >
-              خروج
-            </button>
-          </div>
-        ) : (
-          <Link
-            href='/login'
-            className='hidden items-center gap-2 text-sm font-bold text-slate-600 sm:flex'
-          >
-            <CircleUserRound className='size-5' /> ورود / ثبت‌نام
-          </Link>
-        )}
-      </div>
-      {menu && (
-        <div className='border-t border-slate-100 bg-white p-4 lg:hidden'>
-          <SearchBar />
-          <div className='mt-4 flex flex-col gap-4 font-bold'>
-            <Link href='/search'>محصولات</Link>
-            <Link href='/shop/digikala'>فروشگاه‌ها</Link>
-            {sellerReady && <Link href='/seller/dashboard'>داشبورد فروشنده</Link>}
-            {user ? (
-              <>
-                <Link href='/account'>حساب کاربری</Link>
-                <button
-                  onClick={logout}
-                  className='text-right text-red-600'
-                >
-                  خروج
-                </button>
-              </>
-            ) : (
-              <Link href='/login'>ورود / ثبت‌نام</Link>
-            )}
-          </div>
-        </div>
-      )}
-      <div className='hidden border-t border-slate-100 lg:block'>
-        <div className='container flex h-11 items-center gap-8 text-sm font-bold text-slate-600'>
-          <Link
-            href='/search'
-            className='flex items-center gap-2'
-          >
-            <Tag className='size-4 text-primary' /> دسته‌بندی کالاها
-          </Link>
-          <Link href='/search?sort=popular'>محصولات پرفروش</Link>
-          <Link href='/shop/digikala'>فروشگاه‌های برتر</Link>
-          {!user && <Link href='/login'>برای فروشنده‌ها</Link>}
-          <span className='mr-auto text-xs text-slate-400'>مقایسه کن، هوشمندانه انتخاب کن</span>
-        </div>
-      </div>
-    </header>
-  )
-}
+export { Header } from '@/components/site/site-header'
+
 export function SearchBar() {
   return (
     <form
       action='/search'
-      className='relative'
+      className='relative w-full max-w-full'
     >
       <input
         name='q'
-        className='search-input'
+        className='search-input w-full'
         placeholder='نام محصول، برند یا مدل را جستجو کنید'
         aria-label='جستجوی محصول'
       />

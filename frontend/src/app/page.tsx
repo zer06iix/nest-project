@@ -3,8 +3,8 @@ import { ArrowLeft, Check, Sparkles } from 'lucide-react'
 import { products, shops } from '@/lib/mock-data'
 import {
   CategoryGrid,
-  Header,
   ProductCard,
+  Header,
   SectionHeading,
   ShopCard,
   StatsBar,
