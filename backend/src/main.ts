@@ -28,6 +28,11 @@ async function bootstrap() {
 	const { doubleCsrfProtection } = doubleCsrf({
 		getSecret: () => csrfSecret,
 		getSessionIdentifier: (req) => req.ip ?? 'unknown',
+		// Auth entry points (login, register, logout, refresh) cannot obtain a
+		// CSRF token cookie before a session exists, so CSRF cannot function
+		// there and would incorrectly reject legitimate requests. Skip it for
+		// the auth controller while keeping protection for every other route.
+		skipCsrfProtection: (req) => req.path.startsWith('/api/v1/auth'),
 	});
 
 	app.use(cookieParser());

@@ -1,77 +1,224 @@
 'use client'
 
-import { Bell, ChevronLeft } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Bell, ChevronDown, ChevronLeft, LogOut, PanelRight, Search, Settings } from 'lucide-react'
 import { adminRoleLabels, type AdminRole } from '@/lib/admin-data'
+import { getVisibleGroups } from '@/components/admin/sidebar-nav'
+import { initialOf } from '@/lib/navigation'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+
+export interface AdminNotification {
+  id: string
+  title: string
+  time?: string
+  href?: string
+}
 
 interface AdminHeaderProps {
   title: string
+  /** Toggles the sidebar: collapse on desktop, open the drawer on mobile (handled by the layout). */
   onMenu: () => void
   adminName: string
   role: AdminRole
+  notifications?: AdminNotification[]
+  onLogout?: () => void
+  settingsHref?: string
 }
 
-export function AdminHeader({ title, onMenu, adminName, role }: AdminHeaderProps) {
+function AdminSearch({ role }: { role: AdminRole }) {
+  const router = useRouter()
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState(false)
+
+  const results = useMemo(() => {
+    const q = query.trim()
+    if (!q) return []
+    return getVisibleGroups(role)
+      .flatMap(g => g.items.map(i => ({ ...i, group: g.label })))
+      .filter(i => i.label.includes(q) || i.group.includes(q))
+      .slice(0, 6)
+  }, [query, role])
+
+  const go = (href: string) => {
+    setOpen(false)
+    setQuery('')
+    router.push(href)
+  }
+
   return (
-    <header className='admin-topbar flex shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4 py-3'>
-      <div className='flex items-center gap-3 lg:ml-4'>
-        <button
-          className='hidden size-8 items-center justify-center rounded-lg border border-border bg-background text-foreground hover:bg-accent md:flex'
-          onClick={onMenu}
-          aria-label='فهرست'
-        >
-          <span className='sr-only'>فهرست</span>
-        </button>
+    <form
+      role='search'
+      className='relative w-full'
+      onSubmit={e => {
+        e.preventDefault()
+        if (results[0]) go(results[0].href)
+      }}
+    >
+      <Search
+        className='pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground'
+        aria-hidden
+      />
+      <input
+        value={query}
+        onChange={e => {
+          setQuery(e.target.value)
+          setOpen(true)
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onKeyDown={e => e.key === 'Escape' && setOpen(false)}
+        aria-label='جستجو در بخش‌های پنل'
+        placeholder='رفتن به بخش...'
+        className='h-9 w-full rounded-lg border border-border bg-background ps-9 pe-3 text-sm outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring'
+      />
+      {open && query.trim() && (
+        <ul className='absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-lg border border-border bg-popover p-1 shadow-lg'>
+          {results.length === 0 ? (
+            <li className='px-3 py-2 text-xs text-muted-foreground'>موردی پیدا نشد</li>
+          ) : (
+            results.map(r => (
+              <li key={r.href}>
+                <button
+                  type='button'
+                  onMouseDown={e => e.preventDefault()}
+                  onClick={() => go(r.href)}
+                  className='flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-sm hover:bg-accent'
+                >
+                  <r.icon className='size-4 text-muted-foreground' />
+                  <span className='flex-1 truncate'>{r.label}</span>
+                  <span className='text-[11px] text-muted-foreground'>{r.group}</span>
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </form>
+  )
+}
 
-        <div className='flex items-center gap-1.5 text-[13px] text-[#6b6065]'>
-          <span>مدیریت روک‌تین</span>
-          <ChevronLeft
-            className='size-3.5 rtl:rotate-180'
-            aria-hidden
-          />
-          <b className='font-semibold text-foreground'>{title}</b>
-        </div>
+export function AdminHeader({
+  title,
+  onMenu,
+  adminName,
+  role,
+  notifications = [],
+  onLogout,
+  settingsHref = '/admin/settings',
+}: AdminHeaderProps) {
+  const router = useRouter()
+  const unread = notifications.length
+
+  return (
+    <header className='admin-topbar flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-3 sm:px-4'>
+      <button
+        type='button'
+        onClick={onMenu}
+        aria-label='باز و بسته کردن منو'
+        className='flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-foreground transition-colors hover:bg-accent'
+      >
+        <PanelRight className='size-4' />
+      </button>
+
+      <div className='flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground'>
+        <span className='hidden sm:inline'>مدیریت روک‌تین</span>
+        <ChevronLeft
+          className='hidden size-3.5 sm:block rtl:rotate-0'
+          aria-hidden
+        />
+        <b className='truncate font-semibold text-foreground'>{title}</b>
       </div>
-
       <h1 className='sr-only'>{title}</h1>
 
-      <div className='flex min-w-[260px] items-center gap-3 lg:gap-4'>
-        <div className='hidden items-center rounded-lg border border-border bg-background text-muted-foreground sm:flex'>
-          <span className='size-5 px-2'>🔍</span>
-          <input
-            className='flex-1 px-2 py-1.5 text-sm outline-none placeholder:text-muted-foreground/70'
-            placeholder='جستجو در پنل...'
-          />
+      <div className='ms-auto flex items-center gap-2 sm:gap-3'>
+        <div className='hidden w-56 md:block lg:w-72'>
+          <AdminSearch role={role} />
         </div>
 
-        <button
-          className='relative size-9 rounded-lg border border-border bg-background text-foreground hover:bg-accent'
-          aria-label='اعلان‌ها'
-        >
-          <Bell className='mx-auto size-5' />
-          <span className='absolute -end-1.5 -top-1.5 flex size-[18px] items-center justify-center rounded-full border-2 border-background bg-destructive text-[10px] font-bold leading-none text-white'>
-            ۳
-          </span>
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={unread ? `اعلان‌ها، ${unread.toLocaleString('fa-IR')} مورد جدید` : 'اعلان‌ها'}
+            className='relative flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground hover:bg-accent'
+          >
+            <Bell className='size-4' />
+            {unread > 0 && (
+              <span className='absolute -end-1.5 -top-1.5 flex size-[18px] items-center justify-center rounded-full border-2 border-background bg-destructive text-[10px] font-bold leading-none text-white'>
+                {unread > 9 ? '+۹' : unread.toLocaleString('fa-IR')}
+              </span>
+            )}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className='w-72'>
+            <div className='px-3 py-2 text-sm font-semibold'>اعلان‌ها</div>
+            <DropdownMenuSeparator />
+            {unread === 0 ? (
+              <div className='px-3 py-6 text-center text-xs text-muted-foreground'>
+                اعلان جدیدی وجود ندارد
+              </div>
+            ) : (
+              notifications.map(n => (
+                <DropdownMenuItem
+                  key={n.id}
+                  onClick={() => n.href && router.push(n.href)}
+                  className='flex flex-col items-start gap-0.5'
+                >
+                  <span className='text-sm'>{n.title}</span>
+                  {n.time && <span className='text-[11px] text-muted-foreground'>{n.time}</span>}
+                </DropdownMenuItem>
+              ))
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-        <div className='ml-auto flex items-center gap-2'>
-          <div className='hidden items-center gap-2.5 md:flex'>
-            <div className='flex size-8 items-center justify-center rounded-lg bg-accent/50 text-sm font-bold text-accent-foreground'>
-              آ
-            </div>
-            <div className='flex flex-col gap-0.5 text-right leading-tight'>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label='منوی پروفایل'
+            className='flex items-center gap-2 rounded-lg p-0.5 hover:bg-accent/60 sm:pe-2'
+          >
+            <span className='flex size-8 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-foreground'>
+              {initialOf(adminName)}
+            </span>
+            <span className='hidden flex-col items-start gap-0.5 leading-tight md:flex'>
               <b className='text-sm font-semibold text-foreground'>
                 <bdi>{adminName}</bdi>
               </b>
-              <span className='text-xs text-[#6b6065]'>{adminRoleLabels[role]}</span>
+              <span className='text-xs text-muted-foreground'>{adminRoleLabels[role]}</span>
+            </span>
+            <ChevronDown className='hidden size-3.5 text-muted-foreground md:block' />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className='w-56'>
+            <div className='flex flex-col gap-0.5 px-3 py-2'>
+              <b className='truncate text-sm'>
+                <bdi>{adminName}</bdi>
+              </b>
+              <span className='text-xs text-muted-foreground'>{adminRoleLabels[role]}</span>
             </div>
-          </div>
-          <button
-            className='size-8 rounded-lg border border-border bg-background text-foreground hover:bg-accent md:hidden'
-            aria-label='پروفایل'
-          >
-            <span className='text-sm font-bold'>آ</span>
-          </button>
-        </div>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => router.push(settingsHref)}>
+              <Settings className='size-4' /> تنظیمات
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push('/')}>
+              بازگشت به سایت
+            </DropdownMenuItem>
+            {onLogout && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={onLogout}
+                  className='text-destructive'
+                >
+                  <LogOut className='size-4' /> خروج از حساب
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   )

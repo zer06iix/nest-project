@@ -264,6 +264,10 @@ button {
   min-height: 44px;
   border: 0;
   background: transparent;
+  transition: opacity 0.2s ease;
+}
+.icon-button:active {
+  opacity: 0.5;
 }
 .search-input {
   width: 100%;
@@ -1705,4 +1709,38 @@ button {
   html {
     font-family: 'IRANSansX', 'IRANSansXV', sans-serif;
   }
+}
+
+/* Reserve space for the page scrollbar so layouts don't jump or overlap it */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Slim, quiet scrollbars for inner scroll areas (admin sidebar, drawers) */
+.admin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, currentColor 25%, transparent) transparent;
+  scrollbar-gutter: stable;
+}
+.admin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.admin-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 25%, transparent);
+}
+.admin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* The fixed legacy sidebar must never show its own scrollbar next to the page's */
+.admin-sidebar {
+  overflow: hidden;
+}
+.admin-sidebar .admin-nav {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
 }
