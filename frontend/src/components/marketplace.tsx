@@ -5,20 +5,41 @@ import { useMemo, useState } from 'react'
 import {
   ArrowLeft,
   BarChart3,
+  Camera,
+  Check,
   ChevronDown,
+  Dumbbell,
   ExternalLink,
+  Home as HomeIcon,
+  ImageOff,
+  Laptop,
   Search,
   ShieldCheck,
+  Shirt,
   SlidersHorizontal,
+  Smartphone,
+  Sparkles,
   Star,
   Store,
   TrendingDown,
+  UtensilsCrossed,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { categories, getShop, products, toman, type Product } from '@/lib/mock-data'
 
 export { Header } from '@/components/site/site-header'
+
+const categoryIcons: Record<string, LucideIcon> = {
+  mobile: Smartphone,
+  laptop: Laptop,
+  home: HomeIcon,
+  fashion: Shirt,
+  beauty: Sparkles,
+  sport: Dumbbell,
+  camera: Camera,
+  kitchen: UtensilsCrossed,
+}
 
 export function SearchBar() {
   return (
@@ -54,7 +75,7 @@ export function SectionHeading({
       {href && (
         <Link
           href={href}
-          className='flex items-center gap-1 text-sm font-bold text-primary'
+          className='flex min-h-11 items-center gap-1 text-sm font-bold text-primary'
         >
           مشاهده همه <ArrowLeft className='size-4' />
         </Link>
@@ -64,17 +85,25 @@ export function SectionHeading({
 }
 export function CategoryGrid() {
   return (
-    <div className='scroll-row md:grid md:grid-cols-4 lg:grid-cols-8'>
-      {categories.map(c => (
-        <Link
-          href={`/search?category=${c.id}`}
-          key={c.id}
-          className='category-item'
-        >
-          <span>{c.icon}</span>
-          <b>{c.name}</b>
-        </Link>
-      ))}
+    <div className='grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8'>
+      {categories.map(c => {
+        const Icon = categoryIcons[c.id] ?? Store
+        return (
+          <Link
+            href={`/search?category=${c.id}`}
+            key={c.id}
+            className='category-item'
+          >
+            <span
+              className='category-icon'
+              aria-hidden='true'
+            >
+              <Icon className='size-6' />
+            </span>
+            <b>{c.name}</b>
+          </Link>
+        )
+      })}
     </div>
   )
 }
@@ -82,24 +111,34 @@ export function ProductCard({ product }: { product: Product }) {
   const min = Math.min(...product.offers.map(o => o.price))
   return (
     <article className='product-card'>
-      <Link href={`/product/${product.id}`}>
-        <div className='product-image'>
-          <img
-            src={product.image}
-            alt={product.name}
-          />
+      <Link
+        href={`/product/${product.id}`}
+        className='product-card-link'
+      >
+        <div className='product-media'>
+          {product.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={product.image}
+              alt={product.name}
+              loading='lazy'
+            />
+          ) : (
+            <span className='product-placeholder'>
+              <ImageOff className='size-8' />
+            </span>
+          )}
         </div>
-        <div className='flex flex-col gap-2 p-4'>
-          <p className='text-xs text-slate-400'>{product.brand}</p>
-          <h3 className='line-clamp-2 min-h-12 text-sm font-bold leading-6 text-slate-800'>
-            {product.name}
-          </h3>
-          <div className='mt-2 flex items-end justify-between gap-2'>
-            <div>
-              <p className='text-xs text-slate-400'>بهترین قیمت از</p>
-              <strong className='text-base text-primary'>{toman(min)}</strong>
-            </div>
-            <span className='text-xs text-slate-500'>{product.offers.length} فروشگاه</span>
+        <div className='product-info'>
+          <p className='text-xs text-slate-500'>{product.brand}</p>
+          <h3 className='product-title line-clamp-2'>{product.name}</h3>
+          <div className='product-price-box'>
+            <p className='product-price-label'>بهترین قیمت از</p>
+            <strong className='product-price'>{toman(min)}</strong>
+            <span className='product-stores'>
+              <Store className='size-3.5' /> موجود در {product.offers.length.toLocaleString('fa-IR')}{' '}
+              فروشگاه
+            </span>
           </div>
         </div>
       </Link>
@@ -119,21 +158,34 @@ export function ShopCard({ shopId }: { shopId: string }) {
       href={`/shop/${shop.id}`}
       className='shop-card'
     >
-      <span className='shop-logo'>{shop.logo}</span>
-      <div className='min-w-0 flex-1'>
-        <div className='flex items-center gap-2'>
-          <b className='truncate'>{shop.name}</b>
-          {shop.verified && <ShieldCheck className='size-4 shrink-0 text-primary' />}
-        </div>
-        <div className='mt-1 flex items-center gap-2 text-xs text-slate-500'>
-          <span className='flex items-center gap-1 text-amber-500'>
-            <Star className='size-3.5 fill-current' /> {shop.rating}
-          </span>
-          <span>·</span>
-          <span>{shop.products.toLocaleString('fa-IR')} کالا</span>
+      <div className='shop-card-top'>
+        <span className='shop-logo'>{shop.logo}</span>
+        <div className='min-w-0 flex-1'>
+          <div className='flex flex-wrap items-center gap-2'>
+            <b className='shop-card-name truncate'>{shop.name}</b>
+            {shop.verified && (
+              <span className='verified'>
+                <Check className='size-3' /> فروشگاه معتبر
+              </span>
+            )}
+          </div>
         </div>
       </div>
-      <ArrowLeft className='size-4 text-slate-400' />
+      <div className='shop-card-meta'>
+        <div>
+          <small>امتیاز</small>
+          <b className='flex items-center gap-1 text-amber-500'>
+            <Star className='size-4 fill-current' /> {shop.rating.toLocaleString('fa-IR')}
+          </b>
+        </div>
+        <div>
+          <small>محصولات موجود</small>
+          <b>{shop.products.toLocaleString('fa-IR')} کالا</b>
+        </div>
+      </div>
+      <span className='shop-card-link'>
+        مشاهده فروشگاه <ArrowLeft className='size-4' />
+      </span>
     </Link>
   )
 }
@@ -145,32 +197,76 @@ export function StatsBar() {
         <span>محصول فعال</span>
       </div>
       <div>
-        <b>+۲٬۰۰۰</b>
+        <b>+۵۰۰</b>
         <span>فروشگاه معتبر</span>
       </div>
       <div>
-        <b>+۲</b>
+        <b>+۲۰</b>
         <span>برند موجود</span>
+      </div>
+    </div>
+  )
+}
+export function HeroCompare({ product }: { product: Product }) {
+  const offers = [...product.offers].filter(o => o.available).sort((a, b) => a.price - b.price)
+  const top = offers.slice(0, 3)
+  const best = top[0]?.price ?? 0
+  return (
+    <div className='compare-panel'>
+      <div className='compare-head'>
+        <div className='compare-thumb'>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={product.image}
+            alt={product.name}
+          />
+        </div>
+        <div className='min-w-0'>
+          <p className='compare-title'>{product.name}</p>
+          <p className='compare-sub'>مقایسه قیمت در {offers.length.toLocaleString('fa-IR')} فروشگاه</p>
+        </div>
+      </div>
+      <div className='compare-list'>
+        {top.map((offer, i) => {
+          const shop = getShop(offer.shopId)
+          return (
+            <div
+              key={offer.shopId}
+              className={`compare-row ${i === 0 ? 'best' : ''}`}
+            >
+              <span className='shop-logo'>{shop.logo}</span>
+              <span className='compare-name'>{shop.name}</span>
+              {i === 0 ? (
+                <span className='best-pill'>
+                  <Check className='size-3' /> بهترین قیمت
+                </span>
+              ) : (
+                <span className='compare-diff'>+{toman(offer.price - best)}</span>
+              )}
+              <span className='compare-price'>{toman(offer.price)}</span>
+            </div>
+          )
+        })}
       </div>
     </div>
   )
 }
 export function TrustBadges() {
   const trustItems: Array<[string, string, LucideIcon]> = [
-    ['مقایسه قیمت', 'یک محصول، چندین پیشنهاد قیمت', BarChart3],
-    ['فروشگاه معتبر', 'انتخاب آگاهانه با امتیاز کاربران', ShieldCheck],
-    ['به‌روزرسانی قیمت', 'اطلاعات قیمت به‌روز فروشگاه‌ها', TrendingDown],
-    ['جستجوی هوشمند', 'سریع‌تر به انتخاب مناسب برسید', Search],
+    ['مقایسه قیمت', 'یک محصول، چندین پیشنهاد قیمت از فروشگاه‌های مختلف', BarChart3],
+    ['فروشگاه معتبر', 'انتخاب آگاهانه با امتیاز و وضعیت تأیید فروشگاه‌ها', ShieldCheck],
+    ['به‌روزرسانی قیمت', 'مشاهده آخرین قیمت‌های ثبت‌شده فروشگاه‌ها', TrendingDown],
+    ['جستجوی هوشمند', 'سریع‌تر به محصول و برند مناسب خود برسید', Search],
   ]
   return (
-    <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
+    <div className='grid gap-8 sm:grid-cols-2 lg:grid-cols-4'>
       {trustItems.map(([title, text, Icon]) => (
         <div
           className='trust-item'
           key={title as string}
         >
           <span className='trust-icon'>
-            <Icon className='size-5' />
+            <Icon className='size-6' />
           </span>
           <div>
             <b>{title as string}</b>
@@ -371,6 +467,7 @@ export function ProductDetail({ product }: { product: Product }) {
     <>
       <div className='grid gap-8 lg:grid-cols-[.8fr_1.2fr]'>
         <div className='product-detail-image'>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={product.image}
             alt={product.name}
@@ -472,6 +569,7 @@ export function SearchResults() {
                     href={`/product/${p.id}`}
                     className='result-image'
                   >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={p.image}
                       alt={p.name}

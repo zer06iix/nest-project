@@ -3,7 +3,7 @@
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { Menu, Search, Share2, Store } from 'lucide-react'
+import { Menu, Search, Store } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import {
   SLOGAN,
@@ -52,7 +52,7 @@ export function SearchBar({ className = '' }: { className?: string }) {
       <button
         type='submit'
         aria-label='جستجو'
-        className='absolute left-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center text-slate-400 hover:text-foreground'
+        className='absolute left-2 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center text-slate-500 hover:text-foreground'
       >
         <Search className='size-5' />
       </button>
@@ -60,48 +60,9 @@ export function SearchBar({ className = '' }: { className?: string }) {
   )
 }
 
-function ShareButton() {
-  const [copied, setCopied] = useState(false)
-
-  const share = async () => {
-    const url = window.location.href
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: document.title, url })
-      } else {
-        await navigator.clipboard.writeText(url)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 1800)
-      }
-    } catch {
-      /* user cancelled */
-    }
-  }
-
-  return (
-    <button
-      type='button'
-      onClick={share}
-      className='icon-button relative hidden rounded-lg hover:bg-accent sm:grid'
-      aria-label={copied ? 'پیوند کپی شد' : 'اشتراک‌گذاری صفحه'}
-      title={copied ? 'پیوند کپی شد' : 'اشتراک‌گذاری صفحه'}
-    >
-      <Share2 className='size-4' />
-      {copied && (
-        <span
-          role='status'
-          className='absolute top-full mt-1 whitespace-nowrap rounded bg-foreground px-2 py-1 text-[11px] text-background'
-        >
-          کپی شد
-        </span>
-      )}
-    </button>
-  )
-}
-
 function navClass(active: boolean) {
   return [
-    'relative flex h-12 items-center whitespace-nowrap text-sm font-medium transition-colors',
+    'relative flex h-12 items-center whitespace-nowrap text-[15px] font-medium transition-colors',
     active
       ? 'text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary'
       : 'text-foreground/80 hover:text-primary',
@@ -110,7 +71,7 @@ function navClass(active: boolean) {
 
 function chipClass(active: boolean) {
   return [
-    'shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+    'shrink-0 rounded-full border px-4 py-2 text-xs font-medium transition-colors',
     active
       ? 'border-primary bg-primary text-primary-foreground'
       : 'border-border bg-background text-foreground hover:bg-accent',
@@ -136,16 +97,16 @@ function useNavItems() {
   return items
 }
 
-/** Desktop second row. */
+/** Desktop second row: main navigation only. */
 function PrimaryNavigation() {
   const items = useNavItems()
   return (
     <nav
       aria-label='ناوبری اصلی'
-      className='hidden border-t border-border bg-white lg:block'
+      className='hidden border-t border-border bg-slate-50 lg:block z-10'
     >
       <div className='container flex items-center justify-between gap-8'>
-        <div className='flex items-center gap-6'>
+        <div className='flex items-center gap-7'>
           {items.map(i => (
             <Link
               key={i.href}
@@ -190,10 +151,11 @@ export function Header() {
 
   return (
     <>
-      <header className='sticky top-0 z-0 border-b border-border bg-white'>
-        {/* Row 1: brand | search | actions */}
+      <header className='sticky top-0 z-40 border-b border-border bg-white shadow-2xs'>
+        {/* Row 1: brand | search | account */}
         <div className='container grid grid-cols-[auto_1fr_auto] items-center gap-3 py-3 lg:gap-6'>
           <div className='flex items-center gap-2'>
+            {/* Hamburger only below lg; desktop uses the full navigation row */}
             <button
               type='button'
               onClick={() => setMobileOpen(true)}
@@ -211,7 +173,6 @@ export function Header() {
           </div>
 
           <div className='col-start-3 flex items-center gap-1 md:col-start-auto'>
-            <ShareButton />
             <AccountMenu />
           </div>
         </div>
