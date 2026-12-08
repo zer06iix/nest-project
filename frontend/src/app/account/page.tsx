@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useAuth } from '@/lib/auth'
+import { notifySoon } from '@/lib/notify'
 import { Header } from '@/components/marketplace'
 export default function AccountPage() {
   const { user, application, loading } = useAuth()
@@ -40,14 +41,26 @@ export default function AccountPage() {
               <br />
               ایمیل: {user.email || 'ثبت نشده'}
             </p>
-            <button className='secondary-btn mt-4'>ویرایش اطلاعات</button>
+            <button
+              type='button'
+              className='secondary-btn mt-4'
+              onClick={() => notifySoon('ویرایش اطلاعات')}
+            >
+              ویرایش اطلاعات
+            </button>
           </div>
           <div className='register-card'>
             <b>امنیت حساب</b>
             <p className='mt-4 text-sm leading-8 text-slate-500'>
               رمز عبور خود را مدیریت کنید و حساب امن‌تری داشته باشید.
             </p>
-            <button className='secondary-btn mt-4'>تغییر رمز عبور</button>
+            <button
+              type='button'
+              className='secondary-btn mt-4'
+              onClick={() => notifySoon('تغییر رمز عبور')}
+            >
+              تغییر رمز عبور
+            </button>
           </div>
           <div className='register-card'>
             <b>فروشندگی</b>

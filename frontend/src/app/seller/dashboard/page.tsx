@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useAuth } from '@/lib/auth'
+import { notifySoon } from '@/lib/notify'
 import { Header } from '@/components/marketplace'
 import { BarChart3, Package, Store, Tag, type LucideIcon } from 'lucide-react'
 const sellerCards: Array<[LucideIcon, string, string]> = [
@@ -82,7 +83,13 @@ export default function SellerDashboard() {
               <Icon className='text-primary' />
               <b className='mt-4 block'>{title as string}</b>
               <p className='mt-2 text-sm text-slate-500'>{text as string}</p>
-              <button className='secondary-btn mt-4 w-full'>مدیریت</button>
+              <button
+                type='button'
+                className='secondary-btn mt-4 w-full'
+                onClick={() => notifySoon(title as string)}
+              >
+                مدیریت
+              </button>
             </div>
           ))}
         </div>

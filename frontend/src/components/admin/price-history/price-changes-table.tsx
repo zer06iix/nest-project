@@ -1,3 +1,7 @@
+'use client'
+
+import { notifySoon } from '@/lib/notify'
+
 const ROWS = [
   ['Samsung Galaxy A56', 'دیجی‌کالا', '۲۵٬۱۰۰٬۰۰۰', '۲۴٬۵۰۰٬۰۰۰', '-۲.۴٪'],
   ['iPhone 15 Pro Max', 'تکنولایف', '۸۳٬۹۰۰٬۰۰۰', '۸۵٬۹۰۰٬۰۰۰', '+۲.۳٪'],
@@ -13,7 +17,11 @@ export function PriceChangesTable() {
           <b className='text-sm text-foreground block'>آخرین تغییرات قیمت</b>
           <p className='text-xs text-muted-foreground'>هشدارهای بر اساس ثبت‌شده رفتار فروشگاه‌ها</p>
         </div>
-        <button className='inline-flex items-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent'>
+        <button
+          type='button'
+          onClick={() => notifySoon('خروجی CSV')}
+          className='inline-flex items-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent'
+        >
           خروجی CSV
         </button>
       </div>

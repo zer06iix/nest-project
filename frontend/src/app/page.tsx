@@ -1,8 +1,9 @@
 import Link from 'next/link'
-import { ArrowLeft, Check, Sparkles } from 'lucide-react'
+import { ArrowLeft, Sparkles } from 'lucide-react'
 import { products, shops } from '@/lib/mock-data'
 import {
   CategoryGrid,
+  HeroCompare,
   ProductCard,
   Header,
   SectionHeading,
@@ -10,8 +11,11 @@ import {
   StatsBar,
   TrustBadges,
 } from '@/components/marketplace'
+import { SiteFooter } from '@/components/site/site-footer'
 
 export default function Home() {
+  const heroProduct = products[0]
+
   return (
     <>
       <Header />
@@ -19,7 +23,7 @@ export default function Home() {
         <section className='hero'>
           <div className='container grid items-center gap-10 lg:grid-cols-[1.1fr_.9fr]'>
             <div>
-              <p className='eyebrow text-primary-foreground/70'>بازار آنلاین ایران</p>
+              <p className='eyebrow'>بازار آنلاین ایران</p>
               <h1>
                 فروشگاهی به وسعت <span>ایران</span>
               </h1>
@@ -44,25 +48,11 @@ export default function Home() {
               </div>
             </div>
             <div className='hero-visual'>
-              <div className='hero-orb' />
-              <div className='floating-card top'>
-                <span>بهترین قیمت</span>
-                <b>۲۴٬۵۰۰٬۰۰۰ تومان</b>
-                <small>در ۱۲ فروشگاه</small>
-              </div>
-              <div className='floating-card bottom'>
-                <span className='check'>
-                  <Check className='size-4' />
-                </span>
-                <div>
-                  <b>انتخاب هوشمندانه</b>
-                  <small>با روک‌تین مقایسه کن</small>
-                </div>
-              </div>
+              {heroProduct && <HeroCompare product={heroProduct} />}
             </div>
           </div>
         </section>
-        <div className='container -mt-10 relative z-10'>
+        <div className='container relative z-10 -mt-10'>
           <StatsBar />
         </div>
         <section className='container section'>
@@ -96,30 +86,54 @@ export default function Home() {
           />
           <TrustBadges />
         </section>
-        <section className='container section'>
+        <section className='container section !pt-0'>
           <div className='app-banner'>
             <div>
-              <p className='eyebrow text-primary-foreground/70'>تجربه بهتر در موبایل</p>
+              <p className='eyebrow'>تجربه بهتر در موبایل</p>
               <h2>همیشه بهترین قیمت‌ها رو پیدا کن!</h2>
-              <p>با روک‌تین سریع‌تر محصولات مورد نظرت رو پیدا و مقایسه کن.</p>
+              <p>
+                سایت روک‌تین روی گوشی هم سریع و راحت کار می‌کند؛ هر جا هستی جستجو کن و قیمت
+                فروشگاه‌ها را مقایسه کن.
+              </p>
+              <Link
+                href='/search'
+                className='hero-btn'
+              >
+                شروع جستجو <ArrowLeft className='size-4' />
+              </Link>
             </div>
-            <Link
-              href='/search'
-              className='hero-btn secondary'
+            <div
+              className='phone-mock'
+              aria-hidden='true'
             >
-              شروع جستجو <ArrowLeft className='size-4' />
-            </Link>
+              <div className='pm-search' />
+              {[0, 1, 2].map(i => (
+                <div
+                  className='pm-row'
+                  key={i}
+                >
+                  <span className='pm-thumb' />
+                  <span className='pm-lines'>
+                    <i />
+                    <i />
+                  </span>
+                </div>
+              ))}
+            </div>
             <Sparkles className='app-sparkle' />
           </div>
         </section>
-        <section className='section bg-slate-50'>
+        <section
+          id='top-shops'
+          className='section bg-slate-50'
+        >
           <div className='container'>
             <SectionHeading
               eyebrow='فروشنده‌های منتخب'
               title='فروشگاه‌های برتر'
-              href='/search'
+              href='/shops'
             />
-            <div className='grid gap-3 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='shop-grid'>
               {shops.slice(0, 6).map(s => (
                 <ShopCard
                   shopId={s.id}
@@ -130,35 +144,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className='site-footer'>
-        <div className='container grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]'>
-          <div>
-            <div className='mb-4'>
-              <span className='brand-mark'>ر</span>
-            </div>
-            <p>روک‌تین، راه ساده‌تر برای مقایسه قیمت و انتخاب بهترین فروشگاه.</p>
-          </div>
-          <div>
-            <b>دسترسی سریع</b>
-            <div className='footer-links'>
-              <Link href='/search'>جستجوی محصولات</Link>
-              <Link href='/register-shop'>ثبت فروشگاه</Link>
-              <Link href='/shop/digikala'>فروشگاه‌های برتر</Link>
-            </div>
-          </div>
-          <div>
-            <b>راهنما</b>
-            <div className='footer-links'>
-              <span>درباره روک‌تین</span>
-              <span>تماس با ما</span>
-              <span>قوانین و حریم خصوصی</span>
-            </div>
-          </div>
-        </div>
-        <div className='container footer-bottom'>
-          © ۱۴۰۳ روک‌تین · مقایسه کن، هوشمندانه انتخاب کن
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   )
 }

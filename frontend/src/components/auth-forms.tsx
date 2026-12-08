@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Store, CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '@/lib/auth'
+import { notifySoon } from '@/lib/notify'
 
 export function AuthShell({
   title,
@@ -249,6 +250,7 @@ export function LoginForm() {
           <button
             type='button'
             className='text-primary'
+            onClick={() => notifySoon('بازیابی رمز عبور')}
           >
             فراموشی رمز عبور
           </button>

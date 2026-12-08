@@ -27,8 +27,10 @@ export type Product = {
 }
 
 const imgs = {
-  phone:
-    'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=600&q=85',
+  samsungPhone:
+    'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=600&q=85',
+  iphone:
+    'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=85',
   laptop:
     'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=85',
   camera:
@@ -130,18 +132,26 @@ const product = (
 })
 
 export const products: Product[] = [
-  product('a56', 'گوشی موبایل سامسونگ Galaxy A56 5G', 'Samsung', 'mobile', imgs.phone, 24500000, [
-    ['حافظه داخلی', '۲۵۶ گیگابایت'],
-    ['رم', '۸ گیگابایت'],
-    ['اندازه نمایشگر', '۶.۷ اینچ'],
-    ['شبکه ارتباطی', '5G'],
-  ]),
+  product(
+    'a56',
+    'گوشی موبایل سامسونگ Galaxy A56 5G',
+    'Samsung',
+    'mobile',
+    imgs.samsungPhone,
+    24500000,
+    [
+      ['حافظه داخلی', '۲۵۶ گیگابایت'],
+      ['رم', '۸ گیگابایت'],
+      ['اندازه نمایشگر', '۶.۷ اینچ'],
+      ['شبکه ارتباطی', '5G'],
+    ]
+  ),
   product(
     'iphone15',
     'گوشی موبایل اپل iPhone 15 Pro Max',
     'Apple',
     'mobile',
-    imgs.phone,
+    imgs.iphone,
     85900000,
     [
       ['حافظه داخلی', '۲۵۶ گیگابایت'],

@@ -1,5 +1,6 @@
 import { MoreHorizontal, Trash2 } from 'lucide-react'
 import type { AdminRow } from '@/lib/admin-data'
+import { notifySoon } from '@/lib/notify'
 import { DemoBadge } from '@/components/admin/overview/demo-badge'
 
 function statusClass(status: string) {
@@ -110,7 +111,9 @@ export function CrudTable({
                   <button
                     type='button'
                     title='جزئیات'
+                    aria-label='جزئیات'
                     className='size-6 rounded-md p-0 text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                    onClick={() => notifySoon('جزئیات رکورد')}
                   >
                     <MoreHorizontal className='size-4' />
                   </button>

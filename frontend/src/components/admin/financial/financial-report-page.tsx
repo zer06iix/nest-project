@@ -1,6 +1,9 @@
+'use client'
+
 import { CircleDollarSign } from 'lucide-react'
 import { AdminFrame } from '@/components/admin/layout'
 import { PageHeading } from '@/components/admin/shared/page-heading'
+import { notifySoon } from '@/lib/notify'
 
 const FIGURES = [
   { label: 'کلیک خروجی', value: '۱٬۲۸۴٬۶۶۰' },
@@ -16,7 +19,11 @@ export function FinancialReportPage() {
         title='عملکرد مالی پلتفرم'
         description='روک‌تین درآمد قطعی فروشگاه‌ها را ثبت نمی‌کند؛ این صفحه فقط شاخص‌های قابل مشاهده را نشان می‌دهد.'
         action={
-          <button className='inline-flex items-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'>
+          <button
+            type='button'
+            onClick={() => notifySoon('دریافت گزارش')}
+            className='inline-flex items-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+          >
             دریافت گزارش
           </button>
         }
