@@ -1,10 +1,11 @@
 import { cn } from '@/lib/utils'
+import { CARD } from '@/components/admin/overview/theme'
 
 export function StatTile({
   label,
   value,
   hint,
-  hintClassName = 'text-green-600',
+  hintClassName = 'text-[#2f8f6b]',
 }: {
   label: string
   value: string | number
@@ -12,10 +13,12 @@ export function StatTile({
   hintClassName?: string
 }) {
   return (
-    <div className='flex flex-col rounded-lg border border-input bg-background p-4'>
-      <span className='text-xs text-muted-foreground'>{label}</span>
-      <b className='mt-1 text-lg font-bold'>{value}</b>
-      <em className={cn('mt-[2px] text-xs', hintClassName)}>{hint}</em>
+    <div className={cn(CARD, 'flex flex-col p-5')}>
+      <span className='text-xs font-medium text-[#5f5559]'>{label}</span>
+      <b className='mt-2 text-2xl font-extrabold tabular-nums text-[#241d20]'>
+        {typeof value === 'number' ? value.toLocaleString('fa-IR') : value}
+      </b>
+      <em className={cn('mt-1.5 text-xs not-italic font-medium', hintClassName)}>{hint}</em>
     </div>
   )
 }

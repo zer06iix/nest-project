@@ -21,18 +21,25 @@ declare const module: HotModule;
 
 async function bootstrap() {
 	const app = await NestFactory.create(AppModule);
+	const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3001';
 	const csrfSecret = process.env.CSRF_SECRET ?? process.env.JWT_SECRET;
 	if (!csrfSecret) {
 		throw new Error('CSRF_SECRET or JWT_SECRET must be configured');
 	}
+
 	const { doubleCsrfProtection } = doubleCsrf({
 		getSecret: () => csrfSecret,
 		getSessionIdentifier: (req) => req.ip ?? 'unknown',
-		// Auth entry points (login, register, logout, refresh) cannot obtain a
-		// CSRF token cookie before a session exists, so CSRF cannot function
-		// there and would incorrectly reject legitimate requests. Skip it for
-		// the auth controller while keeping protection for every other route.
-		skipCsrfProtection: (req) => req.path.startsWith('/api/v1/auth'),
+		skipCsrfProtection: (req) => {
+			if (req.path.startsWith('/api/v1/auth')) return true;
+			const authorization = req.headers.authorization;
+			return typeof authorization === 'string' && /^Bearer\s+\S+/i.test(authorization);
+		},
+	});
+
+	app.enableCors({
+		origin: frontendUrl,
+		credentials: true,
 	});
 
 	app.use(cookieParser());
@@ -41,12 +48,8 @@ async function bootstrap() {
 
 	app.useSecurityHeaders();
 
-	app.enableCors({
-		origin: process.env.FRONTEND_URL ?? 'http://localhost:3001',
-		credentials: true,
-	});
 	app.enableCsrfProtection({
-		trustedOrigins: [process.env.FRONTEND_URL ?? 'http://localhost:3001'],
+		trustedOrigins: [frontendUrl],
 	});
 
 	if (module.hot) {
@@ -68,7 +71,7 @@ async function bootstrap() {
 
 	app.enableVersioning({
 		type: VersioningType.URI,
-		defaultVersion: process.env.API_VERSION || "1",
+		defaultVersion: process.env.API_VERSION || '1',
 	});
 
 	const config = new DocumentBuilder()
@@ -86,14 +89,6 @@ async function bootstrap() {
 			},
 			'jwt',
 		)
-		// .addApiKey(
-		//     {
-		//         type: 'apiKey',
-		//         name: 'X-API-Key',
-		//         in: 'header',
-		//     },
-		//     'api-key',
-		// )
 		.build();
 	const documentFactory = () => SwaggerModule.createDocument(app, config);
 	SwaggerModule.setup('api/v1/documents', app, documentFactory, {

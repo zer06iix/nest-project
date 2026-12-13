@@ -85,7 +85,6 @@ export function CrudFormModal({
   fields,
   form,
   onFieldChange,
-  error,
   saving,
   onSubmit,
   onClose,
@@ -96,7 +95,6 @@ export function CrudFormModal({
   fields: FieldDef[]
   form: Record<string, string>
   onFieldChange: (key: string, value: string) => void
-  error: string
   saving: boolean
   onSubmit: (e: FormEvent) => void
   onClose: () => void
@@ -141,8 +139,6 @@ export function CrudFormModal({
                 />
               </div>
             ))}
-
-            {error && <p className='text-xs text-red-600'>{error}</p>}
 
             <div className='flex items-center justify-end gap-2 mt-5'>
               <button

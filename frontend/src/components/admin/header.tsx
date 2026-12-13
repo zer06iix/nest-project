@@ -117,23 +117,23 @@ export function AdminHeader({
   const unread = notifications.length
 
   return (
-    <header className='admin-topbar flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-3 sm:px-4'>
+    <header className='admin-topbar flex h-16 shrink-0 items-center gap-3 border-b border-[#eadfdb] bg-white px-4 sm:px-6'>
       <button
         type='button'
         onClick={onMenu}
-        aria-label='باز و بسته کردن منو'
-        className='flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-foreground transition-colors hover:bg-accent'
+        aria-label='باز کردن منو'
+        className='flex size-9 shrink-0 items-center justify-center rounded-lg border border-[#eadfdb] text-[#241d20] transition-colors hover:bg-[#faf6f4] lg:hidden'
       >
         <PanelRight className='size-4' />
       </button>
 
-      <div className='flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground'>
+      <div className='flex min-w-0 items-center gap-1.5 text-[13px] text-[#6b6065]'>
         <span className='hidden sm:inline'>مدیریت روک‌تین</span>
         <ChevronLeft
-          className='hidden size-3.5 sm:block rtl:rotate-0'
+          className='hidden size-3.5 sm:block'
           aria-hidden
         />
-        <b className='truncate font-semibold text-foreground'>{title}</b>
+        <b className='truncate font-semibold text-[#241d20]'>{title}</b>
       </div>
       <h1 className='sr-only'>{title}</h1>
 
@@ -184,11 +184,11 @@ export function AdminHeader({
             <span className='flex size-8 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-foreground'>
               {initialOf(adminName)}
             </span>
-            <span className='hidden flex-col items-start gap-0.5 leading-tight md:flex'>
-              <b className='text-sm font-semibold text-foreground'>
+            <span className='hidden flex-col items-start gap-0.5 text-right leading-tight md:flex'>
+              <b className='text-sm font-semibold text-[#241d20]'>
                 <bdi>{adminName}</bdi>
               </b>
-              <span className='text-xs text-muted-foreground'>{adminRoleLabels[role]}</span>
+              <span className='text-xs text-[#6b6065]'>{adminRoleLabels[role]}</span>
             </span>
             <ChevronDown className='hidden size-3.5 text-muted-foreground md:block' />
           </DropdownMenuTrigger>

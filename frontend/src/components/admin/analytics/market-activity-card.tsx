@@ -2,15 +2,19 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { CARD } from '@/components/admin/overview/theme'
+import { cn } from '@/lib/utils'
 import { chartData } from '@/lib/admin-data'
 
 export function MarketActivityCard() {
   return (
-    <Card className='flex flex-col'>
+    <Card className={cn(CARD, 'flex flex-col')}>
       <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
         <div>
-          <CardTitle className='text-sm font-medium'>فعالیت بازار</CardTitle>
-          <CardDescription className='text-xs'>کلیک خروجی و محصولات جدید</CardDescription>
+          <CardTitle className='text-base font-bold text-[#241d20]'>فعالیت بازار</CardTitle>
+          <CardDescription className='text-[13px] text-[#6b6065]'>
+            کلیک خروجی و محصولات جدید
+          </CardDescription>
         </div>
       </CardHeader>
       <CardContent className='pt-0 h-80 flex-1'>

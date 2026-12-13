@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { CARD } from '@/components/admin/overview/theme'
 
 const OPTIONS = [
   'اعلان درخواست فروشگاه جدید',
@@ -9,11 +10,13 @@ const OPTIONS = [
 
 export function SecuritySettingsCard() {
   return (
-    <Card>
+    <Card className={CARD}>
       <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
         <div>
-          <CardTitle className='text-sm font-medium'>اعلان‌ها و امنیت</CardTitle>
-          <CardDescription className='text-xs'>کنترل رویدادهای حساس</CardDescription>
+          <CardTitle className='text-base font-bold text-[#241d20]'>اعلان‌ها و امنیت</CardTitle>
+          <CardDescription className='text-[13px] text-[#6b6065]'>
+            کنترل رویدادهای حساس
+          </CardDescription>
         </div>
       </CardHeader>
       <CardContent className='pt-0'>

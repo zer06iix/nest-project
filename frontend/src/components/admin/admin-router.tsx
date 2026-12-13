@@ -18,7 +18,7 @@ import { SettingsPage } from './settings/settings-page'
 function UnavailablePage({ title }: { title: string }) {
   return (
     <AdminFrame title={title}>
-      <div className='p-4 md:p-6'>
+      <div className='mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 md:px-8 md:py-8'>
         <PageHeading
           eyebrow='داده در دسترس نیست'
           title={title}
@@ -32,7 +32,7 @@ function UnavailablePage({ title }: { title: string }) {
 function NotFoundPage() {
   return (
     <AdminFrame title='صفحه یافت نشد'>
-      <div className='p-4 md:p-6'>
+      <div className='mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 md:px-8 md:py-8'>
         <PageHeading
           eyebrow='خطای ۴۰۴'
           title='صفحه یافت نشد'

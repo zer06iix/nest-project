@@ -12,22 +12,26 @@ export function CrudPagination({
   onPageChange: (page: number) => void
 }) {
   return (
-    <div className='border-t border-border px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-muted-foreground'>
+    <div className='flex flex-col gap-3 border-t border-[#eadfdb] px-5 py-3.5 text-xs text-[#6b6065] sm:flex-row sm:items-center sm:justify-between'>
       <span>
-        نمایش {shown} از {total} رکورد
+        نمایش {shown.toLocaleString('fa-IR')} از {total.toLocaleString('fa-IR')} رکورد
       </span>
-      <div className='flex items-center gap-4'>
+      <div className='flex items-center gap-3'>
         <button
+          type='button'
           disabled={page <= 1}
-          className='rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent disabled:opacity-50 disabled:pointer-events-none'
+          className='rounded-lg border border-[#eadfdb] bg-white px-3 py-1.5 text-xs font-medium text-[#241d20] transition-colors hover:bg-[#faf6f4] disabled:pointer-events-none disabled:opacity-45'
           onClick={() => onPageChange(Math.max(1, page - 1))}
         >
           قبلی
         </button>
-        <b className='text-sm font-semibold'>{page}</b>
+        <b className='text-sm font-semibold tabular-nums text-[#241d20]'>
+          {page.toLocaleString('fa-IR')}
+        </b>
         <button
+          type='button'
           disabled={page * limit >= total}
-          className='rounded-md border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent disabled:opacity-50 disabled:pointer-events-none'
+          className='rounded-lg border border-[#eadfdb] bg-white px-3 py-1.5 text-xs font-medium text-[#241d20] transition-colors hover:bg-[#faf6f4] disabled:pointer-events-none disabled:opacity-45'
           onClick={() => onPageChange(page + 1)}
         >
           بعدی

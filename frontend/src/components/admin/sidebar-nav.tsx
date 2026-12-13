@@ -42,8 +42,9 @@ export function SidebarNav({ collapsed, role, badges = {}, onNavigate }: Sidebar
 
   return (
     <nav
+      dir='rtl'
       aria-label='ناوبری مدیریت'
-      className='admin-scroll flex h-full min-h-0 w-full flex-col overflow-y-auto overflow-x-hidden overscroll-contain px-2 py-3'
+      className='flex w-full flex-col px-2 py-3'
     >
       {groups.map((group, index) => (
         <div

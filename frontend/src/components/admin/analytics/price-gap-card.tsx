@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { CARD } from '@/components/admin/overview/theme'
 
 const ROWS = [
   { name: 'iPhone 15 Pro Max', gap: 18, width: 80 },
@@ -9,10 +10,12 @@ const ROWS = [
 
 export function PriceGapCard() {
   return (
-    <Card>
+    <Card className={CARD}>
       <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
         <div>
-          <CardTitle className='text-sm font-medium'>محصولات با بیشترین اختلاف قیمت</CardTitle>
+          <CardTitle className='text-base font-bold text-[#241d20]'>
+            محصولات با بیشترین اختلاف قیمت
+          </CardTitle>
         </div>
       </CardHeader>
       <CardContent className='pt-0'>

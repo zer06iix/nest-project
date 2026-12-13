@@ -13,29 +13,31 @@ const TILES = [
 export function PriceHistoryPage() {
   return (
     <AdminFrame title='تاریخچه قیمت'>
-      <PageHeading
-        eyebrow='پایش بازار'
-        title='تغییرات قیمت'
-        description='رصد تغییرات قیمت و اختلاف پیشنهادها در فروشگاه‌های متصل.'
-        action={
-          <select className='block rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring focus:ring-1 focus:ring-ring'>
-            <option>۲۴ ساعت گذشته</option>
-            <option>۷ روز گذشته</option>
-            <option>۳۰ روز گذشته</option>
-          </select>
-        }
-      />
+      <div className='mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 md:px-8 md:py-8'>
+        <PageHeading
+          eyebrow='پایش بازار'
+          title='تغییرات قیمت'
+          description='رصد تغییرات قیمت و اختلاف پیشنهادها در فروشگاه‌های متصل.'
+          action={
+            <select className='block h-10 rounded-xl border border-[#eadfdb] bg-white px-3 text-sm text-[#241d20] outline-none focus:border-[#a52f47] focus:ring-1 focus:ring-[#a52f47]/30'>
+              <option>۲۴ ساعت گذشته</option>
+              <option>۷ روز گذشته</option>
+              <option>۳۰ روز گذشته</option>
+            </select>
+          }
+        />
 
-      <div className='grid gap-4 mb-6 sm:grid-cols-2 lg:grid-cols-4'>
-        {TILES.map(tile => (
-          <StatTile
-            key={tile.label}
-            {...tile}
-          />
-        ))}
+        <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+          {TILES.map(tile => (
+            <StatTile
+              key={tile.label}
+              {...tile}
+            />
+          ))}
+        </div>
+
+        <PriceChangesTable />
       </div>
-
-      <PriceChangesTable />
     </AdminFrame>
   )
 }

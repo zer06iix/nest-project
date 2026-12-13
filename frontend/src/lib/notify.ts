@@ -7,3 +7,11 @@ export function notifySoon(feature?: string) {
     description: 'این بخش در حال توسعه است و به‌زودی فعال می‌شود.',
   })
 }
+
+export function notifyDemo() {
+  toast.warning('این بخش نمایشی است', {
+    id: 'demo-notice',
+    description:
+      'در حالت نمایشی نمی‌توانید فروشگاه، محصول یا هیچ رکورد دیگری ایجاد، ویرایش یا حذف کنید.',
+  })
+}

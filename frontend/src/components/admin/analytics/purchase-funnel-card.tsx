@@ -1,4 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { CARD } from '@/components/admin/overview/theme'
+import { cn } from '@/lib/utils'
 
 const STEPS = [
   ['۲۸۴٬۶۰۰', 'جستجو', '#5975e8'],
@@ -9,25 +11,25 @@ const STEPS = [
 
 export function PurchaseFunnelCard() {
   return (
-    <Card className='flex flex-col lg:col-span-2'>
+    <Card className={cn(CARD, 'flex flex-col')}>
       <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
         <div>
-          <CardTitle className='text-sm font-medium'>قیف نیت خرید</CardTitle>
-          <CardDescription className='text-xs'>
+          <CardTitle className='text-base font-bold text-[#241d20]'>قیف نیت خرید</CardTitle>
+          <CardDescription className='text-[13px] text-[#6b6065]'>
             از جستجو تا کلیک خروجی؛ بدون ادعای فروش قطعی
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent className='pt-0'>
-        <div className='flex items-center justify-between gap-4 lg:flex-1'>
+      <CardContent className='pt-2'>
+        <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
           {STEPS.map(([value, label, color]) => (
             <div
               key={label}
-              className='flex-1 flex flex-col items-center gap-2 rounded-lg px-4 py-3'
+              className='flex flex-col items-center gap-1.5 rounded-xl px-4 py-4'
               style={{ backgroundColor: `${color}15`, color }}
             >
-              <b className='text-lg font-bold'>{value}</b>
-              <span className='text-xs'>{label}</span>
+              <b className='text-lg font-extrabold tabular-nums'>{value}</b>
+              <span className='text-xs font-medium'>{label}</span>
             </div>
           ))}
         </div>

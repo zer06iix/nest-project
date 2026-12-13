@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { DirectionProvider } from '@base-ui/react/direction-provider'
+import { toast } from 'sonner'
 import { AdminFrame } from '@/components/admin/layout'
 import { fetchDashboardStats } from '@/lib/admin-api'
 import { useAuth, useIsDemo } from '@/lib/auth'
@@ -40,6 +41,10 @@ export function OverviewPage() {
       .catch(() => {
         setStats(null)
         setStatus('failed')
+        toast.error('دریافت آمار واقعی ناموفق بود', {
+          id: 'overview-stats-error',
+          description: 'کارت‌های بدون عدد در دسترس نیستند.',
+        })
       })
   }, [isDemo])
 
@@ -55,15 +60,6 @@ export function OverviewPage() {
       <DirectionProvider direction='rtl'>
         <div className='min-h-[calc(100vh-57px)] bg-[#faf6f4] text-[#241d20]'>
           <div className='mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 md:px-8 md:py-8'>
-            {status === 'failed' && !isDemo && (
-              <p
-                role='alert'
-                className='rounded-xl bg-destructive/10 px-4 py-3 text-sm leading-6 text-destructive'
-              >
-                دریافت آمار واقعی ناموفق بود. کارت‌های بدون عدد در دسترس نیستند.
-              </p>
-            )}
-
             {!data ? (
               <OverviewSkeleton />
             ) : (

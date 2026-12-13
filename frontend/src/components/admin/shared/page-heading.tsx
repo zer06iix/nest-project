@@ -10,17 +10,17 @@ export function PageHeading({
   action?: React.ReactNode
 }) {
   return (
-    <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6'>
+    <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
       <div>
         {eyebrow && (
-          <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-primary/10 text-primary text-xs font-bold'>
+          <span className='inline-flex items-center gap-1.5 rounded-full border border-[#eadfdb] bg-[#fff0ed] px-2.5 py-0.5 text-xs font-semibold text-[#a52f47]'>
             {eyebrow}
           </span>
         )}
-        <h2 className='text-xl font-bold text-foreground mt-1 tracking-tight'>{title}</h2>
-        {description && <p className='text-sm text-muted-foreground mt-1'>{description}</p>}
+        <h2 className='mt-2 text-2xl font-bold tracking-tight text-[#241d20]'>{title}</h2>
+        {description && <p className='mt-1 text-sm text-[#6b6065]'>{description}</p>}
       </div>
-      {action && <div className='flex items-center gap-2'>{action}</div>}
+      {action && <div className='flex shrink-0 items-center gap-2'>{action}</div>}
     </div>
   )
 }

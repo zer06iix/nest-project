@@ -1,8 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { toast } from 'sonner'
 import { rowsFor, type AdminRow, type EntityKey } from '@/lib/admin-data'
 import { useIsDemo } from '@/lib/auth'
+import { notifyDemo } from '@/lib/notify'
 import { ENTITY_CONFIGS } from './entity-configs'
 import type { EntityConfig } from './types'
 
@@ -31,7 +33,7 @@ export function useCrudTable(entity: EntityKey) {
   const entityConfig: EntityConfig | null = ENTITY_CONFIGS[entity] ?? null
 
   const blockDemo = () => {
-    if (isDemo) setDemoNotice(true)
+    if (isDemo) notifyDemo()
     return isDemo
   }
 
@@ -63,6 +65,10 @@ export function useCrudTable(entity: EntityKey) {
       setRawItems(items)
       setRows(items.map(entityConfig.mapItem))
       setTotal(data.total ?? 0)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'دریافت اطلاعات با خطا مواجه شد.', {
+        id: 'crud-load-error',
+      })
     } finally {
       setLoading(false)
     }
@@ -143,38 +149,62 @@ export function useCrudTable(entity: EntityKey) {
     setFormError('')
   }
 
-  const handleRemove = async (id: string) => {
-    if (blockDemo()) return
-    if (!entityConfig) return
+  const handleRemove = async (id: string, silent = false) => {
+    if (blockDemo()) return false
+    if (!entityConfig) {
+      toast.error('امکان حذف این مورد در حال حاضر وجود ندارد.', { id: 'crud-unavailable' })
+      return false
+    }
 
     setRemoveError('')
     try {
       await entityConfig.remove(id)
       setRows(previous => previous.filter(row => row.id !== id))
       setTotal(previous => Math.max(0, previous - 1))
+      if (!silent) {
+        toast.success('رکورد با موفقیت حذف شد.', { id: 'crud-remove-success' })
+      }
+      return true
     } catch (err) {
-      setRemoveError(
+      const msg =
         err instanceof Error ? err.message : 'حذف رکورد انجام نشد. لطفاً دوباره تلاش کنید.'
-      )
+      setRemoveError(msg)
+      toast.error(msg, { id: 'crud-remove-error' })
+      return false
     }
   }
 
-  const removeSelected = () => {
+  const removeSelected = async () => {
     if (blockDemo()) return
 
     const ids = [...selected]
-    Promise.all(ids.map(id => handleRemove(id))).then(() => setSelected([]))
+    if (ids.length === 0) return
+
+    const results = await Promise.all(ids.map(id => handleRemove(id, true)))
+    const removedCount = results.filter(Boolean).length
+    setSelected([])
+
+    if (removedCount > 0) {
+      toast.success(`${removedCount.toLocaleString('fa-IR')} مورد انتخاب‌شده با موفقیت حذف شد.`, {
+        id: 'crud-remove-success',
+      })
+    }
   }
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     if (blockDemo()) return
-    if (!entityConfig) return
+    if (!entityConfig) {
+      toast.error('امکان ثبت این مورد در حال حاضر وجود ندارد.', { id: 'crud-unavailable' })
+      return
+    }
 
     if (modalMode === 'add') {
       const missing = visibleFields.find(field => field.required && !form[field.key]?.trim())
       if (missing) {
-        setFormError(`فیلد «${missing.label}» الزامی است.`)
+        const msg = `فیلد «${missing.label}» الزامی است.`
+        setFormError(msg)
+        toast.error(msg, { id: 'crud-form-error' })
         return
       }
     }
@@ -183,7 +213,9 @@ export function useCrudTable(entity: EntityKey) {
     for (const field of visibleFields) {
       const value = form[field.key]?.trim()
       if (field.pattern && value && !new RegExp(field.pattern).test(value)) {
-        setFormError(field.patternMessage || `قالب فیلد «${field.label}» معتبر نیست.`)
+        const msg = field.patternMessage || `قالب فیلد «${field.label}» معتبر نیست.`
+        setFormError(msg)
+        toast.error(msg, { id: 'crud-form-error' })
         return
       }
     }
@@ -211,10 +243,15 @@ export function useCrudTable(entity: EntityKey) {
 
       closeModal()
       await load()
-    } catch (err) {
-      setFormError(
-        err instanceof Error ? err.message : 'ذخیره اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.'
+      toast.success(
+        modalMode === 'add' ? 'مورد جدید با موفقیت اضافه شد.' : 'تغییرات با موفقیت ثبت شد.',
+        { id: 'crud-save-success' }
       )
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'ذخیره اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.'
+      setFormError(msg)
+      toast.error(msg, { id: 'crud-form-error' })
     } finally {
       setSaving(false)
     }

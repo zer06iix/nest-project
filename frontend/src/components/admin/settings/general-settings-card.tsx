@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { CARD } from '@/components/admin/overview/theme'
 import type { Setting } from '@/lib/admin-api'
 
 export function GeneralSettingsCard({
@@ -11,11 +12,13 @@ export function GeneralSettingsCard({
   onSave: () => void
 }) {
   return (
-    <Card>
+    <Card className={CARD}>
       <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
         <div>
-          <CardTitle className='text-sm font-medium'>تنظیمات عمومی</CardTitle>
-          <CardDescription className='text-xs'>اطلاعات نمایش‌داده‌شده در سایت</CardDescription>
+          <CardTitle className='text-base font-bold text-[#241d20]'>تنظیمات عمومی</CardTitle>
+          <CardDescription className='text-[13px] text-[#6b6065]'>
+            اطلاعات نمایش‌داده‌شده در سایت
+          </CardDescription>
         </div>
       </CardHeader>
       <CardContent className='pt-0'>

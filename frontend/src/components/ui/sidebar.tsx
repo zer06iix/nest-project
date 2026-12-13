@@ -126,16 +126,19 @@ interface SidebarContentProps {
   className?: string
 }
 
-const SidebarContent = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof ScrollArea>
->(({ className, ...props }, ref) => (
-  <ScrollArea
-    ref={ref}
-    className={cn('min-h-0 flex-1 border-none outline-none', className)}
-    {...props}
-  />
-))
+const SidebarContent = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      dir='ltr'
+      className={cn(
+        'admin-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain',
+        className
+      )}
+      {...props}
+    />
+  )
+)
 SidebarContent.displayName = 'SidebarContent'
 
 export {

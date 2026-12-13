@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { AdminFrame } from '@/components/admin/layout'
 import { PageHeading } from '@/components/admin/shared/page-heading'
 import { PageLoading } from '@/components/admin/shared/page-loading'
@@ -35,7 +36,10 @@ export function AnalyticsPage() {
 
     fetchAnalyticsOverview()
       .then(setOverview)
-      .catch(() => setOverview(null))
+      .catch(() => {
+        setOverview(null)
+        toast.error('دریافت گزارش‌های تحلیلی ناموفق بود.', { id: 'analytics-load-error' })
+      })
       .finally(() => setLoading(false))
   }, [isDemo])
 
@@ -70,41 +74,41 @@ export function AnalyticsPage() {
 
   return (
     <AdminFrame title='گزارش‌های تحلیلی'>
-      <PageHeading
-        eyebrow='هوش تجاری'
-        title='تحلیل عملکرد بازار'
-        description='داده‌های رفتاری و عملیاتی بازار؛ خروجی خرید قطعی نیست.'
-        action={
-          <TimeRangeSelect
-            value={range}
-            onChange={setRange}
-            options={RANGE_OPTIONS}
-          />
-        }
-      />
-
-      {overview && (
-        <div className='mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-          {tiles.map(tile => (
-            <StatTile
-              key={tile.label}
-              {...tile}
+      <div className='mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 md:px-8 md:py-8'>
+        <PageHeading
+          eyebrow='هوش تجاری'
+          title='تحلیل عملکرد بازار'
+          description='داده‌های رفتاری و عملیاتی بازار؛ خروجی خرید قطعی نیست.'
+          action={
+            <TimeRangeSelect
+              value={range}
+              onChange={setRange}
+              options={RANGE_OPTIONS}
             />
-          ))}
-        </div>
-      )}
+          }
+        />
 
-      {isDemo && (
-        <>
-          <div className='mb-6 grid gap-6'>
+        {overview && (
+          <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+            {tiles.map(tile => (
+              <StatTile
+                key={tile.label}
+                {...tile}
+              />
+            ))}
+          </div>
+        )}
+
+        {isDemo && (
+          <>
             <PurchaseFunnelCard />
-          </div>
-          <div className='grid gap-6 lg:grid-cols-2'>
-            <MarketActivityCard />
-            <PriceGapCard />
-          </div>
-        </>
-      )}
+            <div className='grid gap-6 lg:grid-cols-2'>
+              <MarketActivityCard />
+              <PriceGapCard />
+            </div>
+          </>
+        )}
+      </div>
     </AdminFrame>
   )
 }
