@@ -1,22 +1,22 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateAddressDto } from './dto/create-address.dto';
 import { AddressesService } from './addresses.service';
 import { ResponseMessage } from '../common/decorators/response-message.decorator';
 import { type Request } from 'express';
 import { UpdateAddressDto } from './dto/update-address.dto';
-import { Roles } from '../common/decorators/role.decorator';
-import { Role } from '../common/enums/role.enum';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
+import { RequireOwnership } from '../common/decorators/ownership.decorator';
 import { Permission } from '../common/enums/permission.enum';
+import { Role } from '../common/enums/role.enum';
 
 type AuthenticatedRequest = Request & { user: { userId: string; role: Role } };
 
 @ApiTags('آدرس‌های کاربران')
 @Controller('addresses')
-@UseGuards(JwtAccessGuard, RoleGuard)
+@UseGuards(JwtAccessGuard, AccessControlGuard)
 export class AddressesController {
 	constructor(private readonly addressesService: AddressesService) {}
 
@@ -43,17 +43,21 @@ export class AddressesController {
 	}
 
 	@RequirePermissions(Permission.ADDRESSES_READ)
+	@RequireOwnership({
+		resourceType: 'user',
+		paramName: 'id',
+		adminOverridePermissions: [Permission.ADDRESSES_READ],
+	})
 	@Get('user/:id')
 	@ResponseMessage('ادرس های کاربر با موفقیت دریافت شد')
 	@ApiOperation({ summary: 'دریافت آدرس های یک کاربر توسط ادمین' })
-	async findUserAddresses(@Param('id') userId: string) {
-		return await this.addressesService.findUserAddresses(userId);
+	async findUserAddresses(@Param('id') userId: string, @Req() req: AuthenticatedRequest) {
+		return await this.addressesService.findUserAddresses(userId, req.user.userId);
 	}
 
 	@RequirePermissions(Permission.ADDRESSES_READ)
 	@Get()
 	@ResponseMessage('ادرس های کاربران با موفقیت دریافت شد')
-	@Roles(Role.ADMIN)
 	@ApiOperation({ summary: 'دریافت آدرس های تمام کاربران توسط ادمین' })
 	async findAllAddresses() {
 		return await this.addressesService.findAllAddresses();

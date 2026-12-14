@@ -35,12 +35,18 @@ export class AdminsController {
 	}
 
 	@Get()
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت لیست مدیران' })
 	findAll(@Query() dto: QueryAdminsDto) {
 		return this.adminsService.findAll(dto);
 	}
 
 	@Get(':id')
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت مدیر بر اساس آیدی' })
 	findOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.adminsService.findOne(id);

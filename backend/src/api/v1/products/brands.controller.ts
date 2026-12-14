@@ -45,12 +45,14 @@ export class BrandsController {
 	}
 
 	@Get()
+	@RequirePermissions(Permission.BRANDS_READ)
 	@ApiOperation({ summary: 'دریافت فهرست برندهای فعال' })
 	findAll() {
 		return this.brandsService.findAll();
 	}
 
 	@Get(':id')
+	@RequirePermissions(Permission.BRANDS_READ)
 	@ApiOperation({ summary: 'دریافت برند فعال' })
 	findOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.brandsService.findOne(id);

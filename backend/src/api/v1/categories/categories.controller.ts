@@ -26,18 +26,21 @@ export class CategoriesController {
 	}
 
 	@Get()
+	@RequirePermissions(Permission.CATEGORIES_READ)
 	@ApiOperation({ summary: 'دریافت دسته‌بندی‌های فعال به‌صورت سلسله‌مرتب' })
 	findAll() {
 		return this.categoriesService.findAll();
 	}
 
 	@Get(':slug/attributes')
+	@RequirePermissions(Permission.CATEGORIES_READ)
 	@ApiOperation({ summary: 'دریافت پیکربندی ویژگی‌های فعال دسته‌بندی' })
 	findAttributes(@Param('slug') slug: string) {
 		return this.categoriesService.findAttributesBySlug(slug);
 	}
 
 	@Get(':slug')
+	@RequirePermissions(Permission.CATEGORIES_READ)
 	@ApiOperation({ summary: 'دریافت دسته‌بندی فعال بر اساس نامک' })
 	findOne(@Param('slug') slug: string) {
 		return this.categoriesService.findOneBySlug(slug);

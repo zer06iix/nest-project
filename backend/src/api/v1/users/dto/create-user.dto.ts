@@ -3,6 +3,8 @@ import { Transform } from 'class-transformer';
 import { Role } from '../../common/enums/role.enum';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIranPhoneNumber, NormalizeIranPhone } from '../../common/validators/phone.validator';
+import { IsSanitizedDisplayName } from '../../../../common/validators/sanitize.validator';
+import { sanitizeDisplayName } from '../../../../common/utils/sanitize';
 
 export class CreateUserDto {
 	@ApiProperty({
@@ -27,6 +29,12 @@ export class CreateUserDto {
 	})
 	@IsString({ message: 'نام نمایشی باید یک رشته باشد' })
 	@IsNotEmpty({ message: 'نام نمایشی نباید خالی باشد' })
+	@MaxLength(100, { message: 'نام نمایشی باید حداکثر 100 کاراکتر داشته باشد' })
+	@IsSanitizedDisplayName({ message: 'نام نمایشی حاوی محتوای غیرمجاز است' })
+	@Transform(({ value }: { value: unknown }) => {
+		if (typeof value === 'string') return sanitizeDisplayName(value.trim());
+		return value;
+	})
 	displayName!: string;
 
 	@ApiPropertyOptional({

@@ -7,9 +7,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
+import { plainToInstance } from 'class-transformer';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
+import { UserResponseDto } from './dto/user-response.dto';
 import { Role } from '../common/enums/role.enum';
 import { normalizeIranPhoneNumber } from '../common/utils/phone';
 
@@ -45,7 +47,7 @@ export class UsersService {
 		});
 		const savedUser = await this.userRepository.save(newUser);
 
-		return savedUser;
+		return this.sanitizeUser(savedUser);
 	}
 
 	async findAll(role?: Role, limit: number = 20, page: number = 1) {
@@ -56,7 +58,8 @@ export class UsersService {
 
 		query.skip((page - 1) * limit).take(limit);
 
-		return await query.getMany();
+		const users = await query.getMany();
+		return this.sanitizeUsers(users);
 	}
 
 	async findOneById(id: string) {
@@ -64,7 +67,7 @@ export class UsersService {
 
 		if (!user) throw new NotFoundException(`کاربر با آیدی ${id} پیدا نشد`);
 
-		return user;
+		return this.sanitizeUser(user);
 	}
 
 	async findOneByPhone(phoneNumber: string) {
@@ -75,7 +78,7 @@ export class UsersService {
 
 		if (!user) throw new NotFoundException(`کاربر با شماره تماس ${phoneNumber} پیدا نشد`);
 
-		return user;
+		return this.sanitizeUser(user);
 	}
 
 	async update(id: string, updateUserDto: UpdateUserDto) {
@@ -83,9 +86,9 @@ export class UsersService {
 			displayName: updateUserDto.displayName,
 			role: updateUserDto.role,
 		});
-		const user = await this.findOneById(id);
+		const user = await this.userRepository.findOneByOrFail({ id });
 
-		return user;
+		return this.sanitizeUser(user);
 	}
 
 	async updateHashedRefreshToken(id: string, hashedRefreshToken: string | null) {
@@ -98,5 +101,49 @@ export class UsersService {
 		const result = await this.userRepository.delete({ id });
 
 		if (result.affected === 0) throw new NotFoundException(`کاربر با آیدی ${id} پیدا نشد`);
+	}
+
+	/**
+	 * Find user by ID - returns full User entity (for internal use only)
+	 * This includes sensitive fields like password and hashedRefreshToken
+	 */
+	async findOneByIdInternal(id: string): Promise<User> {
+		const user = await this.userRepository.findOneByOrFail({ id });
+
+		if (!user) throw new NotFoundException(`کاربر با آیدی ${id} پیدا نشد`);
+
+		return user;
+	}
+
+	/**
+	 * Find user by phone - returns full User entity (for internal use only)
+	 * This includes sensitive fields like password and hashedRefreshToken
+	 */
+	async findOneByPhoneInternal(phoneNumber: string): Promise<User> {
+		const normalizedPhone = this.normalizePhone(phoneNumber);
+		const user = await this.userRepository.findOneBy({
+			phoneNumber: normalizedPhone,
+		});
+
+		if (!user) throw new NotFoundException(`کاربر با شماره تماس ${phoneNumber} پیدا نشد`);
+
+		return user;
+	}
+
+	/**
+	 * Sanitize user entity by removing sensitive fields (password, hashedRefreshToken)
+	 * and returning a safe DTO for API responses
+	 */
+	private sanitizeUser(user: User): UserResponseDto {
+		return plainToInstance(UserResponseDto, user, {
+			excludeExtraneousValues: true,
+		});
+	}
+
+	/**
+	 * Sanitize multiple user entities
+	 */
+	private sanitizeUsers(users: User[]): UserResponseDto[] {
+		return users.map((user) => this.sanitizeUser(user));
 	}
 }

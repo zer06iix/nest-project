@@ -35,18 +35,27 @@ export class SettingsController {
 	}
 
 	@Get()
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت لیست تنظیمات' })
 	findAll(@Query() dto: QuerySettingsDto) {
 		return this.settingsService.findAll(dto);
 	}
 
 	@Get(':id')
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت تنظیم بر اساس آیدی' })
 	findOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.settingsService.findOne(id);
 	}
 
 	@Get('key/:key')
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت تنظیم بر اساس کلید' })
 	findByKey(@Param('key') key: string) {
 		return this.settingsService.findByKey(key);

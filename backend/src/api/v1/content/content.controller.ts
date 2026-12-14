@@ -35,12 +35,18 @@ export class ContentController {
 	}
 
 	@Get()
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت لیست محتوا' })
 	findAll(@Query() dto: QueryContentDto) {
 		return this.contentService.findAll(dto);
 	}
 
 	@Get(':id')
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت محتوا بر اساس آیدی' })
 	findOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.contentService.findOne(id);

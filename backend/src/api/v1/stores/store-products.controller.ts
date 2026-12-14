@@ -28,12 +28,14 @@ export class StoreProductsController {
 	}
 
 	@Get()
+	@RequirePermissions(Permission.STORE_PRODUCTS_READ)
 	@ApiOperation({ summary: 'جست‌وجو و فیلتر لیست‌های محصولات فروشگاه' })
 	findAll(@Query() query: QueryStoreProductsDto) {
 		return this.storesService.findAllListings(query);
 	}
 
 	@Get(':id')
+	@RequirePermissions(Permission.STORE_PRODUCTS_READ)
 	@ApiOperation({ summary: 'دریافت جزئیات لیست محصول فروشگاه' })
 	findOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.storesService.findListingById(id);
@@ -80,6 +82,7 @@ export class StoreProductsController {
 	}
 
 	@Get(':storeProductId/price')
+	@RequirePermissions(Permission.STORE_PRODUCTS_READ)
 	@ApiOperation({ summary: 'دریافت قیمت فعلی لیست محصول' })
 	getPrice(
 		@Param('storeProductId', new ParseEntityIdPipe())
@@ -89,6 +92,7 @@ export class StoreProductsController {
 	}
 
 	@Get(':storeProductId/price-history')
+	@RequirePermissions(Permission.STORE_PRODUCTS_READ)
 	@ApiOperation({ summary: 'دریافت تاریخچه قیمت لیست محصول' })
 	getPriceHistory(
 		@Param('storeProductId', new ParseEntityIdPipe())

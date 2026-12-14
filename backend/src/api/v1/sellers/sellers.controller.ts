@@ -35,12 +35,14 @@ export class SellersController {
 	}
 
 	@Get()
+	@RequirePermissions(Permission.SELLERS_READ)
 	@ApiOperation({ summary: 'دریافت لیست فروشندگان' })
 	findAll(@Query() dto: QuerySellersDto) {
 		return this.sellersService.findAll(dto);
 	}
 
 	@Get(':id')
+	@RequirePermissions(Permission.SELLERS_READ)
 	@ApiOperation({ summary: 'دریافت فروشنده بر اساس آیدی' })
 	findOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.sellersService.findOne(id);

@@ -5,9 +5,11 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { ConfigService } from '@nestjs/config';
 import { User } from '../users/entities/user.entity';
+import { UserResponseDto } from '../users/dto/user-response.dto';
 import { Role } from '../common/enums/role.enum';
 import { TokenBlacklistService } from './blacklist/token-blacklist.service';
 import { CreateUserDto } from '../users/dto/create-user.dto';
+import { plainToInstance } from 'class-transformer';
 import {
 	DEMO_ADMIN_ID,
 	DEMO_ADMIN_DISPLAY_NAME,
@@ -56,6 +58,7 @@ export class AuthService {
 		};
 		const newUser = await this.userService.create(createUserDto);
 
+		// userService.create already returns sanitized user
 		return newUser;
 	}
 
@@ -64,7 +67,7 @@ export class AuthService {
 			return this.generateTokens(this.buildDemoAdmin());
 		}
 
-		const user = await this.userService.findOneByPhone(phoneNumber);
+		const user = await this.userService.findOneByPhoneInternal(phoneNumber);
 		if (!user || !(await bcrypt.compare(password, user.password))) {
 			throw new UnauthorizedException('مشخصات وارد شده اشتباه است');
 		}
@@ -96,7 +99,7 @@ export class AuthService {
 			return this.generateTokens(this.buildDemoAdmin());
 		}
 
-		const user = await this.userService.findOneById(id);
+		const user = await this.userService.findOneByIdInternal(id);
 
 		if (!user || !user.hashedRefreshToken) {
 			throw new UnauthorizedException('لطفا دوباره وارد شوید');

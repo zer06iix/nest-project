@@ -35,12 +35,18 @@ export class OffersController {
 	}
 
 	@Get()
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت لیست تخفیف‌ها' })
 	findAll(@Query() dto: QueryOffersDto) {
 		return this.offersService.findAll(dto);
 	}
 
 	@Get(':id')
+	@UseGuards(JwtAccessGuard, RoleGuard)
+	@Roles(Role.ADMIN)
+	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت تخفیف بر اساس آیدی' })
 	findOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.offersService.findOne(id);

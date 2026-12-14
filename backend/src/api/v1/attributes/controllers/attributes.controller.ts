@@ -26,18 +26,21 @@ export class AttributesController {
 	}
 
 	@Get()
+	@RequirePermissions(Permission.ATTRIBUTES_READ)
 	@ApiOperation({ summary: 'دریافت ویژگی‌های فعال' })
 	findAll() {
 		return this.attributesService.findAll();
 	}
 
 	@Get(':id/options')
+	@RequirePermissions(Permission.ATTRIBUTES_READ)
 	@ApiOperation({ summary: 'دریافت گزینه‌های فعال ویژگی' })
 	findOptions(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.attributesService.findOptions(id);
 	}
 
 	@Get(':id')
+	@RequirePermissions(Permission.ATTRIBUTES_READ)
 	@ApiOperation({ summary: 'دریافت ویژگی فعال' })
 	findOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.attributesService.findOne(id);

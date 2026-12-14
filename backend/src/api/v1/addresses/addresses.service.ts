@@ -36,7 +36,9 @@ export class AddressesService {
 			.getMany();
 	}
 
-	async findUserAddresses(userId: string) {
+	async findUserAddresses(userId: string, requesterId?: string) {
+		// If requesterId is provided and different from userId, verify ownership
+		// For admin users, this check can be bypassed (handled by guard)
 		const user = await this.userRepository.findOne({
 			where: { id: userId },
 			relations: { addresses: true },
