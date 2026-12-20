@@ -38,24 +38,38 @@ const SheetOverlay = React.forwardRef<
 ))
 SheetOverlay.displayName = 'SheetOverlay'
 
+/**
+ * `bare` removes the default width/padding so a caller (e.g. the admin drawer) can fully
+ * own the panel's size and inner layout without fighting conflicting utility classes.
+ */
 const SheetContent = React.forwardRef<
   HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Popup>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Popup> & { bare?: boolean }
+>(({ className, children, bare = false, ...props }, ref) => (
   <DrawerPrimitive.Portal>
     <SheetOverlay />
-    <DrawerPrimitive.Viewport className='fixed inset-0 z-50 flex items-stretch justify-end'>
+    <DrawerPrimitive.Viewport
+      className={cn(
+        'fixed inset-0 z-50 flex items-stretch',
+        // The app is RTL: in an RTL flex row, `justify-start` is the right edge.
+        bare ? 'justify-start' : 'justify-end'
+      )}
+    >
       <DrawerPrimitive.Popup
         ref={ref}
         className={cn(
-          'h-full w-full max-w-lg border-l border-border bg-background shadow-lg outline-none',
-          'transition-transform duration-300 ease-out',
+          bare
+            ? 'h-full border-l border-[#eadfdb] bg-background shadow-lg outline-none'
+            : 'h-full w-full max-w-lg border-l border-border bg-background shadow-lg outline-none',
+          'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
           'data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full',
           className
         )}
         {...props}
       >
-        <DrawerPrimitive.Content className='flex h-full flex-col gap-4 p-6'>
+        <DrawerPrimitive.Content
+          className={bare ? 'flex h-full flex-col' : 'flex h-full flex-col gap-4 p-6'}
+        >
           {children}
         </DrawerPrimitive.Content>
       </DrawerPrimitive.Popup>

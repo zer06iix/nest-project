@@ -2,10 +2,16 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Eye, EyeOff, Store, CheckCircle2 } from 'lucide-react'
+import { Eye, EyeOff, Store, CheckCircle2, Clock } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '@/lib/auth'
 import { notifySoon } from '@/lib/notify'
+
+function safeNext(): string | null {
+  if (typeof window === 'undefined') return null
+  const next = new URLSearchParams(window.location.search).get('next')
+  return next && next.startsWith('/') && !next.startsWith('//') ? next : null
+}
 
 export function AuthShell({
   title,
@@ -41,6 +47,7 @@ export function SignupForm() {
   const router = useRouter()
   const [show, setShow] = useState(false)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const [data, setData] = useState({
     fullName: '',
@@ -55,8 +62,9 @@ export function SignupForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError('')
 
-    if (!data.fullName || !/^09\d{9}$/.test(data.phone)) {
+    if (!data.fullName.trim() || !/^09\d{9}$/.test(data.phone)) {
       return setError('نام و شماره موبایل معتبر وارد کنید.')
     }
 
@@ -72,8 +80,20 @@ export function SignupForm() {
       return setError('پذیرش قوانین برای ادامه الزامی است.')
     }
 
-    await signup(data)
-    router.push('/account')
+    setSubmitting(true)
+    try {
+      await signup({
+        fullName: data.fullName.trim(),
+        phone: data.phone,
+        email: data.email.trim() || undefined,
+        password: data.password,
+      })
+      router.push(safeNext() ?? '/account')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ثبت‌نام انجام نشد. لطفاً دوباره تلاش کنید.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -131,6 +151,7 @@ export function SignupForm() {
               type='button'
               className='absolute left-3 top-2.5 text-slate-400'
               onClick={() => setShow(!show)}
+              aria-label={show ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
             >
               {show ? <EyeOff className='size-5' /> : <Eye className='size-5' />}
             </button>
@@ -162,13 +183,21 @@ export function SignupForm() {
           قوانین و حریم خصوصی روک‌تین را می‌پذیرم.
         </label>
 
-        {error && <p className='text-sm text-red-600'>{error}</p>}
+        {error && (
+          <p
+            role='alert'
+            className='text-sm text-red-600'
+          >
+            {error}
+          </p>
+        )}
 
         <button
           className='primary-btn'
           type='submit'
+          disabled={submitting}
         >
-          ثبت‌نام
+          {submitting ? 'در حال ثبت‌نام...' : 'ثبت‌نام'}
         </button>
 
         <p className='text-center text-sm text-slate-500'>
@@ -192,9 +221,11 @@ export function LoginForm() {
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError('')
 
     const isDemoLoginAttempt = !identifier.trim() && !password.trim()
 
@@ -204,12 +235,22 @@ export function LoginForm() {
 
     const submittedPassword = password.trim() ? password : ''
 
+    setSubmitting(true)
     try {
       const authenticatedUser = await login(identifier.trim(), submittedPassword)
+      const next = safeNext()
 
-      router.push(authenticatedUser.role === 'admin' ? '/admin' : '/account')
+      if (authenticatedUser.role === 'admin') {
+        router.push(next?.startsWith('/admin') ? next : '/admin')
+      } else if (authenticatedUser.role === 'seller') {
+        router.push(next ?? '/seller/dashboard')
+      } else {
+        router.push(next && !next.startsWith('/admin') ? next : '/account')
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ورود ناموفق بود.')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -256,13 +297,21 @@ export function LoginForm() {
           </button>
         </div>
 
-        {error && <p className='text-sm text-red-600'>{error}</p>}
+        {error && (
+          <p
+            role='alert'
+            className='text-sm text-red-600'
+          >
+            {error}
+          </p>
+        )}
 
         <button
           className='primary-btn'
           type='submit'
+          disabled={submitting}
         >
-          ورود
+          {submitting ? 'در حال ورود...' : 'ورود'}
         </button>
 
         <p className='text-center text-sm text-slate-500'>
@@ -280,10 +329,10 @@ export function LoginForm() {
 }
 
 export function SellerRegisterForm() {
-  const { user, application, createSellerApplication } = useAuth()
-  const [done, setDone] = useState(!!application)
+  const { user, application, loading, createSellerApplication, refreshSession } = useAuth()
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [checking, setChecking] = useState(false)
 
   const [data, setData] = useState({
     shopName: '',
@@ -293,6 +342,17 @@ export function SellerRegisterForm() {
     productCount: '',
     description: '',
   })
+
+  if (loading) {
+    return (
+      <AuthShell
+        eyebrow='ثبت درخواست فروشندگی'
+        title='در حال بارگذاری...'
+      >
+        <p className='mt-6 text-sm text-slate-500'>لطفاً چند لحظه صبر کنید.</p>
+      </AuthShell>
+    )
+  }
 
   if (!user) {
     return (
@@ -305,10 +365,65 @@ export function SellerRegisterForm() {
             برای ثبت فروشگاه باید ابتدا یک حساب کاربری داشته باشید.
           </p>
           <Link
-            href='/login'
+            href='/login?next=/seller/register'
             className='primary-btn'
           >
             ورود به حساب
+          </Link>
+        </div>
+      </AuthShell>
+    )
+  }
+
+  if (application?.status === 'approved' || user.role === 'seller') {
+    return (
+      <AuthShell
+        eyebrow='درخواست فروشندگی'
+        title='درخواست شما تأیید شده است'
+      >
+        <div className='success-state'>
+          <CheckCircle2 className='success-icon' />
+          <p className='font-bold'>اکنون می‌توانید فروشگاه خود را مدیریت کنید</p>
+          <Link
+            href='/seller/dashboard'
+            className='primary-btn'
+          >
+            رفتن به داشبورد فروشنده
+          </Link>
+        </div>
+      </AuthShell>
+    )
+  }
+
+  if (application?.status === 'pending') {
+    return (
+      <AuthShell
+        eyebrow='درخواست فروشندگی'
+        title='درخواست شما ثبت شد'
+      >
+        <div className='success-state'>
+          <Clock className='success-icon' />
+          <p className='font-bold'>درخواست فروشندگی شما در حال بررسی است</p>
+          <p className='text-sm leading-7 text-slate-500'>
+            پس از بررسی اطلاعات، نتیجه در حساب کاربری شما نمایش داده می‌شود.
+          </p>
+          <button
+            type='button'
+            className='secondary-btn'
+            disabled={checking}
+            onClick={async () => {
+              setChecking(true)
+              await refreshSession()
+              setChecking(false)
+            }}
+          >
+            {checking ? 'در حال بررسی...' : 'به‌روزرسانی وضعیت'}
+          </button>
+          <Link
+            href='/account'
+            className='primary-btn'
+          >
+            مشاهده حساب کاربری
           </Link>
         </div>
       </AuthShell>
@@ -321,7 +436,6 @@ export function SellerRegisterForm() {
     setSubmitting(true)
     try {
       await createSellerApplication(data)
-      setDone(true)
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : 'ثبت درخواست فروشنده انجام نشد. لطفاً دوباره تلاش کنید.'
@@ -329,29 +443,6 @@ export function SellerRegisterForm() {
     } finally {
       setSubmitting(false)
     }
-  }
-
-  if (done) {
-    return (
-      <AuthShell
-        eyebrow='درخواست فروشندگی'
-        title='درخواست شما ثبت شد'
-      >
-        <div className='success-state'>
-          <CheckCircle2 className='success-icon' />
-          <p className='font-bold'>درخواست فروشندگی شما در حال بررسی است</p>
-          <p className='text-sm leading-7 text-slate-500'>
-            پس از بررسی اطلاعات، نتیجه در حساب کاربری شما نمایش داده می‌شود.
-          </p>
-          <Link
-            href='/account'
-            className='primary-btn'
-          >
-            مشاهده حساب کاربری
-          </Link>
-        </div>
-      </AuthShell>
-    )
   }
 
   return (
@@ -363,6 +454,12 @@ export function SellerRegisterForm() {
         onSubmit={submit}
         className='mt-6 flex flex-col gap-4'
       >
+        {application?.status === 'rejected' && (
+          <p className='rounded-lg border border-red-200 bg-red-50 p-3 text-sm leading-7 text-red-700'>
+            درخواست قبلی شما رد شده است. می‌توانید اطلاعات را اصلاح کنید و دوباره درخواست دهید.
+          </p>
+        )}
+
         <label>
           نام فروشگاه
           <input
@@ -428,7 +525,14 @@ export function SellerRegisterForm() {
           />
         </label>
 
-        {submitError && <p className='text-sm text-red-600'>{submitError}</p>}
+        {submitError && (
+          <p
+            role='alert'
+            className='text-sm text-red-600'
+          >
+            {submitError}
+          </p>
+        )}
 
         <button
           className='primary-btn'

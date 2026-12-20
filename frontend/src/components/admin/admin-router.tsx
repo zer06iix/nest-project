@@ -2,17 +2,20 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { AuthGuard } from '@/components/auth-guard'
 import { useAuth } from '@/lib/auth'
+import { adminUser, permissions, type EntityKey } from '@/lib/admin-data'
 import { AdminFrame } from '@/components/admin/layout'
 import { PageHeading } from '@/components/admin/shared/page-heading'
 import { PageLoading } from '@/components/admin/shared/page-loading'
 import { AnalyticsPage } from './analytics/analytics-page'
 import { AuditLogsPage } from './audit-logs/audit-logs-page'
 import { CrudTablePage } from './crud/crud-table-page'
-import { DEFAULT_SECTION, ENTITY_SECTIONS } from './crud/entity-sections'
+import { ENTITY_SECTIONS } from './crud/entity-sections'
 import { FinancialReportPage } from './financial/financial-report-page'
 import { OverviewPage } from './overview/overview-page'
 import { PriceHistoryPage } from './price-history/price-history-page'
+import { SellerApplicationsPage } from './seller-applications/seller-applications-page'
 import { SettingsPage } from './settings/settings-page'
 
 function UnavailablePage({ title }: { title: string }) {
@@ -43,26 +46,41 @@ function NotFoundPage() {
   )
 }
 
-export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
-  const { user, loading } = useAuth()
+function ForbiddenPage() {
+  return (
+    <AdminFrame title='دسترسی غیرمجاز'>
+      <div className='mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 md:px-8 md:py-8'>
+        <PageHeading
+          eyebrow='خطای ۴۰۳'
+          title='دسترسی غیرمجاز'
+          description='شما به این بخش دسترسی ندارید.'
+        />
+      </div>
+    </AdminFrame>
+  )
+}
+
+function AdminLoginRedirect() {
   const router = useRouter()
-  const authorized = user?.role === 'admin'
-  const isDemo = user?.isDemo === true
 
   useEffect(() => {
-    if (!loading && (!authorized || section === 'login')) {
-      router.replace('/login')
-    }
-  }, [loading, authorized, router, section])
+    router.replace('/login')
+  }, [router])
 
-  if (loading || !authorized || section === 'login') {
-    return (
-      <PageLoading
-        title='بررسی دسترسی'
-        message='در حال بررسی دسترسی...'
-      />
-    )
-  }
+  return (
+    <PageLoading
+      title='بررسی دسترسی'
+      message='در حال انتقال...'
+    />
+  )
+}
+
+function AdminSections({ section }: { section: string }) {
+  const { user } = useAuth()
+  const isDemo = user?.isDemo === true
+  const adminRole = user?.adminRole ?? adminUser.role
+
+  const canAccess = (entity: EntityKey) => permissions[adminRole].includes(entity)
 
   if (section === 'dashboard') return <OverviewPage />
   if (section === 'analytics') return <AnalyticsPage />
@@ -75,10 +93,16 @@ export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
     return isDemo ? <FinancialReportPage /> : <UnavailablePage title='گزارش‌های مالی' />
   }
 
+  // Seller applications are a review queue, not a CRUD resource.
+  if (section === 'seller-applications') {
+    return canAccess('applications') ? <SellerApplicationsPage /> : <ForbiddenPage />
+  }
+
   const config = ENTITY_SECTIONS[section]
   if (!config) return <NotFoundPage />
 
   const [entity, title] = config
+  if (!canAccess(entity)) return <ForbiddenPage />
 
   return (
     <CrudTablePage
@@ -86,5 +110,24 @@ export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
       entity={entity}
       title={title}
     />
+  )
+}
+
+export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
+  if (section === 'login') return <AdminLoginRedirect />
+
+  return (
+    <AuthGuard
+      roles={['admin']}
+      loadingFallback={
+        <PageLoading
+          title='بررسی دسترسی'
+          message='در حال بررسی دسترسی...'
+        />
+      }
+      unauthorizedFallback={<ForbiddenPage />}
+    >
+      <AdminSections section={section} />
+    </AuthGuard>
   )
 }

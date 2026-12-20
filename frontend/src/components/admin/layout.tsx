@@ -1,27 +1,32 @@
 'use client'
 
-import Link from 'next/link'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useState, useSyncExternalStore } from 'react'
 import { DirectionProvider } from '@base-ui/react/direction-provider'
-import { PanelRightClose, PanelRightOpen, Settings } from 'lucide-react'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
-import { Sheet, SheetContent } from '@/components/ui/sheet'
-import { Sidebar, SidebarContent } from '@/components/ui/sidebar'
-import { SidebarNav } from './sidebar-nav'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { Sidebar } from '@/components/ui/sidebar'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { AdminSidebarPanel } from './sidebar-nav'
 import { AdminHeader } from './header'
 import { useAuth } from '@/lib/auth'
 import { adminUser } from '@/lib/admin-data'
 import type { AdminRole } from '@/lib/admin-data'
+import { adminNavGroups, adminSettingsItem } from '@/lib/admin-nav'
+import { ENTITY_SECTIONS } from './crud/entity-sections'
 
 interface AdminFrameProps {
   title: string
   children: React.ReactNode
 }
 
-const SIDEBAR_WIDTH = '260px'
-const SIDEBAR_COLLAPSED_WIDTH = '80px'
 const SIDEBAR_STORAGE_KEY = 'admin_sidebar_collapsed'
 
 const sidebarListeners = new Set<() => void>()
@@ -29,7 +34,11 @@ let demoToastShown = false
 
 function getSidebarCollapsedSnapshot(): boolean {
   if (typeof window === 'undefined') return false
-  return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true'
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
 }
 
 function subscribeSidebarCollapsed(callback: () => void) {
@@ -42,12 +51,80 @@ function subscribeSidebarCollapsed(callback: () => void) {
 function toggleSidebarCollapsed() {
   if (typeof window === 'undefined') return
   const next = !getSidebarCollapsedSnapshot()
-  window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next))
+  try {
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next))
+  } catch {
+    // storage unavailable
+  }
   sidebarListeners.forEach(cb => cb())
 }
 
+type AdminPageTitleRegistration = (pathname: string, title: string) => void
+
+const AdminPageTitleContext = createContext<AdminPageTitleRegistration | null>(null)
+
+const ROUTE_TITLE_OVERRIDES: Record<string, string> = {
+  analytics: 'گزارش‌های تحلیلی',
+  'audit-logs': 'گزارش فعالیت مدیران',
+  settings: 'تنظیمات عمومی',
+  'price-history': 'تاریخچه قیمت',
+  financial: 'گزارش‌های مالی',
+  'seller-applications': 'درخواست‌های فروشندگی',
+  login: 'بررسی دسترسی',
+}
+
+function getAdminRouteTitle(pathname: string): string {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/admin'
+  if (normalizedPath === '/admin') return 'نمای کلی'
+
+  const section = normalizedPath.split('/')[2]
+  if (!section) return 'نمای کلی'
+
+  const override = ROUTE_TITLE_OVERRIDES[section]
+  if (override) return override
+
+  const entityTitle = ENTITY_SECTIONS[section]?.[1]
+  if (entityTitle) return entityTitle
+
+  const navItem = [...adminNavGroups.flatMap(group => group.items), adminSettingsItem].find(
+    item => item.href === normalizedPath
+  )
+
+  return navItem?.label ?? 'پنل مدیریت'
+}
+
+/**
+ * Existing page components keep their AdminFrame wrapper, but it no longer owns
+ * the shell. It only reports the title to the persistent /admin layout.
+ */
 export function AdminFrame({ title, children }: AdminFrameProps) {
   const pathname = usePathname()
+  const registerPageTitle = useContext(AdminPageTitleContext)
+
+  useEffect(() => {
+    registerPageTitle?.(pathname, title)
+  }, [pathname, registerPageTitle, title])
+
+  return <>{children}</>
+}
+
+/** Persistent admin shell. It is mounted by src/app/admin/layout.tsx. */
+export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const [registeredPageTitle, setRegisteredPageTitle] = useState<{
+    pathname: string
+    title: string
+  } | null>(null)
+  const registerPageTitle = useCallback<AdminPageTitleRegistration>((pagePathname, pageTitle) => {
+    setRegisteredPageTitle(current => {
+      if (current?.pathname === pagePathname && current.title === pageTitle) return current
+      return { pathname: pagePathname, title: pageTitle }
+    })
+  }, [])
+  const title =
+    registeredPageTitle?.pathname === pathname
+      ? registeredPageTitle.title
+      : getAdminRouteTitle(pathname)
   const router = useRouter()
   const collapsed = useSyncExternalStore(
     subscribeSidebarCollapsed,
@@ -55,14 +132,45 @@ export function AdminFrame({ title, children }: AdminFrameProps) {
     () => false
   )
   const [mobile, setMobile] = useState(false)
+  // Transitions stay off until after the first paint, so a saved "collapsed"
+  // state is applied instantly instead of animating on every page load.
+  const [animate, setAnimate] = useState(false)
   const { user, logout } = useAuth()
 
-  const role: AdminRole = user?.role === 'admin' ? 'admin' : adminUser.role
+  // Admin sub-roles come from JWT when backend includes them. Until then every
+  // admin falls back to the base "admin" permission set (not super_admin).
+  const role: AdminRole =
+    user?.role === 'admin' ? (user.adminRole ?? 'admin') : 'admin'
   const isDemo = user?.isDemo === true
+
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setAnimate(true))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
 
   useEffect(() => {
     setMobile(false)
   }, [pathname])
+
+  // Ctrl/Cmd + B toggles the sidebar (ignored while typing)
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'b') return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      ) {
+        return
+      }
+      event.preventDefault()
+      toggleSidebarCollapsed()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     if (isDemo && !demoToastShown) {
@@ -74,151 +182,72 @@ export function AdminFrame({ title, children }: AdminFrameProps) {
     }
   }, [isDemo])
 
-  const sidebarWidth = collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH
-  const isSettingsActive = pathname === '/admin/settings'
-
   const handleLogout = () => {
     logout()
     router.push('/login')
   }
 
   return (
-    <DirectionProvider direction='rtl'>
-      <div
-        className='admin-layout relative flex h-screen overflow-hidden bg-[#faf6f4] text-[#241d20]'
-        style={{ '--sidebar-w': sidebarWidth } as React.CSSProperties}
-      >
-        <Sheet
-          open={mobile}
-          onOpenChange={open => setMobile(open)}
-        >
-          <SheetContent className='flex w-[260px] flex-col p-0 lg:hidden'>
-            <div className='flex items-center gap-2.5 border-b border-border/50 px-3 py-4'>
-              <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground'>
-                ر
-              </div>
-              <div className='flex min-w-0 flex-col text-right leading-tight'>
-                <h2 className='truncate text-sm font-bold text-sidebar-foreground'>روک‌تین</h2>
-                <p className='truncate text-[10px] text-sidebar-foreground/60'>پنل مدیریت</p>
-              </div>
-            </div>
-            <div className='min-h-0 flex-1 overflow-y-auto'>
-              <SidebarNav
-                collapsed={false}
-                role={role}
-                onNavigate={() => setMobile(false)}
-              />
-            </div>
-            <div className='mt-auto border-t border-border/50 px-3 py-3'>
-              <Link
-                href='/admin/settings'
-                onClick={() => setMobile(false)}
-                className={cn(
-                  'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors',
-                  isSettingsActive
-                    ? 'bg-accent font-semibold text-foreground'
-                    : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
-                )}
+    <AdminPageTitleContext.Provider value={registerPageTitle}>
+      <DirectionProvider direction='rtl'>
+        <TooltipProvider>
+          <div className='admin-layout flex h-dvh overflow-hidden bg-[#faf6f4] text-[#241d20]'>
+            {/* Mobile drawer: always the full, expanded sidebar */}
+            <Sheet
+              open={mobile}
+              onOpenChange={open => setMobile(open)}
+            >
+              <SheetContent
+                bare
+                className='w-[280px] max-w-[85vw] lg:hidden'
               >
-                <Settings className='size-4 shrink-0' />
-                <span className='truncate'>تنظیمات</span>
-              </Link>
-            </div>
-          </SheetContent>
-        </Sheet>
-
-        <Sidebar style={{ width: sidebarWidth }}>
-          <div
-            className={cn(
-              'flex items-center border-b border-border/50 py-4',
-              collapsed ? 'flex-col justify-center gap-2.5 px-2' : 'gap-2.5 px-3'
-            )}
-          >
-            <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground'>
-              ر
-            </div>
-            {!collapsed && (
-              <div className='flex min-w-0 flex-col text-right leading-tight'>
-                <h2 className='truncate text-sm font-bold text-sidebar-foreground'>روک‌تین</h2>
-                <p className='truncate text-[10px] text-sidebar-foreground/60'>پنل مدیریت</p>
-              </div>
-            )}
-            <button
-              type='button'
-              className={cn(
-                'flex size-7 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background text-sidebar-foreground transition-colors hover:bg-accent',
-                !collapsed && 'ms-auto'
-              )}
-              onClick={toggleSidebarCollapsed}
-              aria-label={collapsed ? 'باز کردن منوی کناری' : 'جمع کردن منوی کناری'}
-              title={collapsed ? 'باز کردن منو' : 'جمع کردن منو'}
-            >
-              {collapsed ? (
-                <PanelRightOpen className='size-4' />
-              ) : (
-                <PanelRightClose className='size-4' />
-              )}
-            </button>
-          </div>
-
-          <SidebarContent>
-            <SidebarNav
+                <SheetTitle className='sr-only'>منوی مدیریت</SheetTitle>
+                <div className='group/sidebar flex h-full flex-col'>
+                  <AdminSidebarPanel
+                    collapsed={false}
+                    role={role}
+                    onNavigate={() => setMobile(false)}
+                  />
+                </div>
+              </SheetContent>
+            </Sheet>
+  
+            {/* Desktop sidebar: first flex child, so in RTL it sits on the right edge */}
+            <Sidebar
               collapsed={collapsed}
-              role={role}
-            />
-          </SidebarContent>
-
-          <div
-            className={cn(
-              'mt-auto border-t border-border/50 bg-background/50',
-              collapsed ? 'px-2 py-3' : 'px-3 py-3'
-            )}
-          >
-            <Link
-              href='/admin/settings'
-              title={collapsed ? 'تنظیمات' : undefined}
-              aria-label='تنظیمات'
-              aria-current={isSettingsActive ? 'page' : undefined}
-              className={cn(
-                'flex w-full items-center rounded-lg border border-border/60 bg-background text-sm transition-colors hover:bg-accent',
-                isSettingsActive
-                  ? 'border-[#eadfdb] bg-accent font-semibold text-foreground'
-                  : 'text-sidebar-foreground/75 hover:text-sidebar-foreground',
-                collapsed ? 'h-9 justify-center px-0' : 'gap-2 px-3 py-2'
-              )}
+              animate={animate}
             >
-              <Settings className='size-4 shrink-0' />
-              {!collapsed && <span className='truncate'>تنظیمات</span>}
-            </Link>
-          </div>
-        </Sidebar>
-
-        <div
-          className={cn(
-            'flex min-w-0 flex-1 flex-col overflow-hidden',
-            'lg:mr-[var(--sidebar-w)]'
-          )}
-        >
-          <AdminHeader
-            title={title}
-            onMenu={() => setMobile(prev => !prev)}
-            adminName={user?.fullName ?? adminUser.name}
-            role={role}
-            onLogout={handleLogout}
-          />
-          <main
-            dir='ltr'
-            className='admin-scroll flex-1 overflow-y-auto overflow-x-hidden bg-[#faf6f4] text-[#241d20]'
-          >
-            <div
-              dir='rtl'
-              className='min-h-full'
-            >
-              {children}
+              <AdminSidebarPanel
+                collapsed={collapsed}
+                role={role}
+              />
+            </Sidebar>
+  
+            <div className='flex min-w-0 flex-1 flex-col overflow-hidden'>
+              <AdminHeader
+                title={title}
+                collapsed={collapsed}
+                onMenu={() => setMobile(prev => !prev)}
+                onToggleSidebar={toggleSidebarCollapsed}
+                adminName={user?.fullName ?? adminUser.name}
+                role={role}
+                onLogout={handleLogout}
+              />
+              <main
+                dir='ltr'
+                className='admin-scroll flex-1 overflow-y-auto overflow-x-hidden bg-[#faf6f4] text-[#241d20]'
+              >
+                <div
+                  dir='rtl'
+                  className='min-h-full'
+                >
+                  {children}
+                </div>
+              </main>
             </div>
-          </main>
-        </div>
-      </div>
-    </DirectionProvider>
+          </div>
+        </TooltipProvider>
+      </DirectionProvider>
+    </AdminPageTitleContext.Provider>
   )
 }

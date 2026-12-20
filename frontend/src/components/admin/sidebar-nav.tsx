@@ -1,15 +1,18 @@
 'use client'
 
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { permissions, type AdminRole, type EntityKey } from '@/lib/admin-data'
 import {
   ALWAYS_ALLOWED,
   adminNavGroups,
+  adminSettingsItem,
   isAdminItemActive,
   type AdminNavGroup,
+  type AdminNavItem,
 } from '@/lib/admin-nav'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 // Re-exported for any file that imported it from here before.
 export const navGroups = adminNavGroups
@@ -20,11 +23,122 @@ export function getVisibleGroups(role: AdminRole): AdminNavGroup[] {
       ...group,
       items: group.items.filter(
         item =>
-          ALWAYS_ALLOWED.includes(item.key) ||
-          permissions[role].includes(item.key as EntityKey)
+          ALWAYS_ALLOWED.includes(item.key) || permissions[role].includes(item.key as EntityKey)
       ),
     }))
     .filter(group => group.items.length > 0)
+}
+
+/*
+ * Sizing contract (this is what makes the collapse smooth):
+ *  - sidebar is 260px expanded / 72px collapsed, with 12px padding on each side
+ *  - every row's icon lives in a fixed 48px cell = (72 - 2*12)
+ *  so icons never move while the width animates; only labels fade and get clipped.
+ * Transitions only run once the aside has `data-animate="true"` (set after first paint),
+ * so a persisted "collapsed" state never animates on page load.
+ */
+const FADE =
+  'motion-reduce:transition-none group-data-[animate=true]/sidebar:transition-opacity group-data-[animate=true]/sidebar:duration-350'
+
+const fade = (collapsed: boolean) =>
+  cn(FADE, collapsed ? 'opacity-0' : 'opacity-100 group-data-[animate=true]/sidebar:delay-100')
+
+function SidebarLink({
+  item,
+  active,
+  collapsed,
+  count = 0,
+  onNavigate,
+}: {
+  item: AdminNavItem
+  active: boolean
+  collapsed: boolean
+  count?: number
+  onNavigate?: () => void
+}) {
+  const Icon = item.icon
+
+  return (
+    <Tooltip disabled={!collapsed}>
+      <TooltipTrigger
+        render={
+          <Link
+            href={item.href}
+            onClick={onNavigate}
+            aria-label={item.label}
+            aria-current={active ? 'page' : undefined}
+          />
+        }
+        className={cn(
+          'relative flex h-10 w-full items-center overflow-hidden rounded-xl text-[13px] font-medium outline-none',
+          'transition-[background-color,color,box-shadow,font-weight] duration-350 ease-out motion-reduce:transition-none',
+          'focus-visible:ring-2 focus-visible:ring-[#a52f47]/40',
+          active
+            ? 'bg-[#fff0ed] font-semibold text-[#a52f47]'
+            : 'text-[#5f5559] hover:bg-[#faf6f4] hover:text-[#241d20]'
+        )}
+        style={{ fontFamily: "'IRANSansXV', 'IRANSansX', sans-serif" }}
+      >
+        <span className='relative flex h-10 w-12 shrink-0 items-center justify-center'>
+          <Icon className='size-[18px] transition-colors duration-350 ease-out motion-reduce:transition-none' />
+          <span
+            aria-hidden
+            className={cn(
+              'absolute end-2.5 top-2 size-2 rounded-full bg-[#a52f47] ring-2 ring-white',
+              count > 0 && collapsed ? 'opacity-100' : 'opacity-0',
+              FADE
+            )}
+          />
+        </span>
+        <span
+          className={cn(
+            'min-w-0 flex-1 truncate whitespace-nowrap pe-2 text-start',
+            fade(collapsed)
+          )}
+        >
+          {item.label}
+        </span>
+        {count > 0 && (
+          <span
+            className={cn(
+              'me-2 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#a52f47] px-1.5 text-[10px] font-bold text-white',
+              fade(collapsed)
+            )}
+          >
+            {count.toLocaleString('fa-IR')}
+          </span>
+        )}
+      </TooltipTrigger>
+      <TooltipContent>{item.label}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+export function SidebarBrand({
+  collapsed,
+  onNavigate,
+}: {
+  collapsed: boolean
+  onNavigate?: () => void
+}) {
+  return (
+    <Link
+      href='/admin'
+      onClick={onNavigate}
+      aria-label='روک‌تین، پنل مدیریت'
+      className='flex h-16 shrink-0 items-center overflow-hidden border-b border-[#eadfdb] px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a52f47]/40'
+    >
+      <span className='flex h-10 w-12 shrink-0 items-center justify-center'>
+        <span className='flex size-9 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground'>
+          ر
+        </span>
+      </span>
+      <span className={cn('flex min-w-0 flex-col whitespace-nowrap leading-tight', fade(collapsed))}>
+        <b className='truncate text-sm font-bold text-[#241d20]'>روک‌تین</b>
+        <span className='truncate text-[11px] text-[#7a6f74]'>پنل مدیریت</span>
+      </span>
+    </Link>
+  )
 }
 
 interface SidebarNavProps {
@@ -44,64 +158,42 @@ export function SidebarNav({ collapsed, role, badges = {}, onNavigate }: Sidebar
     <nav
       dir='rtl'
       aria-label='ناوبری مدیریت'
-      className='flex w-full flex-col px-2 py-3'
+      className='flex w-full flex-col px-3 py-2'
     >
-      {groups.map((group, index) => (
-        <div
-          key={group.label}
-          className={cn(index > 0 && 'mt-4')}
-        >
-          {collapsed ? (
-            index > 0 && <div className='mx-3 mb-2 h-px bg-border/60' />
-          ) : (
-            <p className='px-3 pb-1.5 text-[11px] font-semibold text-muted-foreground'>
+      {groups.map(group => (
+        <div key={group.label}>
+          {/* Same row in both states: a text label when expanded, a thin divider when collapsed */}
+          <div className='relative h-8'>
+            <p
+              className={cn(
+                'absolute inset-x-3.5 top-1/2 -translate-y-1/2 truncate whitespace-nowrap text-[11px] font-semibold text-[#7a6f74]',
+                fade(collapsed)
+              )}
+            >
               {group.label}
             </p>
-          )}
+            <span
+              aria-hidden
+              className={cn(
+                'absolute inset-x-3 top-1/2 h-px -translate-y-1/2 bg-[#eadfdb]',
+                FADE,
+                collapsed ? 'opacity-100 group-data-[animate=true]/sidebar:delay-100' : 'opacity-0'
+              )}
+            />
+          </div>
 
           <ul className='flex flex-col gap-0.5'>
             {group.items.map(item => {
-              const Icon = item.icon
-              const active = isAdminItemActive(item.href, pathname)
-              const count = item.badgeKey ? badges[item.badgeKey] ?? 0 : 0
-
+              const count = item.badgeKey ? (badges[item.badgeKey] ?? 0) : 0
               return (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={onNavigate}
-                    title={collapsed ? item.label : undefined}
-                    aria-label={collapsed ? item.label : undefined}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'group relative flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] transition-colors',
-                      'outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      collapsed && 'justify-center px-0',
-                      active
-                        ? 'bg-accent font-semibold text-foreground'
-                        : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
-                    )}
-                  >
-                    {active && (
-                      <span
-                        aria-hidden
-                        className='absolute inset-y-2 start-0 w-0.5 rounded-full bg-primary'
-                      />
-                    )}
-                    <Icon className='size-4 shrink-0' />
-                    {!collapsed && <span className='min-w-0 flex-1 truncate'>{item.label}</span>}
-                    {count > 0 &&
-                      (collapsed ? (
-                        <span
-                          aria-label={`${count.toLocaleString('fa-IR')} مورد جدید`}
-                          className='absolute end-2 top-1.5 size-2 rounded-full bg-destructive'
-                        />
-                      ) : (
-                        <span className='flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground'>
-                          {count.toLocaleString('fa-IR')}
-                        </span>
-                      ))}
-                  </Link>
+                  <SidebarLink
+                    item={item}
+                    active={isAdminItemActive(item.href, pathname)}
+                    collapsed={collapsed}
+                    count={count}
+                    onNavigate={onNavigate}
+                  />
                 </li>
               )
             })}
@@ -109,5 +201,42 @@ export function SidebarNav({ collapsed, role, badges = {}, onNavigate }: Sidebar
         </div>
       ))}
     </nav>
+  )
+}
+
+/** Brand + scrollable nav + pinned Settings. Used by the desktop rail and the mobile drawer. */
+export function AdminSidebarPanel({
+  collapsed,
+  role,
+  badges,
+  onNavigate,
+}: SidebarNavProps) {
+  const pathname = usePathname()
+
+  return (
+    <>
+      <SidebarBrand
+        collapsed={collapsed}
+        onNavigate={onNavigate}
+      />
+
+      <div className='min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
+        <SidebarNav
+          collapsed={collapsed}
+          role={role}
+          badges={badges}
+          onNavigate={onNavigate}
+        />
+      </div>
+
+      <div className='shrink-0 border-t border-[#eadfdb] p-3'>
+        <SidebarLink
+          item={adminSettingsItem}
+          active={isAdminItemActive(adminSettingsItem.href, pathname)}
+          collapsed={collapsed}
+          onNavigate={onNavigate}
+        />
+      </div>
+    </>
   )
 }

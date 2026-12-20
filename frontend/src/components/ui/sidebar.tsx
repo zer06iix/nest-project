@@ -4,8 +4,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import * as React from 'react'
 import { ChevronLeft } from 'lucide-react'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 
 export interface SidebarItemProps {
@@ -30,7 +28,7 @@ const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>(
         title={collapsed ? label : undefined}
         aria-label={label}
         className={cn(
-          'flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+          'flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
           collapsed && 'justify-center px-2',
           isActive
             ? 'border-border bg-accent text-accent-foreground shadow-sm'
@@ -100,18 +98,34 @@ const SidebarFooter = React.forwardRef<HTMLDivElement, SidebarFooterProps>(
 )
 SidebarFooter.displayName = 'SidebarFooter'
 
-interface SidebarProps {
-  className?: string
-  children?: React.ReactNode
+export const SIDEBAR_EXPANDED_WIDTH = 260
+export const SIDEBAR_COLLAPSED_WIDTH = 72
+
+type SidebarProps = React.ComponentPropsWithoutRef<'aside'> & {
+  collapsed?: boolean
+  /** Enables the width transition. Keep it false until after first paint. */
+  animate?: boolean
 }
 
-const Sidebar = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<'aside'>>(
-  ({ className, children, ...props }, ref) => (
+/**
+ * Desktop sidebar. It lives in the normal flex flow (not position: fixed), so the
+ * page content resizes in perfect sync with it and nothing needs a manual margin.
+ * Hidden below lg; the mobile layout uses the Sheet instead.
+ */
+const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
+  ({ className, collapsed = false, animate = false, style, children, ...props }, ref) => (
     <aside
       ref={ref}
+      data-collapsed={collapsed}
+      data-animate={animate}
+      style={{
+        width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_EXPANDED_WIDTH,
+        ...style,
+      }}
       className={cn(
-        // hidden below lg; the mobile layout uses the Sheet instead
-        'fixed inset-y-0 right-0 z-30 hidden lg:flex flex-col max-h-full shrink-0 border-l bg-sidebar text-sidebar-foreground transition-[width] duration-300 ease-in-out',
+        'group/sidebar relative z-30 hidden h-full shrink-0 flex-col overflow-hidden border-e border-[#eadfdb] bg-white text-sidebar-foreground lg:flex',
+        'data-[animate=true]:transition-[width] data-[animate=true]:duration-300 data-[animate=true]:ease-[cubic-bezier(0.22,1,0.36,1)]',
+        'motion-reduce:transition-none',
         className
       )}
       {...props}
@@ -122,17 +136,12 @@ const Sidebar = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<'as
 )
 Sidebar.displayName = 'Sidebar'
 
-interface SidebarContentProps {
-  className?: string
-}
-
 const SidebarContent = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      dir='ltr'
       className={cn(
-        'admin-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain',
+        'min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className
       )}
       {...props}

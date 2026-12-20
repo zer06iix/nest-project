@@ -29,10 +29,11 @@ export const categoriesLink: NavLinkItem = {
 
 export const SLOGAN = 'مقایسه کن، هوشمندانه انتخاب کن'
 
-// Matches backend Role enum: owner | user | admin
 const userRoleLabels: Record<string, string> = {
   admin: 'مدیر سیستم',
+  seller: 'فروشنده',
   owner: 'فروشنده',
+  customer: 'کاربر',
   user: 'کاربر',
 }
 
@@ -44,9 +45,11 @@ export function isAdminRole(role: unknown): boolean {
   return String(role) === 'admin'
 }
 
-/** Everyone except existing shop owners can register a shop. */
+/** Guests and customers can register a shop; sellers and admins cannot. */
 export function canRegisterShop(user: { role?: unknown } | null | undefined): boolean {
-  return !user || String(user.role) === 'user'
+  if (!user) return true
+  const role = String(user.role)
+  return role === 'customer' || role === 'user'
 }
 
 /** Signed-in users apply through the seller flow; guests go to the public page. */
@@ -54,11 +57,7 @@ export function registerShopHref(user: { role?: unknown } | null | undefined): s
   return user ? '/seller/register' : '/register-shop'
 }
 
-export function isLinkActive(
-  item: NavLinkItem,
-  pathname: string,
-  sort: string | null
-): boolean {
+export function isLinkActive(item: NavLinkItem, pathname: string, sort: string | null): boolean {
   if (item.path.includes('#')) return false
   const onPath = pathname === item.path || pathname.startsWith(`${item.path}/`)
   if (!onPath) return false

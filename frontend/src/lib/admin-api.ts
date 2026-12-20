@@ -1,6 +1,4 @@
-import { getAuthToken } from './auth-token'
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1'
+import { API_URL, ApiError, apiRequest } from './http'
 
 interface PaginatedResponse<T> {
   items: T[]
@@ -16,25 +14,8 @@ interface ApiResponse<T> {
   data: T
 }
 
-async function request<T>(input: string, init?: RequestInit): Promise<T> {
-  const token = getAuthToken()
-  const res = await fetch(input, {
-    ...init,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init?.headers ?? {}),
-    },
-  })
-
-  if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as Record<string, unknown>
-    const msg = body?.message ?? body?.error ?? res.statusText
-    throw new Error(typeof msg === 'string' ? msg : res.statusText)
-  }
-
-  return (await res.json()) as T
+function request<T>(input: string, init?: RequestInit): Promise<T> {
+  return apiRequest<T>(input, init)
 }
 
 async function getList<T>(path: string, query?: unknown): Promise<PaginatedResponse<T>> {
@@ -491,8 +472,29 @@ export function fetchSellerApplication(id: string) {
   return getOne<SellerApplication>('seller-applications', id)
 }
 
+/**
+ * Returns the authenticated user's own application, or null when none exists.
+ * Requires backend route GET /seller-applications/me (not implemented yet).
+ * 404 / 403 are treated as "no application" so the UI stays usable.
+ */
+export async function fetchMySellerApplication(): Promise<SellerApplication | null> {
+  try {
+    const json = await request<ApiResponse<SellerApplication | null>>(
+      `${API_URL}/seller-applications/me`
+    )
+    return json.data ?? null
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 403)) return null
+    throw err
+  }
+}
+
+/**
+ * `userId` is optional: customer submissions must let the backend derive it from the token.
+ * Admin-side creation (if ever needed) may still pass it explicitly.
+ */
 export function createSellerApplication(dto: {
-  userId: string
+  userId?: string
   shopName: string
   websiteUrl?: string
   contactPhone?: string
@@ -928,11 +930,7 @@ export function fetchTicket(id: string) {
   return getOne<Ticket>('tickets', id)
 }
 
-export function createTicket(dto: {
-  subject: string
-  category: string
-  description: string
-}) {
+export function createTicket(dto: { subject: string; category: string; description: string }) {
   return createItem<Ticket, typeof dto>('tickets', dto)
 }
 

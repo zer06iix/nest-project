@@ -1,20 +1,22 @@
 import type { LucideIcon } from 'lucide-react'
 import {
-  Activity,
+  BadgePercent,
   BarChart3,
   Boxes,
-  CircleDollarSign,
   ClipboardList,
   FileText,
   LayoutDashboard,
   MessageSquareText,
   Package,
+  ScrollText,
   Settings,
   Store,
   Tag,
   TrendingUp,
+  UserCheck,
   UserCog,
   Users,
+  Wallet,
 } from 'lucide-react'
 
 export interface AdminNavItem {
@@ -32,6 +34,8 @@ export interface AdminNavGroup {
   items: AdminNavItem[]
 }
 
+// Every item has its own icon. Settings is intentionally NOT in these groups:
+// it is pinned at the bottom of the sidebar (see `adminSettingsItem`).
 export const adminNavGroups: AdminNavGroup[] = [
   {
     label: 'نمای کلی',
@@ -44,7 +48,7 @@ export const adminNavGroups: AdminNavGroup[] = [
     label: 'کاربران و فروشندگان',
     items: [
       { label: 'همه کاربران', href: '/admin/users', key: 'users', icon: Users },
-      { label: 'فروشندگان', href: '/admin/sellers', key: 'sellers', icon: Store },
+      { label: 'فروشندگان', href: '/admin/sellers', key: 'sellers', icon: UserCheck },
       { label: 'مدیران سیستم', href: '/admin/admins', key: 'admins', icon: UserCog },
     ],
   },
@@ -67,7 +71,7 @@ export const adminNavGroups: AdminNavGroup[] = [
   {
     label: 'قیمت و فروش',
     items: [
-      { label: 'پیشنهادهای فروش', href: '/admin/offers', key: 'offers', icon: CircleDollarSign },
+      { label: 'پیشنهادهای فروش', href: '/admin/offers', key: 'offers', icon: BadgePercent },
       { label: 'تغییرات قیمت', href: '/admin/price-history', key: 'offers', icon: TrendingUp },
     ],
   },
@@ -79,14 +83,21 @@ export const adminNavGroups: AdminNavGroup[] = [
     ],
   },
   {
-    label: 'سیستم و گزارش‌ها',
+    label: 'گزارش‌ها',
     items: [
-      { label: 'گزارش‌های مالی', href: '/admin/financial', key: 'financial', icon: CircleDollarSign },
-      { label: 'تنظیمات عمومی', href: '/admin/settings', key: 'settings', icon: Settings },
-      { label: 'گزارش فعالیت مدیران', href: '/admin/audit-logs', key: 'audit', icon: Activity },
+      { label: 'گزارش‌های مالی', href: '/admin/financial', key: 'financial', icon: Wallet },
+      { label: 'گزارش فعالیت مدیران', href: '/admin/audit-logs', key: 'audit', icon: ScrollText },
     ],
   },
 ]
+
+/** Pinned at the bottom of the sidebar; always visible to every admin. */
+export const adminSettingsItem: AdminNavItem = {
+  label: 'تنظیمات',
+  href: '/admin/settings',
+  key: 'settings',
+  icon: Settings,
+}
 
 // Sections every admin can see; everything else is checked against `permissions`
 export const ALWAYS_ALLOWED = ['dashboard', 'analytics', 'financial', 'settings', 'audit']

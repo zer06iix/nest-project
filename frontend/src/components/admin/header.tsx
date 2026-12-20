@@ -2,8 +2,19 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Bell, ChevronDown, ChevronLeft, LogOut, PanelRight, Search, Settings } from 'lucide-react'
+import {
+  Bell,
+  ChevronDown,
+  ChevronLeft,
+  LogOut,
+  PanelRight,
+  PanelRightClose,
+  PanelRightOpen,
+  Search,
+  Settings,
+} from 'lucide-react'
 import { adminRoleLabels, type AdminRole } from '@/lib/admin-data'
+import { adminSettingsItem } from '@/lib/admin-nav'
 import { getVisibleGroups } from '@/components/admin/sidebar-nav'
 import { initialOf } from '@/lib/navigation'
 import {
@@ -23,8 +34,11 @@ export interface AdminNotification {
 
 interface AdminHeaderProps {
   title: string
-  /** Toggles the sidebar: collapse on desktop, open the drawer on mobile (handled by the layout). */
+  /** Opens the mobile drawer (visible below lg). */
   onMenu: () => void
+  /** Collapses / expands the desktop sidebar (visible from lg). */
+  onToggleSidebar: () => void
+  collapsed: boolean
   adminName: string
   role: AdminRole
   notifications?: AdminNotification[]
@@ -40,8 +54,10 @@ function AdminSearch({ role }: { role: AdminRole }) {
   const results = useMemo(() => {
     const q = query.trim()
     if (!q) return []
-    return getVisibleGroups(role)
-      .flatMap(g => g.items.map(i => ({ ...i, group: g.label })))
+    return [
+      ...getVisibleGroups(role).flatMap(g => g.items.map(i => ({ ...i, group: g.label }))),
+      { ...adminSettingsItem, group: 'سیستم' },
+    ]
       .filter(i => i.label.includes(q) || i.group.includes(q))
       .slice(0, 6)
   }, [query, role])
@@ -104,9 +120,14 @@ function AdminSearch({ role }: { role: AdminRole }) {
   )
 }
 
+const TOGGLE_BUTTON =
+  'size-9 shrink-0 items-center justify-center rounded-lg border border-[#eadfdb] text-[#241d20] hover:bg-[#faf6f4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a52f47]/40'
+
 export function AdminHeader({
   title,
   onMenu,
+  onToggleSidebar,
+  collapsed,
   adminName,
   role,
   notifications = [],
@@ -115,16 +136,31 @@ export function AdminHeader({
 }: AdminHeaderProps) {
   const router = useRouter()
   const unread = notifications.length
+  const toggleLabel = collapsed ? 'باز کردن منوی کناری' : 'جمع کردن منوی کناری'
 
   return (
     <header className='admin-topbar flex h-16 shrink-0 items-center gap-3 border-b border-[#eadfdb] bg-white px-4 sm:px-6'>
+      {/* Mobile: opens the drawer */}
       <button
         type='button'
         onClick={onMenu}
         aria-label='باز کردن منو'
-        className='flex size-9 shrink-0 items-center justify-center rounded-lg border border-[#eadfdb] text-[#241d20] transition-colors hover:bg-[#faf6f4] lg:hidden'
+        className={`flex lg:hidden ${TOGGLE_BUTTON}`}
       >
         <PanelRight className='size-4' />
+      </button>
+
+      {/* Desktop: collapses / expands the sidebar (Ctrl/Cmd + B) */}
+      <button
+        type='button'
+        onClick={onToggleSidebar}
+        aria-label={toggleLabel}
+        aria-expanded={!collapsed}
+        aria-keyshortcuts='Control+B Meta+B'
+        title={`${toggleLabel} (Ctrl+B)`}
+        className={`hidden lg:flex ${TOGGLE_BUTTON}`}
+      >
+        {collapsed ? <PanelRightOpen className='size-4' /> : <PanelRightClose className='size-4' />}
       </button>
 
       <div className='flex min-w-0 items-center gap-1.5 text-[13px] text-[#6b6065]'>
@@ -203,9 +239,7 @@ export function AdminHeader({
             <DropdownMenuItem onClick={() => router.push(settingsHref)}>
               <Settings className='size-4' /> تنظیمات
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push('/')}>
-              بازگشت به سایت
-            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push('/')}>بازگشت به سایت</DropdownMenuItem>
             {onLogout && (
               <>
                 <DropdownMenuSeparator />
