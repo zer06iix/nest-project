@@ -40,7 +40,7 @@ import { APP_GUARD } from '@nestjs/core';
 				{
 					name: 'short',
 					ttl: 1000,
-					limit: 3
+					limit: 5
 				},
 				{
 					name: 'default',
@@ -108,6 +108,6 @@ import { APP_GUARD } from '@nestjs/core';
 })
 export class AppModule {
 	configure(consumer: MiddlewareConsumer) {
-		consumer.apply(LoggerMiddleware).forRoutes('users', 'addresses', 'tickets');
+		consumer.apply(LoggerMiddleware).forRoutes({ path: '*', method: RequestMethod.ALL });
 	}
 }
