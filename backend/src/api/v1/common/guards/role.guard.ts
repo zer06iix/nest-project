@@ -11,6 +11,12 @@ interface RequestWithUser {
 	user?: Pick<User, 'id' | 'role'>;
 }
 
+/**
+ * Roles that have administrative privileges.
+ * OWNER should have access to all admin endpoints.
+ */
+const ADMIN_PRIVILEGED_ROLES: Role[] = [Role.ADMIN, Role.OWNER];
+
 @Injectable()
 export class RoleGuard implements CanActivate {
 	constructor(
@@ -33,7 +39,7 @@ export class RoleGuard implements CanActivate {
 			return true;
 		}
 
-		const requiredRoles = this.reflector.getAllAndOverride<Role[]>(ROLES_KEY, [
+		const requiredRoles = this.reflector.getAllAndOverride<Role | Role[]>(ROLES_KEY, [
 			context.getHandler(),
 			context.getClass(),
 		]);
@@ -42,7 +48,21 @@ export class RoleGuard implements CanActivate {
 		if (!user?.id) throw new ForbiddenException('کاربر احراز هویت نشده است');
 
 		const { role } = await this.userService.findOneById(user.id);
-		if (!requiredRoles.includes(role)) {
+
+		// Normalize to array (decorator accepts single Role)
+		const rolesArray = Array.isArray(requiredRoles) ? requiredRoles : [requiredRoles];
+
+		// Check if user has any of the required roles
+		const hasRequiredRole = rolesArray.some(requiredRole => {
+			// If the required role is ADMIN, also allow OWNER (and ADMIN itself)
+			if (requiredRole === Role.ADMIN) {
+				return ADMIN_PRIVILEGED_ROLES.includes(role);
+			}
+			// For other roles, exact match required
+			return role === requiredRole;
+		});
+
+		if (!hasRequiredRole) {
 			throw new ForbiddenException('شما دسترسی لازم را برای این صفحه ندارید');
 		}
 		return true;
