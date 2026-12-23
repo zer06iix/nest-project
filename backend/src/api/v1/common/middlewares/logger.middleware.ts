@@ -6,7 +6,7 @@ export class LoggerMiddleware implements NestMiddleware {
 	use(req: Request, res: Response, next: NextFunction) {
 		const now = new Date();
 		console.log(
-			`request ip: ${req.ip}\nrequest sending time: ${now.toISOString()}\nrequest method: ${req.method}`,
+			`[${now.toLocaleString('sv-SE', { timeZone: 'Asia/Tehran' })}] ${req.method} ${req.originalUrl} from ${req.ip} - Host: ${req.hostname}`,
 		);
 		next();
 	}
