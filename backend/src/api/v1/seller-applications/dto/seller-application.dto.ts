@@ -3,10 +3,10 @@ import { Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateSellerApplicationDto {
-	@ApiProperty({ description: 'آیدی کاربر', example: 'usr_abc123' })
-	@IsString()
-	@IsNotEmpty()
-	userId!: string;
+	// @ApiProperty({ description: 'آیدی کاربر', example: 'usr_abc123' })
+	// @IsString()
+	// @IsNotEmpty()
+	// userId!: string;
 
 	@ApiProperty({ description: 'نام فروشگاه', example: 'فروشگاه دیجیتال' })
 	@IsString()
