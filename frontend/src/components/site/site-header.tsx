@@ -79,7 +79,7 @@ function chipClass(active: boolean) {
 }
 
 function useNavItems() {
-  const { user } = useAuth()
+  const { user, isSeller } = useAuth()
   const pathname = usePathname()
   const sort = useSearchParams().get('sort')
 
@@ -87,7 +87,7 @@ function useNavItems() {
     { ...categoriesLink, active: isCategoriesActive(pathname, sort) },
     ...primaryLinks.map(l => ({ ...l, active: isLinkActive(l, pathname, sort) })),
   ]
-  if (canRegisterShop(user)) {
+  if (canRegisterShop(user, isSeller)) {
     items.push({
       ...registerShopLink,
       href: registerShopHref(user),

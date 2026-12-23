@@ -14,11 +14,10 @@ const sellerCards: Array<[LucideIcon, string, string]> = [
 ]
 
 function DashboardContent() {
-  const { user, application, refreshSession } = useAuth()
+  const { user, application, isSeller, refreshSession } = useAuth()
   if (!user) return null
 
-  // Approved either through the application status or because the backend already promoted the role.
-  const approved = application?.status === 'approved' || user.role === 'seller'
+  const approved = isSeller || application?.status === 'approved'
 
   if (!approved) {
     const message =
@@ -41,7 +40,7 @@ function DashboardContent() {
                 className='primary-btn'
                 onClick={() => void refreshSession()}
               >
-                به‌روزرسانی وضعیت
+                بروزرسانی اطلاعات
               </button>
             ) : (
               <Link

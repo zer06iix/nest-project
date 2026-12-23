@@ -2,13 +2,9 @@
 
 import { useEffect, type ReactNode } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { useAuth, type UserRole } from '@/lib/auth'
+import { useAuth, type BackendRole } from '@/lib/auth'
+import { isAdminRole } from '@/lib/navigation'
 
-/**
- * Central route protection.
- * - Not signed in  -> redirects to the login page (remembering where the user was going).
- * - Wrong role     -> renders `unauthorizedFallback`.
- */
 export function AuthGuard({
   roles,
   children,
@@ -16,7 +12,7 @@ export function AuthGuard({
   loadingFallback,
   unauthorizedFallback = null,
 }: {
-  roles?: UserRole[]
+  roles?: BackendRole[]
   children: ReactNode
   redirectTo?: string
   loadingFallback?: ReactNode
@@ -42,7 +38,12 @@ export function AuthGuard({
     )
   }
 
-  if (roles && !roles.includes(user.role)) return <>{unauthorizedFallback}</>
+  if (roles && roles.length > 0) {
+    const allowed =
+      roles.includes(user.role) ||
+      (roles.includes('admin') && isAdminRole(user.role))
+    if (!allowed) return <>{unauthorizedFallback}</>
+  }
 
   return <>{children}</>
 }

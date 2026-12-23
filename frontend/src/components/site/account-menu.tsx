@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth, type User } from '@/lib/auth'
-import { ACCOUNT_HREF, ADMIN_HREF, initialOf } from '@/lib/navigation'
+import { ACCOUNT_HREF, ADMIN_HREF, initialOf, isAdminRole, roleLabel } from '@/lib/navigation'
 import { notifySoon } from '@/lib/notify'
 import {
   DropdownMenu,
@@ -31,30 +31,19 @@ import {
 /* Shared helpers                                                      */
 /* ------------------------------------------------------------------ */
 
-const ROLE_LABELS: Record<string, string> = {
-  admin: 'مدیر سیستم',
-  seller: 'فروشنده',
-  customer: 'کاربر',
-}
-
-function roleText(role: string) {
-  return ROLE_LABELS[role] ?? 'کاربر'
-}
-
 type AccountItem = {
   key: string
   label: string
   icon: LucideIcon
-  /** Items without an href are not built yet and show an "under development" toast. */
   href?: string
 }
 
-function buildItems(user: User): AccountItem[] {
+function buildItems(user: User, isSeller: boolean): AccountItem[] {
   const items: AccountItem[] = []
-  if (user.role === 'admin') {
+  if (isAdminRole(user.role)) {
     items.push({ key: 'admin', label: 'پنل مدیریت', icon: ShieldCheck, href: ADMIN_HREF })
   }
-  if (user.role === 'seller') {
+  if (isSeller) {
     items.push({
       key: 'seller',
       label: 'داشبورد فروشنده',
@@ -109,7 +98,7 @@ function AccountPlaceholder() {
 }
 
 export function AccountMenu() {
-  const { user, loading, logout } = useAuth()
+  const { user, isSeller, loading, logout } = useAuth()
   const router = useRouter()
 
   if (loading) return <AccountPlaceholder />
@@ -127,7 +116,7 @@ export function AccountMenu() {
     )
   }
 
-  const items = buildItems(user)
+  const items = buildItems(user, isSeller)
 
   return (
     <DirectionProvider direction='rtl'>
@@ -156,7 +145,7 @@ export function AccountMenu() {
               <p className='truncate text-sm font-bold'>
                 <bdi>{user.fullName}</bdi>
               </p>
-              <p className='mt-0.5 text-xs text-muted-foreground'>{roleText(user.role)}</p>
+              <p className='mt-0.5 text-xs text-muted-foreground'>{roleLabel(user.role, isSeller)}</p>
               {user.phone && (
                 <p
                   dir='ltr'
@@ -204,7 +193,7 @@ export function AccountMenu() {
 /* ------------------------------------------------------------------ */
 
 export function AccountSection({ onNavigate }: { onNavigate: () => void }) {
-  const { user, loading, logout } = useAuth()
+  const { user, isSeller, loading, logout } = useAuth()
   const router = useRouter()
 
   if (loading)
@@ -250,11 +239,11 @@ export function AccountSection({ onNavigate }: { onNavigate: () => void }) {
           <p className='truncate text-sm font-bold'>
             <bdi>{user.fullName}</bdi>
           </p>
-          <p className='truncate text-xs text-muted-foreground'>{roleText(user.role)}</p>
+          <p className='truncate text-xs text-muted-foreground'>{roleLabel(user.role, isSeller)}</p>
         </div>
       </div>
 
-      {buildItems(user).map(item => {
+      {buildItems(user, isSeller).map(item => {
         const Icon = item.icon
         return (
           <button

@@ -7,10 +7,10 @@ import { Header } from '@/components/marketplace'
 import { AuthGuard } from '@/components/auth-guard'
 
 function SellerStatusCard() {
-  const { user, application, refreshSession } = useAuth()
+  const { application, isSeller, refreshSession } = useAuth()
   const [checking, setChecking] = useState(false)
 
-  const approved = application?.status === 'approved' || user?.role === 'seller'
+  const approved = isSeller || application?.status === 'approved'
 
   return (
     <div className='register-card'>
@@ -43,7 +43,7 @@ function SellerStatusCard() {
               setChecking(false)
             }}
           >
-            {checking ? 'در حال بررسی...' : 'به‌روزرسانی وضعیت'}
+            {checking ? 'در حال بررسی...' : 'بروزرسانی اطلاعات'}
           </button>
         </>
       ) : application?.status === 'rejected' ? (

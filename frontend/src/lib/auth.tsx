@@ -27,7 +27,7 @@ import {
 import { API_URL, ApiError, apiRequest } from './http'
 import type { AdminRole } from './admin-data'
 
-export type UserRole = 'customer' | 'seller' | 'admin'
+export type BackendRole = 'user' | 'admin' | 'owner'
 export type SellerApplicationStatus = 'pending' | 'approved' | 'rejected'
 
 export interface User {
@@ -35,8 +35,7 @@ export interface User {
   fullName: string
   email?: string
   phone: string
-  role: UserRole
-  /** Fine-grained admin role (product_manager, seller_manager, ...) when the backend provides one. */
+  role: BackendRole
   adminRole?: AdminRole
   avatar?: string
   isDemo?: boolean
@@ -55,11 +54,17 @@ export interface SellerApplication {
   createdAt: string
 }
 
+export type LoginResult = {
+  user: User
+  isSeller: boolean
+}
+
 type AuthContextValue = {
   user: User | null
   application: SellerApplication | null
+  isSeller: boolean
   loading: boolean
-  login: (identifier: string, password: string) => Promise<User>
+  login: (identifier: string, password: string) => Promise<LoginResult>
   signup: (data: {
     fullName: string
     phone: string
@@ -67,7 +72,6 @@ type AuthContextValue = {
     password: string
   }) => Promise<void>
   logout: () => void
-  /** Re-reads the current user and seller application from the server. */
   refreshSession: () => Promise<void>
   createSellerApplication: (
     data: Omit<SellerApplication, 'id' | 'userId' | 'status' | 'createdAt'>
@@ -83,7 +87,7 @@ const ADMIN_SUB_ROLES: AdminRole[] = [
   'support_manager',
   'analyst',
 ]
-const SELLER_ROLES = ['seller', 'owner']
+const BACKEND_ROLES: BackendRole[] = ['user', 'admin', 'owner']
 const SESSION_SYNC_TIMEOUT_MS = 6000
 const SYNC_THROTTLE_MS = 15000
 const PENDING_POLL_MS = 60000
@@ -95,20 +99,29 @@ interface AuthResponse<T = unknown> {
   data?: T
 }
 
+function normalizeBackendRole(raw: unknown): BackendRole {
+  const role = String(raw ?? '').toLowerCase()
+  if (role === 'admin' || role === 'owner' || role === 'user') return role
+  if (ADMIN_SUB_ROLES.includes(role as AdminRole)) return 'admin'
+  return 'user'
+}
+
 function mapUser(payload: unknown, fallback?: { phone?: string; id?: string }): User {
   const p = payload as Record<string, unknown> | undefined
-  const backendRole = String(p?.role ?? '')
+  const backendRole = normalizeBackendRole(p?.role)
   const explicitAdminRole = String(p?.adminRole ?? p?.admin_role ?? '')
-
-  const subRole = ADMIN_SUB_ROLES.find(r => r === backendRole || r === explicitAdminRole)
-  const isAdmin = backendRole === 'admin' || !!subRole
+  const subRole =
+    ADMIN_SUB_ROLES.find(r => r === backendRole || r === explicitAdminRole) ??
+    (backendRole === 'admin' || backendRole === 'owner'
+      ? ADMIN_SUB_ROLES.find(r => r === explicitAdminRole)
+      : undefined)
 
   return {
     id: String(p?.id ?? p?.sub ?? p?.userId ?? fallback?.id ?? crypto.randomUUID()),
     fullName: String(p?.displayName ?? p?.display_name ?? p?.fullName ?? p?.name ?? 'کاربر'),
     phone: String(p?.phoneNumber ?? p?.phone_number ?? p?.phone ?? fallback?.phone ?? ''),
     email: p?.email ? String(p.email) : undefined,
-    role: isAdmin ? 'admin' : SELLER_ROLES.includes(backendRole) ? 'seller' : 'customer',
+    role: backendRole,
     adminRole: subRole,
     avatar: p?.avatar ? String(p.avatar) : undefined,
     isDemo: p?.is_demo === true || p?.isDemo === true,
@@ -134,14 +147,28 @@ function mapApplication(app: ApiSellerApplication): SellerApplication {
   }
 }
 
-/**
- * Fallback role sync: an approved applicant is treated as a seller even if the backend
- * has not (yet) changed the user's role. The backend role always wins when it is higher.
- */
-function withEffectiveRole(user: User | null, app: SellerApplication | null): User | null {
-  if (!user) return null
-  if (user.role === 'customer' && app?.status === 'approved') return { ...user, role: 'seller' }
-  return user
+function normalizeStoredUser(raw: unknown): User | null {
+  if (!raw || typeof raw !== 'object') return null
+  const p = raw as Record<string, unknown>
+  const role = normalizeBackendRole(p.role)
+  return {
+    id: String(p.id ?? ''),
+    fullName: String(p.fullName ?? 'کاربر'),
+    phone: String(p.phone ?? ''),
+    email: p.email ? String(p.email) : undefined,
+    role,
+    adminRole: ADMIN_SUB_ROLES.find(r => r === p.adminRole) ?? undefined,
+    avatar: p.avatar ? String(p.avatar) : undefined,
+    isDemo: p.isDemo === true,
+  }
+}
+
+function isStaffRole(role: BackendRole): boolean {
+  return role === 'admin' || role === 'owner'
+}
+
+function deriveIsSeller(app: SellerApplication | null): boolean {
+  return app?.status === 'approved'
 }
 
 function readStorage<T>(key: string): T | null {
@@ -188,7 +215,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadApplication = useCallback(
     async (forUser: User): Promise<SellerApplication | null> => {
-      if (forUser.isDemo || forUser.role === 'admin') {
+      if (forUser.isDemo || isStaffRole(forUser.role)) {
         applyApplication(null)
         return null
       }
@@ -204,8 +231,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const current = userRef.current
     if (!current || current.isDemo || !getAuthToken()) return
 
-    // Backend has no GET /auth/me yet — only re-sync seller application status.
-    // User identity stays from the last login payload / local storage until /auth/me exists.
     try {
       await loadApplication(current)
     } catch (err) {
@@ -213,13 +238,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [loadApplication])
 
-  // Session hydration
   useEffect(() => {
     let cancelled = false
-    const storedUser = readStorage<User>(USER_KEY)
+    const storedUser = normalizeStoredUser(readStorage(USER_KEY))
     const storedApp = readStorage<SellerApplication>(APP_KEY)
 
-    if (storedUser && getAuthToken()) {
+    if (storedUser && storedUser.id && getAuthToken()) {
       userRef.current = storedUser
       setUser(storedUser)
       if (storedApp && (!storedApp.userId || storedApp.userId === storedUser.id)) {
@@ -243,7 +267,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [refreshSession])
 
-  // Expired / invalid session, and sign-out from another tab
   useEffect(() => {
     const onUnauthorized = () => resetState()
     const onStorage = (event: StorageEvent) => {
@@ -258,7 +281,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [resetState])
 
-  // Keep role and application status in sync with the server
   const hasUser = !!user
   const applicationStatus = application?.status
 
@@ -286,7 +308,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [hasUser, applicationStatus, refreshSession])
 
   const login = useCallback(
-    async (identifier: string, password: string) => {
+    async (identifier: string, password: string): Promise<LoginResult> => {
       const json = await apiRequest<AuthResponse<{ payload?: unknown; accessToken?: string }>>(
         `${API_URL}/auth/login`,
         { method: 'POST', body: JSON.stringify({ phoneNumber: identifier, password }) },
@@ -311,15 +333,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         applyApplication(null)
       }
 
-      return withEffectiveRole(payload, app) ?? payload
+      return { user: payload, isSeller: deriveIsSeller(app) }
     },
     [applyUser, applyApplication, loadApplication]
   )
 
   const signup = useCallback(
     async (data: { fullName: string; phone: string; email?: string; password: string }) => {
-      // Backend register only creates the user and returns a sanitized profile (no tokens).
-      // After a successful register we immediately log in to obtain tokens and session.
       await apiRequest<AuthResponse>(
         `${API_URL}/auth/register`,
         {
@@ -360,7 +380,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error('ابتدا باید وارد حساب کاربری شوید.')
       }
 
-      // userId is intentionally NOT sent: the backend must derive it from the access token.
       const created = await createSellerApplicationApi({
         shopName: data.shopName,
         websiteUrl: data.websiteUrl || undefined,
@@ -377,12 +396,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyApplication]
   )
 
-  const effectiveUser = useMemo(() => withEffectiveRole(user, application), [user, application])
+  const isSeller = deriveIsSeller(application)
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      user: effectiveUser,
+      user,
       application,
+      isSeller,
       loading,
       login,
       signup,
@@ -391,8 +411,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       createSellerApplication,
     }),
     [
-      effectiveUser,
+      user,
       application,
+      isSeller,
       loading,
       login,
       signup,
@@ -418,3 +439,5 @@ export function useAuth() {
 
   return value
 }
+
+export { isStaffRole, BACKEND_ROLES }

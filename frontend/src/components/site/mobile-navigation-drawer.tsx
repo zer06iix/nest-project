@@ -83,7 +83,7 @@ export function MobileNavigationDrawer({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { user } = useAuth()
+  const { user, isSeller } = useAuth()
   const close = () => onOpenChange(false)
   const icons = [TrendingUp, Trophy]
 
@@ -190,7 +190,7 @@ export function MobileNavigationDrawer({
                       )
                     })}
 
-                    {canRegisterShop(user) && (
+                    {canRegisterShop(user, isSeller) && (
                       <motion.div variants={itemVariants}>
                         <Link
                           href={registerShopHref(user)}

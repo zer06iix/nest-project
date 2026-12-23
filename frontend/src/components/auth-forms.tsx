@@ -237,12 +237,15 @@ export function LoginForm() {
 
     setSubmitting(true)
     try {
-      const authenticatedUser = await login(identifier.trim(), submittedPassword)
+      const { user: authenticatedUser, isSeller } = await login(
+        identifier.trim(),
+        submittedPassword
+      )
       const next = safeNext()
 
-      if (authenticatedUser.role === 'admin') {
+      if (authenticatedUser.role === 'admin' || authenticatedUser.role === 'owner') {
         router.push(next?.startsWith('/admin') ? next : '/admin')
-      } else if (authenticatedUser.role === 'seller') {
+      } else if (isSeller) {
         router.push(next ?? '/seller/dashboard')
       } else {
         router.push(next && !next.startsWith('/admin') ? next : '/account')
@@ -329,7 +332,7 @@ export function LoginForm() {
 }
 
 export function SellerRegisterForm() {
-  const { user, application, loading, createSellerApplication, refreshSession } = useAuth()
+  const { user, application, isSeller, loading, createSellerApplication, refreshSession } = useAuth()
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [checking, setChecking] = useState(false)
@@ -375,7 +378,7 @@ export function SellerRegisterForm() {
     )
   }
 
-  if (application?.status === 'approved' || user.role === 'seller') {
+  if (application?.status === 'approved' || isSeller) {
     return (
       <AuthShell
         eyebrow='درخواست فروشندگی'

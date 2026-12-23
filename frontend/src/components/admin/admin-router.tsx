@@ -118,7 +118,7 @@ export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
 
   return (
     <AuthGuard
-      roles={['admin']}
+      roles={['admin', 'owner']}
       loadingFallback={
         <PageLoading
           title='بررسی دسترسی'
