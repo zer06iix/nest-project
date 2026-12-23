@@ -18,12 +18,16 @@ export class SellerApplicationsService {
 		private readonly applicationRepository: Repository<SellerApplication>,
 	) {}
 
-	async create(dto: CreateSellerApplicationDto) {
-		if (await this.applicationRepository.existsBy({ userId: dto.userId })) {
-			throw new ConflictException('A seller application already exists for this user');
+	async create(dto: CreateSellerApplicationDto, userId: string) {
+		if (await this.applicationRepository.existsBy({ userId })) {
+			throw new ConflictException('شما قبلا درخواست فروشنگی ثبت کرده اید.');
 		}
+
 		return this.saveWithConflict(
-			() => this.applicationRepository.save(this.applicationRepository.create(dto)),
+			() =>
+				this.applicationRepository.save(
+					this.applicationRepository.create({ ...dto, userId }),
+				),
 			'A seller application already exists for this user',
 		);
 	}
