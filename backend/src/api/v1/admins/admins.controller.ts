@@ -19,9 +19,11 @@ import { RoleGuard } from '../common/guards/role.guard';
 import { Roles } from '../common/decorators/role.decorator';
 import { Role } from '../common/enums/role.enum';
 import { ParseEntityIdPipe } from '../common/pipes/parse-entity-id.pipe';
+import { AllowDemo } from '../common/decorators/allow-demo.decorator';
 
 @ApiTags('مدیران')
 @Controller({ path: 'admins', version: '1' })
+@AllowDemo()
 export class AdminsController {
 	constructor(private readonly adminsService: AdminsService) {}
 
