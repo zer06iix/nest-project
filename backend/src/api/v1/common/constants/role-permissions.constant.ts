@@ -21,6 +21,10 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 		Permission.CART_MERGE,
 		Permission.CART_CONVERT,
 
+		//Own seller application
+		Permission.SELLER_APPLICATIONS_CREATE,
+		Permission.SELLER_APPLICATIONS_UPDATE,
+
 		// Own orders (future)
 		Permission.ORDERS_VIEW_OWN,
 
