@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SellerApplicationsService } from './seller-applications.service';
 import { CreateSellerApplicationDto } from './dto/seller-application.dto';
@@ -9,42 +9,53 @@ import { RoleGuard } from '../common/guards/role.guard';
 import { Roles } from '../common/decorators/role.decorator';
 import { Role } from '../common/enums/role.enum';
 import { ParseEntityIdPipe } from '../common/pipes/parse-entity-id.pipe';
+import { Throttle } from '@nestjs/throttler';
+import { type Request } from 'express';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
+import { RequirePermissions } from '../common/decorators/permissions.decorator';
+import { Permission } from '../common/enums/permission.enum';
 
 @ApiTags('درخواست‌های فروشنده')
+@UseGuards(JwtAccessGuard, AccessControlGuard)
+@Throttle({
+	short: {
+		limit: 10,
+	}
+})
 @Controller({ path: 'seller-applications', version: '1' })
 export class SellerApplicationsController {
 	constructor(private readonly sellerApplicationsService: SellerApplicationsService) {}
 
 	@Post()
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.SELLER_APPLICATIONS_CREATE)
 	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'ایجاد درخواست فروشنده (فقط مدیر)' })
-	create(@Body() dto: CreateSellerApplicationDto) {
-		return this.sellerApplicationsService.create(dto);
+	create(
+		@Body() dto: CreateSellerApplicationDto,
+		@Req() req: Request
+	) {
+		const user = req.user as { id: string }
+		return this.sellerApplicationsService.create(dto, user.id);
 	}
 
 	@Get()
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.SELLER_APPLICATIONS_READ)
 	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت لیست درخواست‌های فروشنده' })
 	findAll(@Query() dto: QuerySellerApplicationsDto) {
 		return this.sellerApplicationsService.findAll(dto);
 	}
-
+	
 	@Get(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.SELLER_APPLICATIONS_READ)
 	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'دریافت درخواست فروشنده بر اساس آیدی' })
 	findOne(@Param('id', new ParseEntityIdPipe()) id: string) {
 		return this.sellerApplicationsService.findOne(id);
 	}
-
+	
 	@Patch(':id')
-	@UseGuards(JwtAccessGuard, RoleGuard)
-	@Roles(Role.ADMIN)
+	@RequirePermissions(Permission.SELLER_APPLICATIONS_UPDATE)
 	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'به‌روزرسانی درخواست فروشنده (فقط مدیر)' })
 	update(
