@@ -1,4 +1,5 @@
 'use client'
+import { ActionButton } from '@/components/ui/action-button'
 import Link from 'next/link'
 import { useAuth } from '@/lib/auth'
 import { notifySoon } from '@/lib/notify'
@@ -35,13 +36,13 @@ function DashboardContent() {
           <p className='mt-4 leading-8 text-slate-500'>{message}</p>
           <div className='mt-5 flex flex-wrap gap-3'>
             {application?.status === 'pending' ? (
-              <button
+              <ActionButton
                 type='button'
-                className='primary-btn'
+                variant='primary'
                 onClick={() => void refreshSession()}
               >
                 بروزرسانی اطلاعات
-              </button>
+              </ActionButton>
             ) : (
               <Link
                 href='/seller/register'
@@ -79,13 +80,14 @@ function DashboardContent() {
             <Icon className='text-primary' />
             <b className='mt-4 block'>{title as string}</b>
             <p className='mt-2 text-sm text-slate-500'>{text as string}</p>
-            <button
+            <ActionButton
               type='button'
-              className='secondary-btn mt-4 w-full'
+              variant='secondary'
+              className='mt-4 w-full'
               onClick={() => notifySoon(title as string)}
             >
               مدیریت
-            </button>
+            </ActionButton>
           </div>
         ))}
       </div>

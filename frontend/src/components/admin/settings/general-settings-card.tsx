@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ActionButton } from '@/components/ui/action-button'
 import { CARD } from '@/components/admin/overview/theme'
 import type { Setting } from '@/lib/admin-api'
 
@@ -15,8 +16,8 @@ export function GeneralSettingsCard({
     <Card className={CARD}>
       <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
         <div>
-          <CardTitle className='text-base font-bold text-[#241d20]'>تنظیمات عمومی</CardTitle>
-          <CardDescription className='text-[13px] text-[#6b6065]'>
+          <CardTitle className='text-base font-bold text-ink'>تنظیمات عمومی</CardTitle>
+          <CardDescription className='text-[13px] text-ink-soft'>
             اطلاعات نمایش‌داده‌شده در سایت
           </CardDescription>
         </div>
@@ -47,12 +48,14 @@ export function GeneralSettingsCard({
         )}
 
         <div className='mt-4 flex justify-end'>
-          <button
-            className='rounded-lg border border-primary bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+          <ActionButton
+            variant='solid'
+            size='md'
+            className='rounded-lg shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
             onClick={onSave}
           >
             ذخیره تغییرات
-          </button>
+          </ActionButton>
         </div>
       </CardContent>
     </Card>

@@ -14,8 +14,8 @@ export function PurchaseFunnelCard() {
     <Card className={cn(CARD, 'flex flex-col')}>
       <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
         <div>
-          <CardTitle className='text-base font-bold text-[#241d20]'>قیف نیت خرید</CardTitle>
-          <CardDescription className='text-[13px] text-[#6b6065]'>
+          <CardTitle className='text-base font-bold text-ink'>قیف نیت خرید</CardTitle>
+          <CardDescription className='text-[13px] text-ink-soft'>
             از جستجو تا کلیک خروجی؛ بدون ادعای فروش قطعی
           </CardDescription>
         </div>

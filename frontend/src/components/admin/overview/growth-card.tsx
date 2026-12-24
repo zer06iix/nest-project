@@ -39,7 +39,7 @@ export function GrowthCard({
   className,
 }: {
   range: RangeKey
-  growth: OverviewData['growth']
+  growth: NonNullable<OverviewData['sample']>['growth']
   className?: string
 }) {
   const [metric, setMetric] = useState<GrowthMetric>('clicks')
@@ -71,17 +71,17 @@ export function GrowthCard({
 
       <CardContent className={BODY_PAD}>
         <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
-          <span className='text-3xl font-extrabold leading-none tabular-nums text-[#241d20]'>
+          <span className='text-3xl font-extrabold leading-none tabular-nums text-ink'>
             {fmt(series.total)}
           </span>
-          <span className='text-sm text-[#5f5559]'>{active.unit}</span>
+          <span className='text-sm text-ink-sub'>{active.unit}</span>
           <TrendPill delta={series.delta} />
         </div>
 
-        <div className='mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-[#5f5559]'>
+        <div className='mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-ink-sub'>
           <div className='flex items-center gap-4'>
             <span className='flex items-center gap-1.5'>
-              <i className='block h-0.5 w-5 rounded bg-[#a52f47]' />
+              <i className='block h-0.5 w-5 rounded bg-brand' />
               دوره جاری
             </span>
             <span className='flex items-center gap-1.5'>

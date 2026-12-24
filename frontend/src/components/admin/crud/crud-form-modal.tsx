@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionButton } from '@/components/ui/action-button'
 import type { FormEvent } from 'react'
 import { Plus, X } from 'lucide-react'
 import type { EntityConfig, FieldDef } from './types'
@@ -113,7 +114,7 @@ export function CrudFormModal({
         >
           <X className='size-4' />
         </button>
-        <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-[#fff0ed] text-[#a52f47] font-black mb-3'>
+        <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-brand-tint text-brand font-black mb-3'>
           <Plus />
         </div>
         <h3 className='text-lg font-bold text-foreground'>
@@ -141,20 +142,24 @@ export function CrudFormModal({
             ))}
 
             <div className='flex items-center justify-end gap-2 mt-5'>
-              <button
+              <ActionButton
                 type='button'
-                className='rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+                variant='outline'
+                size='md'
+                className='rounded-lg shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                 onClick={onClose}
               >
                 انصراف
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type='submit'
                 disabled={saving}
-                className='rounded-lg border border-primary bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50'
+                variant='solid'
+                size='md'
+                className='rounded-lg shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50'
               >
                 {saving ? 'در حال ثبت...' : 'ثبت'}
-              </button>
+              </ActionButton>
             </div>
           </form>
         ) : (
@@ -163,13 +168,15 @@ export function CrudFormModal({
               در حال حاضر برای این بخش دسترسی به سرور وجود ندارد.
             </p>
             <div className='mt-5'>
-              <button
+              <ActionButton
                 type='button'
-                className='rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent'
+                variant='outline'
+                size='md'
+                className='rounded-lg shadow-sm'
                 onClick={onClose}
               >
                 بستن
-              </button>
+              </ActionButton>
             </div>
           </div>
         )}

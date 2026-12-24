@@ -1,4 +1,5 @@
 'use client'
+import { ActionButton } from '@/components/ui/action-button'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/lib/auth'
@@ -33,9 +34,10 @@ function SellerStatusCard() {
           <p className='mt-4 text-sm leading-8 text-amber-700'>
             درخواست فروشندگی شما در حال بررسی است.
           </p>
-          <button
+          <ActionButton
             type='button'
-            className='secondary-btn mt-4'
+            variant='secondary'
+            className='mt-4'
             disabled={checking}
             onClick={async () => {
               setChecking(true)
@@ -44,7 +46,7 @@ function SellerStatusCard() {
             }}
           >
             {checking ? 'در حال بررسی...' : 'بروزرسانی اطلاعات'}
-          </button>
+          </ActionButton>
         </>
       ) : application?.status === 'rejected' ? (
         <>
@@ -91,26 +93,28 @@ function AccountContent() {
             <br />
             ایمیل: {user.email || 'ثبت نشده'}
           </p>
-          <button
+          <ActionButton
             type='button'
-            className='secondary-btn mt-4'
+            variant='secondary'
+            className='mt-4'
             onClick={() => notifySoon('ویرایش اطلاعات')}
           >
             ویرایش اطلاعات
-          </button>
+          </ActionButton>
         </div>
         <div className='register-card'>
           <b>امنیت حساب</b>
           <p className='mt-4 text-sm leading-8 text-slate-500'>
             رمز عبور خود را مدیریت کنید و حساب امن‌تری داشته باشید.
           </p>
-          <button
+          <ActionButton
             type='button'
-            className='secondary-btn mt-4'
+            variant='secondary'
+            className='mt-4'
             onClick={() => notifySoon('تغییر رمز عبور')}
           >
             تغییر رمز عبور
-          </button>
+          </ActionButton>
         </div>
         <SellerStatusCard />
       </div>

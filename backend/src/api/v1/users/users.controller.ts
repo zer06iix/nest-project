@@ -8,13 +8,11 @@ import {
 	Delete,
 	Query,
 	UseGuards,
-	Req,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { QueryUsersDto } from './dto/query-users.dto';
-import { Role } from '../common/enums/role.enum';
 import { ResponseMessage } from '../common/decorators/response-message.decorator';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
@@ -22,11 +20,9 @@ import { AccessControlGuard } from '../common/guards/access-control.guard';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { RequireOwnership } from '../common/decorators/ownership.decorator';
 import { Permission } from '../common/enums/permission.enum';
-import { type Request } from 'express';
-
-interface AuthenticatedRequest extends Request {
-	user: { id: string; role: Role };
-}
+import { UpdateProfileDto } from './dto/update-profile.dto';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import type { AuthenticatedUser } from '../common/types/authenticated-user';
 
 @ApiTags('کاربران')
 @ApiBearerAuth('jwt')
@@ -40,8 +36,11 @@ export class UsersController {
 	@ResponseMessage('کاربر با موفقیت ساخته شد')
 	@ApiOperation({ summary: 'ساخت کاربر' })
 	@ApiBody({ type: CreateUserDto })
-	async create(@Body() createUserDto: CreateUserDto) {
-		const createUser = await this.usersService.create(createUserDto);
+	async create(
+		@Body() createUserDto: CreateUserDto,
+		@CurrentUser() actor: AuthenticatedUser,
+	) {
+		const createUser = await this.usersService.create(createUserDto, actor);
 		return createUser;
 	}
 
@@ -58,8 +57,8 @@ export class UsersController {
 	@RequirePermissions(Permission.USERS_VIEW_OWN)
 	@ResponseMessage('پروفایل کاربر با موفقیت دریافت شد')
 	@ApiOperation({ summary: 'دریافت پروفایل کاربر جاری' })
-	async findMe(@Req() req: AuthenticatedRequest) {
-		const user = await this.usersService.findOneById(req.user.id);
+	async findMe(@CurrentUser() actor: AuthenticatedUser) {
+		const user = await this.usersService.findOneById(actor.id);
 		return user;
 	}
 
@@ -67,9 +66,12 @@ export class UsersController {
 	@RequirePermissions(Permission.USERS_UPDATE_OWN)
 	@ResponseMessage('پروفایل کاربر با موفقیت بروزرسانی شد')
 	@ApiOperation({ summary: 'بروزرسانی پروفایل کاربر جاری' })
-	@ApiBody({ type: UpdateUserDto })
-	async updateMe(@Req() req: AuthenticatedRequest, @Body() updateUserDto: UpdateUserDto) {
-		const user = await this.usersService.update(req.user.id, updateUserDto);
+	@ApiBody({ type: UpdateProfileDto })
+	async updateMe(
+		@CurrentUser() actor: AuthenticatedUser,
+		@Body() updateProfileDto: UpdateProfileDto,
+	) {
+		const user = await this.usersService.update(actor.id, updateProfileDto, actor);
 		return user;
 	}
 
@@ -101,8 +103,12 @@ export class UsersController {
 	@ResponseMessage('کاربر با موفقیت بروزرسانی شد')
 	@ApiOperation({ summary: 'بروزرسانی کاربر' })
 	@ApiBody({ type: UpdateUserDto })
-	async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-		const user = await this.usersService.update(id, updateUserDto);
+	async update(
+		@Param('id') id: string,
+		@Body() updateUserDto: UpdateUserDto,
+		@CurrentUser() actor: AuthenticatedUser,
+	) {
+		const user = await this.usersService.update(id, updateUserDto, actor);
 		return user;
 	}
 
@@ -110,8 +116,8 @@ export class UsersController {
 	@RequirePermissions(Permission.USERS_DELETE)
 	@ResponseMessage('کاربر با موفقیت حذف شد')
 	@ApiOperation({ summary: 'حذف کاربر' })
-	async remove(@Param('id') id: string) {
-		const user = await this.usersService.remove(id);
+	async remove(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
+		const user = await this.usersService.remove(id, actor);
 		return user;
 	}
 }

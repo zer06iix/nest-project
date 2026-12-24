@@ -4,7 +4,6 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { AuthGuard } from '@/components/auth-guard'
 import { useAuth } from '@/lib/auth'
-import { adminUser, permissions, type EntityKey } from '@/lib/admin-data'
 import { AdminFrame } from '@/components/admin/layout'
 import { PageHeading } from '@/components/admin/shared/page-heading'
 import { PageLoading } from '@/components/admin/shared/page-loading'
@@ -17,6 +16,7 @@ import { OverviewPage } from './overview/overview-page'
 import { PriceHistoryPage } from './price-history/price-history-page'
 import { SellerApplicationsPage } from './seller-applications/seller-applications-page'
 import { SettingsPage } from './settings/settings-page'
+import { Role } from '@rookteen/shared'
 
 function UnavailablePage({ title }: { title: string }) {
   return (
@@ -78,10 +78,6 @@ function AdminLoginRedirect() {
 function AdminSections({ section }: { section: string }) {
   const { user } = useAuth()
   const isDemo = user?.isDemo === true
-  const adminRole = user?.adminRole ?? adminUser.role
-
-  const canAccess = (entity: EntityKey) => permissions[adminRole].includes(entity)
-
   if (section === 'dashboard') return <OverviewPage />
   if (section === 'analytics') return <AnalyticsPage />
   if (section === 'audit-logs') return <AuditLogsPage />
@@ -95,15 +91,13 @@ function AdminSections({ section }: { section: string }) {
 
   // Seller applications are a review queue, not a CRUD resource.
   if (section === 'seller-applications') {
-    return canAccess('applications') ? <SellerApplicationsPage /> : <ForbiddenPage />
+    return <SellerApplicationsPage />
   }
 
   const config = ENTITY_SECTIONS[section]
   if (!config) return <NotFoundPage />
 
   const [entity, title] = config
-  if (!canAccess(entity)) return <ForbiddenPage />
-
   return (
     <CrudTablePage
       key={section}
@@ -118,7 +112,7 @@ export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
 
   return (
     <AuthGuard
-      roles={['admin', 'owner']}
+      roles={[Role.ADMIN]}
       loadingFallback={
         <PageLoading
           title='بررسی دسترسی'

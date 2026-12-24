@@ -1,4 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsEnum, IsEmail, MaxLength } from 'class-validator';
+import { ADMIN_TITLES } from '@rookteen/shared';
 import { Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -21,24 +22,10 @@ export class CreateAdminDto {
 
 	@ApiPropertyOptional({
 		description: 'نقش',
-		enum: [
-			'super_admin',
-			'admin',
-			'product_manager',
-			'seller_manager',
-			'support_manager',
-			'analyst',
-		],
+		enum: [...ADMIN_TITLES],
 		default: 'admin',
 	})
-	@IsEnum([
-		'super_admin',
-		'admin',
-		'product_manager',
-		'seller_manager',
-		'support_manager',
-		'analyst',
-	])
+	@IsEnum([...ADMIN_TITLES])
 	@IsOptional()
 	role?: string;
 
@@ -61,23 +48,9 @@ export class UpdateAdminDto {
 
 	@ApiPropertyOptional({
 		description: 'نقش',
-		enum: [
-			'super_admin',
-			'admin',
-			'product_manager',
-			'seller_manager',
-			'support_manager',
-			'analyst',
-		],
+		enum: [...ADMIN_TITLES],
 	})
-	@IsEnum([
-		'super_admin',
-		'admin',
-		'product_manager',
-		'seller_manager',
-		'support_manager',
-		'analyst',
-	])
+	@IsEnum([...ADMIN_TITLES])
 	@IsOptional()
 	role?: string;
 
@@ -98,14 +71,7 @@ export class QueryAdminsDto {
 	limit = 20;
 
 	@ApiPropertyOptional({
-		enum: [
-			'super_admin',
-			'admin',
-			'product_manager',
-			'seller_manager',
-			'support_manager',
-			'analyst',
-		],
+		enum: [...ADMIN_TITLES],
 	})
 	@IsOptional()
 	role?: string;

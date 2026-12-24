@@ -16,7 +16,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth, type User } from '@/lib/auth'
-import { ACCOUNT_HREF, ADMIN_HREF, initialOf, isAdminRole, roleLabel } from '@/lib/navigation'
+import { ACCOUNT_HREF, ADMIN_HREF, initialOf, roleLabel } from '@/lib/navigation'
+import { isStaffRole } from '@rookteen/shared'
 import { notifySoon } from '@/lib/notify'
 import {
   DropdownMenu,
@@ -40,7 +41,7 @@ type AccountItem = {
 
 function buildItems(user: User, isSeller: boolean): AccountItem[] {
   const items: AccountItem[] = []
-  if (isAdminRole(user.role)) {
+  if (isStaffRole(user.role)) {
     items.push({ key: 'admin', label: 'پنل مدیریت', icon: ShieldCheck, href: ADMIN_HREF })
   }
   if (isSeller) {
@@ -71,7 +72,7 @@ function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' }) {
   return (
     <span
       aria-hidden='true'
-      className={`flex shrink-0 items-center justify-center rounded-lg bg-[#fff0ed] font-black text-[#a52f47] ${
+      className={`flex shrink-0 items-center justify-center rounded-lg bg-brand-tint font-black text-brand ${
         size === 'sm' ? 'size-7 text-sm' : 'size-11 rounded-xl text-lg'
       }`}
     >

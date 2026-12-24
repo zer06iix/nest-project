@@ -1,16 +1,14 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SellerApplicationsService } from './seller-applications.service';
 import { CreateSellerApplicationDto } from './dto/seller-application.dto';
 import { UpdateSellerApplicationDto } from './dto/seller-application.dto';
 import { QuerySellerApplicationsDto } from './dto/seller-application.dto';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
-import { Roles } from '../common/decorators/role.decorator';
-import { Role } from '../common/enums/role.enum';
 import { ParseEntityIdPipe } from '../common/pipes/parse-entity-id.pipe';
 import { Throttle } from '@nestjs/throttler';
-import { type Request } from 'express';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { AccessControlGuard } from '../common/guards/access-control.guard';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { Permission } from '../common/enums/permission.enum';
@@ -32,9 +30,8 @@ export class SellerApplicationsController {
 	@ApiOperation({ summary: 'ایجاد درخواست فروشنده (فقط مدیر)' })
 	create(
 		@Body() dto: CreateSellerApplicationDto,
-		@Req() req: Request
+		@CurrentUser() user: AuthenticatedUser,
 	) {
-		const user = req.user as { id: string }
 		return this.sellerApplicationsService.create(dto, user.id);
 	}
 
@@ -46,6 +43,14 @@ export class SellerApplicationsController {
 		return this.sellerApplicationsService.findAll(dto);
 	}
 	
+	@Get('me')
+	@RequirePermissions(Permission.SELLER_APPLICATIONS_CREATE)
+	@ApiBearerAuth('jwt')
+	@ApiOperation({ summary: 'دریافت درخواست فروشنده کاربر جاری' })
+	findMine(@CurrentUser() user: AuthenticatedUser) {
+		return this.sellerApplicationsService.findByUserId(user.id);
+	}
+
 	@Get(':id')
 	@RequirePermissions(Permission.SELLER_APPLICATIONS_READ)
 	@ApiBearerAuth('jwt')
@@ -55,7 +60,7 @@ export class SellerApplicationsController {
 	}
 	
 	@Patch(':id')
-	@RequirePermissions(Permission.SELLER_APPLICATIONS_UPDATE)
+	@RequirePermissions(Permission.SELLER_APPLICATIONS_REVIEW)
 	@ApiBearerAuth('jwt')
 	@ApiOperation({ summary: 'به‌روزرسانی درخواست فروشنده (فقط مدیر)' })
 	update(

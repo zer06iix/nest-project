@@ -41,7 +41,7 @@ export function ActivityCard({ items, className }: { items: ActivityItem[]; clas
         </div>
         <Link
           href={ROUTES.auditLogs}
-          className='text-[13px] font-bold text-[#a52f47] hover:underline'
+          className='text-[13px] font-bold text-brand hover:underline'
         >
           مشاهده همه
         </Link>
@@ -55,7 +55,7 @@ export function ActivityCard({ items, className }: { items: ActivityItem[]; clas
         />
 
         {shown.length === 0 ? (
-          <p className='py-8 text-center text-sm text-[#6b6065]'>
+          <p className='py-8 text-center text-sm text-ink-soft'>
             فعالیتی با این فیلتر وجود ندارد.
           </p>
         ) : (
@@ -63,21 +63,21 @@ export function ActivityCard({ items, className }: { items: ActivityItem[]; clas
             {shown.map(item => (
               <li
                 key={item.id}
-                className='border-b border-[#f1e9e6] last:border-0'
+                className='border-b border-line-soft last:border-0'
               >
                 <Link
                   href={item.href}
-                  className='flex items-center gap-3 rounded-lg px-1 py-3 outline-none transition-colors hover:bg-[#faf6f4] focus-visible:ring-3 focus-visible:ring-[#a52f47]/30'
+                  className='flex items-center gap-3 rounded-lg px-1 py-3 outline-none transition-colors hover:bg-canvas focus-visible:ring-3 focus-visible:ring-brand/30'
                 >
                   <span
                     className='size-2.5 shrink-0 rounded-full'
                     style={{ background: TONE[item.tone] }}
                   />
                   <span className='min-w-0 flex-1'>
-                    <b className='block text-sm font-bold text-[#241d20]'>{item.title}</b>
-                    <span className='block text-[13px] leading-5 text-[#6b6065]'>{item.desc}</span>
+                    <b className='block text-sm font-bold text-ink'>{item.title}</b>
+                    <span className='block text-[13px] leading-5 text-ink-soft'>{item.desc}</span>
                   </span>
-                  <time className='shrink-0 text-xs text-[#7a6f74]'>{item.time}</time>
+                  <time className='shrink-0 text-xs text-ink-muted'>{item.time}</time>
                 </Link>
               </li>
             ))}

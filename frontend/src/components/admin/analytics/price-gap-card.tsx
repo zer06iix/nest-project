@@ -13,7 +13,7 @@ export function PriceGapCard() {
     <Card className={CARD}>
       <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
         <div>
-          <CardTitle className='text-base font-bold text-[#241d20]'>
+          <CardTitle className='text-base font-bold text-ink'>
             محصولات با بیشترین اختلاف قیمت
           </CardTitle>
         </div>
@@ -27,11 +27,11 @@ export function PriceGapCard() {
             >
               <div className='flex items-center justify-between'>
                 <span className='text-sm'>{row.name}</span>
-                <b className='text-sm font-bold text-[#a52f47]'>{row.gap}٪</b>
+                <b className='text-sm font-bold text-brand'>{row.gap}٪</b>
               </div>
               <div className='h-2 w-full rounded-full bg-muted overflow-hidden'>
                 <div
-                  className='h-full bg-[#a52f47]'
+                  className='h-full bg-brand'
                   style={{ width: `${row.width}%` }}
                 />
               </div>

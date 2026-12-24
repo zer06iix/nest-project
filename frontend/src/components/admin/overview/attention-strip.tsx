@@ -13,12 +13,12 @@ export function AttentionStrip({ items }: { items: AttentionItem[] }) {
   return (
     <Card className={cn(CARD, 'flex flex-col gap-4 p-5 md:p-6')}>
       <div className='flex items-baseline justify-between gap-3'>
-        <h3 className='text-base font-bold text-[#241d20]'>نیاز به توجه</h3>
-        {total > 0 && <span className='text-[13px] text-[#6b6065]'>{fmt(total)} مورد در صف</span>}
+        <h3 className='text-base font-bold text-ink'>نیاز به توجه</h3>
+        {total > 0 && <span className='text-[13px] text-ink-soft'>{fmt(total)} مورد در صف</span>}
       </div>
 
       {open.length === 0 ? (
-        <p className='flex items-center gap-2 rounded-xl bg-[#eef7f2] px-4 py-3 text-sm text-[#1f6e4e]'>
+        <p className='flex items-center gap-2 rounded-xl bg-[#eef7f2] px-4 py-3 text-sm text-success-ink'>
           <CircleCheck className='size-4' />
           همه موارد بررسی شده‌اند.
         </p>
@@ -31,12 +31,12 @@ export function AttentionStrip({ items }: { items: AttentionItem[] }) {
             <li key={item.key}>
               <Link
                 href={item.href}
-                className='group flex h-full min-h-[64px] items-center gap-3 rounded-xl bg-[#faf1ef] px-4 py-3 outline-none transition-colors hover:bg-[#f5e3df] focus-visible:ring-3 focus-visible:ring-[#a52f47]/30'
+                className='group flex h-full min-h-[64px] items-center gap-3 rounded-xl bg-[#faf1ef] px-4 py-3 outline-none transition-colors hover:bg-[#f5e3df] focus-visible:ring-3 focus-visible:ring-brand/30'
               >
-                <span className='min-w-8 text-2xl font-extrabold leading-none tabular-nums text-[#a52f47]'>
+                <span className='min-w-8 text-2xl font-extrabold leading-none tabular-nums text-brand'>
                   {fmt(item.count)}
                 </span>
-                <span className='flex-1 text-sm leading-6 text-[#3a2f33]'>{item.label}</span>
+                <span className='flex-1 text-sm leading-6 text-ink-strong'>{item.label}</span>
                 {item.demo && <DemoBadge />}
                 <ChevronLeft
                   aria-hidden

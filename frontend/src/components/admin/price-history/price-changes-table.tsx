@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionButton } from '@/components/ui/action-button'
 import { CARD } from '@/components/admin/overview/theme'
 import { cn } from '@/lib/utils'
 import { notifySoon } from '@/lib/notify'
@@ -14,24 +15,26 @@ const ROWS = [
 export function PriceChangesTable() {
   return (
     <div className={cn(CARD, 'overflow-hidden')}>
-      <div className='flex flex-col gap-3 border-b border-[#eadfdb] px-5 py-4 sm:flex-row sm:items-center sm:justify-between'>
+      <div className='flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between'>
         <div>
-          <b className='block text-base font-bold text-[#241d20]'>آخرین تغییرات قیمت</b>
-          <p className='mt-0.5 text-xs text-[#6b6065]'>هشدارهای بر اساس ثبت‌شده رفتار فروشگاه‌ها</p>
+          <b className='block text-base font-bold text-ink'>آخرین تغییرات قیمت</b>
+          <p className='mt-0.5 text-xs text-ink-soft'>هشدارهای بر اساس ثبت‌شده رفتار فروشگاه‌ها</p>
         </div>
-        <button
+        <ActionButton
           type='button'
           onClick={() => notifySoon('خروجی CSV')}
-          className='inline-flex items-center gap-2 rounded-xl border border-[#eadfdb] bg-white px-4 py-2 text-sm font-medium text-[#241d20] transition-colors hover:bg-[#faf6f4]'
+          variant='surface'
+          size='md'
+          className='inline-flex items-center gap-2 rounded-xl transition-colors'
         >
           خروجی CSV
-        </button>
+        </ActionButton>
       </div>
 
       <div className='overflow-x-auto'>
         <table className='w-full border-collapse text-right text-sm'>
           <thead>
-            <tr className='border-b border-[#eadfdb] bg-[#faf6f4]/70 text-xs font-semibold text-[#5f5559]'>
+            <tr className='border-b border-line bg-canvas/70 text-xs font-semibold text-ink-sub'>
               <th className='whitespace-nowrap px-4 py-3.5'>محصول</th>
               <th className='whitespace-nowrap px-4 py-3.5'>فروشگاه</th>
               <th className='whitespace-nowrap px-4 py-3.5'>قیمت قبلی</th>
@@ -40,11 +43,11 @@ export function PriceChangesTable() {
               <th className='whitespace-nowrap px-4 py-3.5'>زمان</th>
             </tr>
           </thead>
-          <tbody className='divide-y divide-[#eadfdb]/70'>
+          <tbody className='divide-y divide-line/70'>
             {ROWS.map(r => (
               <tr
                 key={`${r[0]}${r[1]}`}
-                className='transition-colors hover:bg-[#fffaf9]'
+                className='transition-colors hover:bg-canvas-light'
               >
                 {r.map((x, i) => (
                   <td
@@ -52,17 +55,17 @@ export function PriceChangesTable() {
                     className={
                       i === 4
                         ? `whitespace-nowrap px-4 py-3.5 text-xs font-semibold ${
-                            x.startsWith('-') ? 'text-[#a52f47]' : 'text-[#2f8f6b]'
+                            x.startsWith('-') ? 'text-brand' : 'text-success'
                           }`
                         : i === 0
-                          ? 'whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-[#241d20]'
-                          : 'whitespace-nowrap px-4 py-3.5 text-xs text-[#5f5559]'
+                          ? 'whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-ink'
+                          : 'whitespace-nowrap px-4 py-3.5 text-xs text-ink-sub'
                     }
                   >
                     {x}
                   </td>
                 ))}
-                <td className='whitespace-nowrap px-4 py-3.5 text-xs text-[#7a6f74]'>
+                <td className='whitespace-nowrap px-4 py-3.5 text-xs text-ink-muted'>
                   امروز، ۱۲:۴۰
                 </td>
               </tr>

@@ -1,3 +1,4 @@
+import { ActionButton } from '@/components/ui/action-button'
 export function CrudPagination({
   shown,
   total,
@@ -12,30 +13,34 @@ export function CrudPagination({
   onPageChange: (page: number) => void
 }) {
   return (
-    <div className='flex flex-col gap-3 border-t border-[#eadfdb] px-5 py-3.5 text-xs text-[#6b6065] sm:flex-row sm:items-center sm:justify-between'>
+    <div className='flex flex-col gap-3 border-t border-line px-5 py-3.5 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between'>
       <span>
         نمایش {shown.toLocaleString('fa-IR')} از {total.toLocaleString('fa-IR')} رکورد
       </span>
       <div className='flex items-center gap-3'>
-        <button
+        <ActionButton
           type='button'
           disabled={page <= 1}
-          className='rounded-lg border border-[#eadfdb] bg-white px-3 py-1.5 text-xs font-medium text-[#241d20] transition-colors hover:bg-[#faf6f4] disabled:pointer-events-none disabled:opacity-45'
+          variant='surface'
+          size='sm'
+          className='rounded-lg transition-colors disabled:pointer-events-none disabled:opacity-45'
           onClick={() => onPageChange(Math.max(1, page - 1))}
         >
           قبلی
-        </button>
-        <b className='text-sm font-semibold tabular-nums text-[#241d20]'>
+        </ActionButton>
+        <b className='text-sm font-semibold tabular-nums text-ink'>
           {page.toLocaleString('fa-IR')}
         </b>
-        <button
+        <ActionButton
           type='button'
           disabled={page * limit >= total}
-          className='rounded-lg border border-[#eadfdb] bg-white px-3 py-1.5 text-xs font-medium text-[#241d20] transition-colors hover:bg-[#faf6f4] disabled:pointer-events-none disabled:opacity-45'
+          variant='surface'
+          size='sm'
+          className='rounded-lg transition-colors disabled:pointer-events-none disabled:opacity-45'
           onClick={() => onPageChange(page + 1)}
         >
           بعدی
-        </button>
+        </ActionButton>
       </div>
     </div>
   )

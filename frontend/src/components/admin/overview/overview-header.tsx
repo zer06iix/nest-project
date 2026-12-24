@@ -17,11 +17,11 @@ function Status({ ok, label, caption }: { ok: boolean; label: string; caption: s
     <span className='flex items-center gap-2'>
       <span
         className={`size-2 rounded-full ring-4 ${
-          ok ? 'bg-[#2f8f6b] ring-[#2f8f6b]/15' : 'bg-[#d9903d] ring-[#d9903d]/20'
+          ok ? 'bg-success ring-success/15' : 'bg-warning ring-warning/20'
         }`}
       />
-      <span className='text-[#7a6f74]'>{caption}:</span>
-      <span className='font-medium text-[#3a2f33]'>{label}</span>
+      <span className='text-ink-muted'>{caption}:</span>
+      <span className='font-medium text-ink-strong'>{label}</span>
     </span>
   )
 }
@@ -57,16 +57,16 @@ export function OverviewHeader({
   return (
     <header className='flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
       <div>
-        <p className='min-h-5 text-sm text-[#6b6065]'>
+        <p className='min-h-5 text-sm text-ink-soft'>
           {date && `${date}؛ `}
           {hello}، {name}
         </p>
-        <h2 className='mt-1 text-2xl font-bold leading-snug text-[#241d20] md:text-[30px]'>
+        <h2 className='mt-1 text-2xl font-bold leading-snug text-ink md:text-[30px]'>
           {!available ? (
             'نمای کلی پلتفرم'
           ) : pending > 0 ? (
             <>
-              <span className='tabular-nums text-[#a52f47]'>{fmt(pending)}</span> مورد منتظر بررسی
+              <span className='tabular-nums text-brand'>{fmt(pending)}</span> مورد منتظر بررسی
               شماست
             </>
           ) : (
@@ -84,7 +84,7 @@ export function OverviewHeader({
             label={health.analytics.label}
             caption='آمار'
           />
-          {health.syncedAgo && <span className='text-[#7a6f74]'>{health.syncedAgo}</span>}
+          {health.syncedAgo && <span className='text-ink-muted'>{health.syncedAgo}</span>}
         </p>
       </div>
 

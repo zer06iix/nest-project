@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionButton } from '@/components/ui/action-button'
 import { Plus } from 'lucide-react'
 import { AdminFrame } from '@/components/admin/layout'
 import { CARD } from '@/components/admin/overview/theme'
@@ -23,13 +24,15 @@ export function CrudTablePage({ entity, title }: { entity: EntityKey; title: str
           title={title}
           description='مدیریت، بررسی و ویرایش رکوردهای پلتفرم'
           action={
-            <button
+            <ActionButton
               type='button'
-              className='inline-flex items-center gap-2 rounded-xl bg-[#a52f47] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#8e263b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a52f47]/40 disabled:pointer-events-none disabled:opacity-50'
+              variant='brand'
+              size='lg'
+              className='inline-flex items-center gap-2 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-50'
               onClick={crud.openAdd}
             >
               <Plus className='size-4' /> افزودن مورد جدید
-            </button>
+            </ActionButton>
           }
         />
 
@@ -46,7 +49,7 @@ export function CrudTablePage({ entity, title }: { entity: EntityKey; title: str
 
           {crud.loading ? (
             <div className='flex h-64 items-center justify-center'>
-              <div className='text-sm text-[#7a6f74]'>در حال بارگذاری...</div>
+              <div className='text-sm text-ink-muted'>در حال بارگذاری...</div>
             </div>
           ) : (
             <CrudTable

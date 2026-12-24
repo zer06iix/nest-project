@@ -18,7 +18,7 @@ import { AdminSidebarPanel } from './sidebar-nav'
 import { AdminHeader } from './header'
 import { useAuth } from '@/lib/auth'
 import { adminUser } from '@/lib/admin-data'
-import type { AdminRole } from '@/lib/admin-data'
+import { Role } from '@rookteen/shared'
 import { adminNavGroups, adminSettingsItem } from '@/lib/admin-nav'
 import { ENTITY_SECTIONS } from './crud/entity-sections'
 
@@ -137,10 +137,7 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
   const [animate, setAnimate] = useState(false)
   const { user, logout } = useAuth()
 
-  // Admin sub-roles come from JWT when backend includes them. Until then every
-  // admin falls back to the base "admin" permission set (not super_admin).
-  const role: AdminRole =
-    user?.role === 'admin' ? (user.adminRole ?? 'admin') : 'admin'
+  const role = user?.role ?? Role.ADMIN
   const isDemo = user?.isDemo === true
 
   useEffect(() => {
@@ -191,7 +188,7 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
     <AdminPageTitleContext.Provider value={registerPageTitle}>
       <DirectionProvider direction='rtl'>
         <TooltipProvider>
-          <div className='admin-layout flex h-dvh overflow-hidden bg-[#faf6f4] text-[#241d20]'>
+          <div className='admin-layout flex h-dvh overflow-hidden bg-canvas text-ink'>
             {/* Mobile drawer: always the full, expanded sidebar */}
             <Sheet
               open={mobile}
@@ -205,7 +202,6 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
                 <div className='group/sidebar flex h-full flex-col'>
                   <AdminSidebarPanel
                     collapsed={false}
-                    role={role}
                     onNavigate={() => setMobile(false)}
                   />
                 </div>
@@ -219,7 +215,6 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
             >
               <AdminSidebarPanel
                 collapsed={collapsed}
-                role={role}
               />
             </Sidebar>
   
@@ -235,7 +230,7 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
               />
               <main
                 dir='ltr'
-                className='admin-scroll flex-1 overflow-y-auto overflow-x-hidden bg-[#faf6f4] text-[#241d20]'
+                className='admin-scroll flex-1 overflow-y-auto overflow-x-hidden bg-canvas text-ink'
               >
                 <div
                   dir='rtl'

@@ -59,7 +59,7 @@ const SheetContent = React.forwardRef<
         ref={ref}
         className={cn(
           bare
-            ? 'h-full border-l border-[#eadfdb] bg-background shadow-lg outline-none'
+            ? 'h-full border-l border-line bg-background shadow-lg outline-none'
             : 'h-full w-full max-w-lg border-l border-border bg-background shadow-lg outline-none',
           'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
           'data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full',

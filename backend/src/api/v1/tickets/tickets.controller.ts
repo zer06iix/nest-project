@@ -10,10 +10,10 @@ import {
 	Patch,
 	Post,
 	Query,
-	Req,
 	UseGuards,
 } from '@nestjs/common';
-import { type Request } from 'express';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { CreateTicketMessageDto } from './dto/create-ticket-message.dto';
@@ -21,12 +21,8 @@ import { UpdateTicketDto } from './dto/update-ticket.dto';
 import { TicketsService } from './tickets.service';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
 import { ResponseMessage } from '../common/decorators/response-message.decorator';
-import { Role } from '../common/enums/role.enum';
 import { TicketStatus } from './enums/ticket-status.enum';
 import { RoleGuard } from '../common/guards/role.guard';
-import { Roles } from '../common/decorators/role.decorator';
-
-type AuthenticatedRequest = Request & { user: { userId: string; role: Role } };
 
 @ApiTags('تیکت‌ها')
 @ApiBearerAuth('jwt')
@@ -39,11 +35,10 @@ export class TicketsController {
 	@HttpCode(HttpStatus.CREATED)
 	@ResponseMessage('تیکت با موفقیت ساخته شد')
 	@ApiOperation({ summary: 'ساخت تیکت' })
-	create(@Body() dto: CreateTicketDto, @Req() req: AuthenticatedRequest) {
-		return this.ticketService.create(dto, req.user.userId);
+	create(@Body() dto: CreateTicketDto, @CurrentUser() user: AuthenticatedUser) {
+		return this.ticketService.create(dto, user.id);
 	}
 
-	@Roles(Role.ADMIN)
 	@Get()
 	@ResponseMessage('لیست تیکت ها با موفقیت دریافت شد')
 	@ApiOperation({ summary: 'دریافت تیکت های کاربر یا همه تیکت ها برای مدیر' })
@@ -51,26 +46,25 @@ export class TicketsController {
 	@ApiQuery({ name: 'limit', required: false, type: Number, example: 20 })
 	@ApiQuery({ name: 'status', required: false, enum: TicketStatus })
 	findAll(
-		@Req() req: AuthenticatedRequest,
+		@CurrentUser() user: AuthenticatedUser,
 		@Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
 		@Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number,
 		@Query('status') status?: TicketStatus,
 	) {
 		return this.ticketService.findAll(
-			req.user.userId,
-			req.user.role,
+			user.id,
+			user.role,
 			page,
 			Math.min(limit, 100),
 			status,
 		);
 	}
 
-	// @Roles(Role.ADMIN)
 	@Get(':id')
 	@ResponseMessage('تیکت با موفقیت پیدا شد')
 	@ApiOperation({ summary: 'پیدا کردن یک تیکت' })
-	findOne(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
-		return this.ticketService.findOne(id, req.user.userId, req.user.role);
+	findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+		return this.ticketService.findOne(id, user.id, user.role);
 	}
 
 	@Patch(':id')
@@ -79,9 +73,9 @@ export class TicketsController {
 	update(
 		@Param('id') id: string,
 		@Body() dto: UpdateTicketDto,
-		@Req() req: AuthenticatedRequest,
+		@CurrentUser() user: AuthenticatedUser,
 	) {
-		return this.ticketService.update(id, dto, req.user.userId, req.user.role);
+		return this.ticketService.update(id, dto, user.id, user.role);
 	}
 
 	@Post(':id/messages')
@@ -91,8 +85,8 @@ export class TicketsController {
 	addMessage(
 		@Param('id') id: string,
 		@Body() dto: CreateTicketMessageDto,
-		@Req() req: AuthenticatedRequest,
+		@CurrentUser() user: AuthenticatedUser,
 	) {
-		return this.ticketService.addMessage(id, req.user.userId, req.user.role, dto.body);
+		return this.ticketService.addMessage(id, user.id, user.role, dto.body);
 	}
 }

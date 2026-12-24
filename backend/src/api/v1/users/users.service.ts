@@ -3,11 +3,16 @@ import {
 	NotFoundException,
 	ConflictException,
 	BadRequestException,
+	ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 import { plainToInstance } from 'class-transformer';
+import { isStaffRole } from '@rookteen/shared';
+import { ROLE_PERMISSIONS } from '../common/constants/role-permissions.constant';
+import { Permission } from '../common/enums/permission.enum';
+import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
@@ -22,13 +27,24 @@ export class UsersService {
 		private readonly userRepository: Repository<User>,
 	) {}
 
+	private async assertActorCan(actor: AuthenticatedUser | undefined, permission: Permission) {
+		const current = actor && (await this.userRepository.findOneBy({ id: actor.id }));
+		if (!current || !ROLE_PERMISSIONS[current.role].includes(permission)) {
+			throw new ForbiddenException('شما مجوز انجام این عملیات را ندارید');
+		}
+	}
+
 	private normalizePhone(phone: string): string {
 		const normalized = normalizeIranPhoneNumber(phone);
 		if (!normalized) throw new BadRequestException('شماره موبایل معتبر نیست');
 		return normalized;
 	}
 
-	async create(createUserDto: CreateUserDto) {
+	async create(createUserDto: CreateUserDto, actor?: AuthenticatedUser) {
+		if (isStaffRole(createUserDto.role)) {
+			await this.assertActorCan(actor, Permission.USERS_ASSIGN_ADMIN);
+		}
+
 		const normalizedPhone = this.normalizePhone(createUserDto.phoneNumber);
 		const existingUser = await this.userRepository.findOne({
 			where: { phoneNumber: normalizedPhone },
@@ -81,7 +97,17 @@ export class UsersService {
 		return this.sanitizeUser(user);
 	}
 
-	async update(id: string, updateUserDto: UpdateUserDto) {
+	async update(id: string, updateUserDto: UpdateUserDto, actor: AuthenticatedUser) {
+		const target = await this.userRepository.findOneByOrFail({ id });
+		const { role } = updateUserDto;
+		const changesRole = role !== undefined && role !== target.role;
+
+		if (changesRole && (isStaffRole(role) || isStaffRole(target.role))) {
+			await this.assertActorCan(actor, Permission.USERS_ASSIGN_ADMIN);
+		} else if (isStaffRole(target.role) && actor.id !== target.id) {
+			await this.assertActorCan(actor, Permission.USERS_ASSIGN_ADMIN);
+		}
+
 		await this.userRepository.update(id, {
 			displayName: updateUserDto.displayName,
 			role: updateUserDto.role,
@@ -97,16 +123,17 @@ export class UsersService {
 		await this.userRepository.update(id, { hashedRefreshToken });
 	}
 
-	async remove(id: string) {
+	async remove(id: string, actor: AuthenticatedUser) {
+		const target = await this.userRepository.findOneByOrFail({ id });
+		if (isStaffRole(target.role)) {
+			await this.assertActorCan(actor, Permission.USERS_REMOVE_ADMIN);
+		}
+
 		const result = await this.userRepository.delete({ id });
 
 		if (result.affected === 0) throw new NotFoundException(`کاربر با آیدی ${id} پیدا نشد`);
 	}
 
-	/**
-	 * Find user by ID - returns full User entity (for internal use only)
-	 * This includes sensitive fields like password and hashedRefreshToken
-	 */
 	async findOneByIdInternal(id: string): Promise<User> {
 		const user = await this.userRepository.findOneByOrFail({ id });
 
@@ -115,10 +142,6 @@ export class UsersService {
 		return user;
 	}
 
-	/**
-	 * Find user by phone - returns full User entity (for internal use only)
-	 * This includes sensitive fields like password and hashedRefreshToken
-	 */
 	async findOneByPhoneInternal(phoneNumber: string): Promise<User> {
 		const normalizedPhone = this.normalizePhone(phoneNumber);
 		const user = await this.userRepository.findOneBy({
@@ -130,19 +153,12 @@ export class UsersService {
 		return user;
 	}
 
-	/**
-	 * Sanitize user entity by removing sensitive fields (password, hashedRefreshToken)
-	 * and returning a safe DTO for API responses
-	 */
 	private sanitizeUser(user: User): UserResponseDto {
 		return plainToInstance(UserResponseDto, user, {
 			excludeExtraneousValues: true,
 		});
 	}
 
-	/**
-	 * Sanitize multiple user entities
-	 */
 	private sanitizeUsers(users: User[]): UserResponseDto[] {
 		return users.map((user) => this.sanitizeUser(user));
 	}

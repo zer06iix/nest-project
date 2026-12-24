@@ -14,6 +14,7 @@ import { OWNERSHIP_KEY, OwnershipConfig } from '../decorators/ownership.decorato
 import { ALLOW_DEMO_KEY } from '../decorators/allow-demo.decorator';
 import { Permission } from '../enums/permission.enum';
 import { Role } from '../enums/role.enum';
+import { hasRole } from '@rookteen/shared';
 import { ROLE_PERMISSIONS } from '../constants/role-permissions.constant';
 import { isDemoAdminId } from '../utils/demo-login';
 import { UsersService } from '../../users/users.service';
@@ -58,7 +59,7 @@ export class AccessControlGuard implements CanActivate {
 			}
 
 			const { role } = await this.usersService.findOneById(user.id);
-			if (!requiredRoles.includes(role)) {
+			if (!hasRole(role, requiredRoles)) {
 				throw new ForbiddenException('شما دسترسی لازم را برای این عملیات ندارید');
 			}
 		}

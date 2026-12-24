@@ -1,9 +1,11 @@
 'use client'
 
+import { ActionButton } from '@/components/ui/action-button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Store, CheckCircle2, Clock } from 'lucide-react'
 import { useState } from 'react'
+import { Role, isStaffRole } from '@rookteen/shared'
 import { useAuth } from '@/lib/auth'
 import { notifySoon } from '@/lib/notify'
 
@@ -192,13 +194,13 @@ export function SignupForm() {
           </p>
         )}
 
-        <button
-          className='primary-btn'
+        <ActionButton
+          variant='primary'
           type='submit'
           disabled={submitting}
         >
           {submitting ? 'در حال ثبت‌نام...' : 'ثبت‌نام'}
-        </button>
+        </ActionButton>
 
         <p className='text-center text-sm text-slate-500'>
           حساب دارید؟{' '}
@@ -243,7 +245,7 @@ export function LoginForm() {
       )
       const next = safeNext()
 
-      if (authenticatedUser.role === 'admin' || authenticatedUser.role === 'owner') {
+      if (isStaffRole(authenticatedUser.role)) {
         router.push(next?.startsWith('/admin') ? next : '/admin')
       } else if (isSeller) {
         router.push(next ?? '/seller/dashboard')
@@ -309,13 +311,13 @@ export function LoginForm() {
           </p>
         )}
 
-        <button
-          className='primary-btn'
+        <ActionButton
+          variant='primary'
           type='submit'
           disabled={submitting}
         >
           {submitting ? 'در حال ورود...' : 'ورود'}
-        </button>
+        </ActionButton>
 
         <p className='text-center text-sm text-slate-500'>
           حساب ندارید؟{' '}
@@ -410,9 +412,9 @@ export function SellerRegisterForm() {
           <p className='text-sm leading-7 text-slate-500'>
             پس از بررسی اطلاعات، نتیجه در حساب کاربری شما نمایش داده می‌شود.
           </p>
-          <button
+          <ActionButton
             type='button'
-            className='secondary-btn'
+            variant='secondary'
             disabled={checking}
             onClick={async () => {
               setChecking(true)
@@ -421,7 +423,7 @@ export function SellerRegisterForm() {
             }}
           >
             {checking ? 'در حال بررسی...' : 'به‌روزرسانی وضعیت'}
-          </button>
+          </ActionButton>
           <Link
             href='/account'
             className='primary-btn'
@@ -537,8 +539,8 @@ export function SellerRegisterForm() {
           </p>
         )}
 
-        <button
-          className='primary-btn'
+        <ActionButton
+          variant='primary'
           type='submit'
           disabled={submitting}
         >
@@ -549,7 +551,7 @@ export function SellerRegisterForm() {
               <Store className='size-4' /> ارسال درخواست
             </>
           )}
-        </button>
+        </ActionButton>
       </form>
     </AuthShell>
   )

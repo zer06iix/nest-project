@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionButton } from '@/components/ui/action-button'
 import { useState } from 'react'
 import { Check, Store } from 'lucide-react'
 import { Header } from '@/components/marketplace'
@@ -86,12 +87,12 @@ export default function RegisterShop() {
                 </span>
                 <h2>درخواست شما ثبت شد</h2>
                 <p>کارشناسان روک‌تین به‌زودی با شما تماس می‌گیرند.</p>
-                <button
+                <ActionButton
                   onClick={() => setSent(false)}
-                  className='secondary-btn'
+                  variant='secondary'
                 >
                   ثبت درخواست جدید
-                </button>
+                </ActionButton>
               </div>
             ) : (
               <form onSubmit={submit}>
@@ -176,13 +177,14 @@ export default function RegisterShop() {
                     placeholder='توضیحات کوتاه در مورد فروشگاه و محصولات شما'
                   />
                 </label>
-                <button
-                  className='primary-btn mt-2 w-full'
+                <ActionButton
+                  variant='primary'
+                  className='mt-2 w-full'
                   type='submit'
                   disabled={submitting || !user}
                 >
                   {submitting ? 'در حال ثبت...' : 'ارسال درخواست همکاری'}
-                </button>
+                </ActionButton>
               </form>
             )}
           </div>

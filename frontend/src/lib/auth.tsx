@@ -25,9 +25,8 @@ import {
   type SellerApplication as ApiSellerApplication,
 } from './admin-api'
 import { API_URL, ApiError, apiRequest } from './http'
-import type { AdminRole } from './admin-data'
+import { Role, isStaffRole, parseRole } from '@rookteen/shared'
 
-export type BackendRole = 'user' | 'admin' | 'owner'
 export type SellerApplicationStatus = 'pending' | 'approved' | 'rejected'
 
 export interface User {
@@ -35,8 +34,7 @@ export interface User {
   fullName: string
   email?: string
   phone: string
-  role: BackendRole
-  adminRole?: AdminRole
+  role: Role
   avatar?: string
   isDemo?: boolean
 }
@@ -80,14 +78,6 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-const ADMIN_SUB_ROLES: AdminRole[] = [
-  'super_admin',
-  'product_manager',
-  'seller_manager',
-  'support_manager',
-  'analyst',
-]
-const BACKEND_ROLES: BackendRole[] = ['user', 'admin', 'owner']
 const SESSION_SYNC_TIMEOUT_MS = 6000
 const SYNC_THROTTLE_MS = 15000
 const PENDING_POLL_MS = 60000
@@ -99,30 +89,14 @@ interface AuthResponse<T = unknown> {
   data?: T
 }
 
-function normalizeBackendRole(raw: unknown): BackendRole {
-  const role = String(raw ?? '').toLowerCase()
-  if (role === 'admin' || role === 'owner' || role === 'user') return role
-  if (ADMIN_SUB_ROLES.includes(role as AdminRole)) return 'admin'
-  return 'user'
-}
-
 function mapUser(payload: unknown, fallback?: { phone?: string; id?: string }): User {
   const p = payload as Record<string, unknown> | undefined
-  const backendRole = normalizeBackendRole(p?.role)
-  const explicitAdminRole = String(p?.adminRole ?? p?.admin_role ?? '')
-  const subRole =
-    ADMIN_SUB_ROLES.find(r => r === backendRole || r === explicitAdminRole) ??
-    (backendRole === 'admin' || backendRole === 'owner'
-      ? ADMIN_SUB_ROLES.find(r => r === explicitAdminRole)
-      : undefined)
-
   return {
     id: String(p?.id ?? p?.sub ?? p?.userId ?? fallback?.id ?? crypto.randomUUID()),
     fullName: String(p?.displayName ?? p?.display_name ?? p?.fullName ?? p?.name ?? 'کاربر'),
     phone: String(p?.phoneNumber ?? p?.phone_number ?? p?.phone ?? fallback?.phone ?? ''),
     email: p?.email ? String(p.email) : undefined,
-    role: backendRole,
-    adminRole: subRole,
+    role: parseRole(p?.role),
     avatar: p?.avatar ? String(p.avatar) : undefined,
     isDemo: p?.is_demo === true || p?.isDemo === true,
   }
@@ -150,21 +124,16 @@ function mapApplication(app: ApiSellerApplication): SellerApplication {
 function normalizeStoredUser(raw: unknown): User | null {
   if (!raw || typeof raw !== 'object') return null
   const p = raw as Record<string, unknown>
-  const role = normalizeBackendRole(p.role)
+  const role = parseRole(p.role, Role.USER)
   return {
     id: String(p.id ?? ''),
     fullName: String(p.fullName ?? 'کاربر'),
     phone: String(p.phone ?? ''),
     email: p.email ? String(p.email) : undefined,
     role,
-    adminRole: ADMIN_SUB_ROLES.find(r => r === p.adminRole) ?? undefined,
     avatar: p.avatar ? String(p.avatar) : undefined,
     isDemo: p.isDemo === true,
   }
-}
-
-function isStaffRole(role: BackendRole): boolean {
-  return role === 'admin' || role === 'owner'
 }
 
 function deriveIsSeller(app: SellerApplication | null): boolean {
@@ -439,5 +408,3 @@ export function useAuth() {
 
   return value
 }
-
-export { isStaffRole, BACKEND_ROLES }

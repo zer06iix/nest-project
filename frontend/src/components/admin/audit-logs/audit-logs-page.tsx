@@ -49,7 +49,7 @@ export function AuditLogsPage() {
         />
 
         <div className={cn(CARD, 'overflow-hidden')}>
-          <div className='divide-y divide-[#eadfdb]'>
+          <div className='divide-y divide-line'>
             {logs.map(log => (
               <AuditLogRow
                 key={log.id}
@@ -58,7 +58,7 @@ export function AuditLogsPage() {
             ))}
             {logs.length === 0 && <AuditLogEmptyRow />}
           </div>
-          <div className='border-t border-[#eadfdb] px-5 py-3.5 text-xs text-[#6b6065]'>
+          <div className='border-t border-line px-5 py-3.5 text-xs text-ink-soft'>
             صفحه {PAGE.toLocaleString('fa-IR')}
           </div>
         </div>

@@ -13,6 +13,7 @@ import { User } from '../users/entities/user.entity';
 import { TicketMessage } from './entities/ticket-messages.entity';
 import { TicketStatus } from './enums/ticket-status.enum';
 import { Role } from '../common/enums/role.enum';
+import { isStaffRole } from '@rookteen/shared';
 
 @Injectable()
 export class TicketsService {
@@ -35,7 +36,7 @@ export class TicketsService {
 	async findAll(userId: string, role: Role, page = 1, limit = 20, status?: TicketStatus) {
 		const where: FindOptionsWhere<Ticket> = {};
 
-		if (role !== Role.ADMIN) where.userId = userId;
+		if (!isStaffRole(role)) where.userId = userId;
 
 		if (status) where.status = status;
 
@@ -73,7 +74,7 @@ export class TicketsService {
 
 		this.assertCanAccess(ticket, userId, role);
 
-		if (role !== Role.ADMIN) {
+		if (!isStaffRole(role)) {
 			if (dto.status && dto.status !== TicketStatus.CLOSED)
 				throw new ForbiddenException('تغییر وضعیت تیکت فقط برای مدیر مجاز است');
 			if (dto.assignedToId !== undefined)
@@ -105,7 +106,7 @@ export class TicketsService {
 			body,
 		});
 
-		if (role === Role.ADMIN) ticket.status = TicketStatus.WAITING_FOR_CUSTOMER;
+		if (isStaffRole(role)) ticket.status = TicketStatus.WAITING_FOR_CUSTOMER;
 		else ticket.status = TicketStatus.IN_PROGRESS;
 
 		await this.ticketRepository.save(ticket);
@@ -122,7 +123,7 @@ export class TicketsService {
 	}
 
 	private assertCanAccess(ticket: Ticket, userId: string, role: Role) {
-		if (role !== Role.ADMIN && ticket.userId !== userId)
+		if (!isStaffRole(role) && ticket.userId !== userId)
 			throw new ForbiddenException('شما به این تیکت دسترسی ندارید');
 	}
 }

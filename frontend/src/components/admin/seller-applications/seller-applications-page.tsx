@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionButton } from '@/components/ui/action-button'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Eye, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -32,9 +33,9 @@ const STATUS_LABEL: Record<string, string> = {
 }
 
 const STATUS_TONE: Record<string, string> = {
-  pending: 'border-[#f1dfc2] bg-[#fbf3e6] text-[#8a5a12]',
-  approved: 'border-[#cce6db] bg-[#eef8f3] text-[#2f8f6b]',
-  rejected: 'border-[#f2d0d7] bg-[#fdf2f4] text-[#a52f47]',
+  pending: 'border-[#f1dfc2] bg-warning-wash text-warning-ink',
+  approved: 'border-[#cce6db] bg-[#eef8f3] text-success',
+  rejected: 'border-[#f2d0d7] bg-brand-wash text-brand',
 }
 
 const DEMO_APPLICATIONS: SellerApplication[] = [
@@ -105,9 +106,9 @@ function StatusBadge({ status }: { status: string }) {
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className='flex flex-col gap-1 border-b border-[#f1e9e6] py-3 last:border-0 sm:flex-row sm:items-start sm:gap-4'>
-      <span className='w-36 shrink-0 text-xs font-medium text-[#7a6f74]'>{label}</span>
-      <span className='min-w-0 flex-1 break-words text-sm text-[#241d20]'>{value || '—'}</span>
+    <div className='flex flex-col gap-1 border-b border-line-soft py-3 last:border-0 sm:flex-row sm:items-start sm:gap-4'>
+      <span className='w-36 shrink-0 text-xs font-medium text-ink-muted'>{label}</span>
+      <span className='min-w-0 flex-1 break-words text-sm text-ink'>{value || '—'}</span>
     </div>
   )
 }
@@ -139,14 +140,14 @@ function ReviewDialog({
         role='dialog'
         aria-modal='true'
         aria-labelledby='application-dialog-title'
-        className='relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#eadfdb] bg-white p-6 shadow-lg'
+        className='relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-lg'
       >
         <button
           type='button'
           aria-label='بستن'
           disabled={acting}
           onClick={onClose}
-          className='absolute left-3 top-3 flex size-8 items-center justify-center rounded-lg text-[#6b6065] hover:bg-[#faf6f4]'
+          className='absolute left-3 top-3 flex size-8 items-center justify-center rounded-lg text-ink-soft hover:bg-canvas'
         >
           <X className='size-4' />
         </button>
@@ -154,7 +155,7 @@ function ReviewDialog({
         <div className='flex flex-wrap items-center gap-3'>
           <h3
             id='application-dialog-title'
-            className='text-lg font-bold text-[#241d20]'
+            className='text-lg font-bold text-ink'
           >
             {mode === 'approve'
               ? 'تأیید درخواست'
@@ -183,7 +184,7 @@ function ReviewDialog({
                     href={app.websiteUrl}
                     target='_blank'
                     rel='noreferrer noopener'
-                    className='text-[#a52f47] hover:underline'
+                    className='text-brand hover:underline'
                   >
                     <bdi dir='ltr'>{app.websiteUrl}</bdi>
                   </a>
@@ -216,7 +217,7 @@ function ReviewDialog({
             />
           </div>
         ) : (
-          <p className='mt-4 text-sm leading-7 text-[#5f5559]'>
+          <p className='mt-4 text-sm leading-7 text-ink-sub'>
             {mode === 'approve'
               ? `آیا از تأیید درخواست «${app.shopName}» مطمئن هستید؟`
               : `آیا از رد درخواست «${app.shopName}» مطمئن هستید؟`}
@@ -226,42 +227,50 @@ function ReviewDialog({
         <div className='mt-6 flex flex-wrap items-center justify-end gap-2'>
           {mode === 'details' ? (
             <>
-              <button
+              <ActionButton
                 type='button'
                 onClick={onClose}
-                className='rounded-xl border border-[#eadfdb] bg-white px-4 py-2 text-sm font-medium text-[#241d20] hover:bg-[#faf6f4]'
+                variant='surface'
+                size='md'
+                className='rounded-xl'
               >
                 بستن
-              </button>
+              </ActionButton>
               {pending && (
                 <>
-                  <button
+                  <ActionButton
                     type='button'
                     onClick={() => onMode('reject')}
-                    className='rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100'
+                    variant='danger'
+                    size='md'
+                    className='rounded-xl'
                   >
                     رد درخواست
-                  </button>
-                  <button
+                  </ActionButton>
+                  <ActionButton
                     type='button'
                     onClick={() => onMode('approve')}
-                    className='rounded-xl bg-[#a52f47] px-4 py-2 text-sm font-medium text-white hover:bg-[#8e263b]'
+                    variant='brand'
+                    size='md'
+                    className='rounded-xl'
                   >
                     تأیید درخواست
-                  </button>
+                  </ActionButton>
                 </>
               )}
             </>
           ) : (
             <>
-              <button
+              <ActionButton
                 type='button'
                 disabled={acting}
                 onClick={() => onMode('details')}
-                className='rounded-xl border border-[#eadfdb] bg-white px-4 py-2 text-sm font-medium text-[#241d20] hover:bg-[#faf6f4] disabled:opacity-50'
+                variant='surface'
+                size='md'
+                className='rounded-xl disabled:opacity-50'
               >
                 بازگشت
-              </button>
+              </ActionButton>
               <button
                 type='button'
                 disabled={acting}
@@ -269,8 +278,8 @@ function ReviewDialog({
                 className={cn(
                   'rounded-xl px-4 py-2 text-sm font-medium text-white disabled:opacity-50',
                   mode === 'approve'
-                    ? 'bg-[#2f8f6b] hover:bg-[#277a5b]'
-                    : 'bg-[#a52f47] hover:bg-[#8e263b]'
+                    ? 'bg-success hover:bg-success-dark'
+                    : 'bg-brand hover:bg-brand-dark'
                 )}
               >
                 {acting ? 'در حال ثبت...' : mode === 'approve' ? 'تأیید نهایی' : 'رد نهایی'}
@@ -305,32 +314,6 @@ export function SellerApplicationsPage() {
     return () => window.clearTimeout(timer)
   }, [search])
 
-  const loadCounts = useCallback(async () => {
-    if (isDemo) {
-      setCounts({
-        pending: DEMO_APPLICATIONS.filter(a => a.status === 'pending').length,
-        approved: DEMO_APPLICATIONS.filter(a => a.status === 'approved').length,
-        rejected: DEMO_APPLICATIONS.filter(a => a.status === 'rejected').length,
-      })
-      return
-    }
-
-    try {
-      const [pending, approved, rejected] = await Promise.all([
-        fetchSellerApplications({ page: 1, limit: 1, status: 'pending' }),
-        fetchSellerApplications({ page: 1, limit: 1, status: 'approved' }),
-        fetchSellerApplications({ page: 1, limit: 1, status: 'rejected' }),
-      ])
-      setCounts({
-        pending: pending.total ?? 0,
-        approved: approved.total ?? 0,
-        rejected: rejected.total ?? 0,
-      })
-    } catch {
-      // Counts are informational; the list itself reports load errors.
-    }
-  }, [isDemo])
-
   const load = useCallback(async () => {
     const id = ++requestId.current
     setLoading(true)
@@ -344,6 +327,11 @@ export function SellerApplicationsPage() {
       )
       setItems(filtered)
       setTotal(filtered.length)
+      setCounts({
+        pending: DEMO_APPLICATIONS.filter(a => a.status === 'pending').length,
+        approved: DEMO_APPLICATIONS.filter(a => a.status === 'approved').length,
+        rejected: DEMO_APPLICATIONS.filter(a => a.status === 'rejected').length,
+      })
       setLoading(false)
       return
     }
@@ -358,6 +346,7 @@ export function SellerApplicationsPage() {
       if (id !== requestId.current) return
       setItems(data.items ?? [])
       setTotal(data.total ?? 0)
+      setCounts(data.statusCounts ?? { pending: 0, approved: 0, rejected: 0 })
     } catch (err) {
       if (id !== requestId.current) return
       setItems([])
@@ -373,10 +362,6 @@ export function SellerApplicationsPage() {
   useEffect(() => {
     void load()
   }, [load])
-
-  useEffect(() => {
-    void loadCounts()
-  }, [loadCounts])
 
   useEffect(() => {
     if (!dialog) return
@@ -400,7 +385,7 @@ export function SellerApplicationsPage() {
         id: 'application-decision',
       })
       setDialog(null)
-      await Promise.all([load(), loadCounts()])
+      await load()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'ثبت تصمیم انجام نشد. دوباره تلاش کنید.', {
         id: 'application-decision-error',
@@ -431,7 +416,7 @@ export function SellerApplicationsPage() {
             label='در انتظار بررسی'
             value={counts.pending}
             hint='نیازمند تصمیم'
-            hintClassName='text-[#8a5a12]'
+            hintClassName='text-warning-ink'
           />
           <StatTile
             label='تأیید شده'
@@ -442,19 +427,19 @@ export function SellerApplicationsPage() {
             label='رد شده'
             value={counts.rejected}
             hint='درخواست‌های ردشده'
-            hintClassName='text-[#a52f47]'
+            hintClassName='text-brand'
           />
         </div>
 
         <div className={cn(CARD, 'overflow-hidden')}>
-          <div className='flex flex-col gap-3 border-b border-[#eadfdb] px-5 py-4 lg:flex-row lg:items-center lg:justify-between'>
+          <div className='flex flex-col gap-3 border-b border-line px-5 py-4 lg:flex-row lg:items-center lg:justify-between'>
             <div className='relative w-full lg:w-80'>
               <Search
-                className='pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-[#7a6f74]'
+                className='pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted'
                 aria-hidden
               />
               <input
-                className='h-10 w-full rounded-xl border border-[#eadfdb] bg-[#faf6f4]/60 ps-9 pe-3 text-sm text-[#241d20] outline-none transition-colors placeholder:text-[#7a6f74] focus:border-[#a52f47] focus:bg-white focus:ring-1 focus:ring-[#a52f47]/30'
+                className='h-10 w-full rounded-xl border border-line bg-canvas/60 ps-9 pe-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-brand focus:bg-white focus:ring-1 focus:ring-brand/30'
                 placeholder='جستجوی نام فروشگاه یا شماره تماس...'
                 aria-label='جستجوی درخواست‌ها'
                 value={search}
@@ -485,34 +470,34 @@ export function SellerApplicationsPage() {
           </div>
 
           {loading ? (
-            <div className='flex h-64 items-center justify-center text-sm text-[#7a6f74]'>
+            <div className='flex h-64 items-center justify-center text-sm text-ink-muted'>
               در حال بارگذاری...
             </div>
           ) : items.length === 0 ? (
-            <div className='flex h-64 items-center justify-center px-4 text-center text-sm text-[#7a6f74]'>
+            <div className='flex h-64 items-center justify-center px-4 text-center text-sm text-ink-muted'>
               درخواستی برای نمایش یافت نشد.
             </div>
           ) : (
-            <ul className='divide-y divide-[#eadfdb]/70'>
+            <ul className='divide-y divide-line/70'>
               {items.map(app => (
                 <li
                   key={app.id}
-                  className='flex flex-col gap-4 px-5 py-4 transition-colors hover:bg-[#fffaf9] md:flex-row md:items-center'
+                  className='flex flex-col gap-4 px-5 py-4 transition-colors hover:bg-canvas-light md:flex-row md:items-center'
                 >
-                  <span className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#fff0ed] text-base font-bold text-[#a52f47]'>
+                  <span className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-base font-bold text-brand'>
                     {Array.from(app.shopName)[0] ?? '؟'}
                   </span>
                   <div className='min-w-0 flex-1'>
                     <div className='flex flex-wrap items-center gap-2'>
-                      <b className='text-sm font-bold text-[#241d20]'>{app.shopName}</b>
+                      <b className='text-sm font-bold text-ink'>{app.shopName}</b>
                       <StatusBadge status={app.status} />
                     </div>
-                    <p className='mt-1 text-xs text-[#5f5559]'>
+                    <p className='mt-1 text-xs text-ink-sub'>
                       <bdi dir='ltr'>{app.contactPhone ?? 'بدون شماره تماس'}</bdi>
                       {' · '}
                       {app.category ?? 'بدون دسته‌بندی'}
                     </p>
-                    <p className='mt-0.5 text-xs text-[#7a6f74]'>
+                    <p className='mt-0.5 text-xs text-ink-muted'>
                       تعداد محصولات:{' '}
                       {app.productCount ? Number(app.productCount).toLocaleString('fa-IR') : '—'}
                       {' · '}
@@ -520,29 +505,35 @@ export function SellerApplicationsPage() {
                     </p>
                   </div>
                   <div className='flex flex-wrap items-center gap-2'>
-                    <button
+                    <ActionButton
                       type='button'
                       onClick={() => setDialog({ app, mode: 'details' })}
-                      className='inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#eadfdb] bg-white px-3 text-xs font-medium text-[#241d20] hover:bg-[#faf6f4]'
+                      variant='surface'
+                      size='compact'
+                      className='inline-flex items-center gap-1.5 rounded-xl'
                     >
                       <Eye className='size-4' /> جزئیات
-                    </button>
+                    </ActionButton>
                     {app.status === 'pending' && (
                       <>
-                        <button
+                        <ActionButton
                           type='button'
                           onClick={() => setDialog({ app, mode: 'approve' })}
-                          className='inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#2f8f6b] px-3 text-xs font-medium text-white hover:bg-[#277a5b]'
+                          variant='success'
+                          size='compact'
+                          className='inline-flex items-center gap-1.5 rounded-xl'
                         >
                           <Check className='size-4' /> تأیید درخواست
-                        </button>
-                        <button
+                        </ActionButton>
+                        <ActionButton
                           type='button'
                           onClick={() => setDialog({ app, mode: 'reject' })}
-                          className='inline-flex h-9 items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 text-xs font-medium text-red-700 hover:bg-red-100'
+                          variant='danger'
+                          size='compact'
+                          className='inline-flex items-center gap-1.5 rounded-xl'
                         >
                           <X className='size-4' /> رد درخواست
-                        </button>
+                        </ActionButton>
                       </>
                     )}
                   </div>

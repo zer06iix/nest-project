@@ -5,11 +5,11 @@ import { SellerApplicationsController } from './seller-applications.controller';
 import { SellerApplication } from './entities/seller-application.entity';
 import { UsersModule } from '../users/users.module';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
-import { RoleGuard } from '../common/guards/role.guard';
+import { AccessControlGuard } from '../common/guards/access-control.guard';
 
 @Module({
 	imports: [TypeOrmModule.forFeature([SellerApplication]), UsersModule],
 	controllers: [SellerApplicationsController],
-	providers: [SellerApplicationsService, JwtAccessGuard, RoleGuard],
+	providers: [SellerApplicationsService, JwtAccessGuard, AccessControlGuard],
 })
 export class SellerApplicationsModule {}

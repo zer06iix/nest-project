@@ -37,7 +37,7 @@ export function TopShopsCard({ shops, className }: { shops: ShopRow[]; className
         </div>
         <Link
           href={ROUTES.shops}
-          className='text-[13px] font-bold text-[#a52f47] hover:underline'
+          className='text-[13px] font-bold text-brand hover:underline'
         >
           مشاهده همه
         </Link>
@@ -54,30 +54,30 @@ export function TopShopsCard({ shops, className }: { shops: ShopRow[]; className
           {ranked.map((shop, i) => (
             <li
               key={shop.name}
-              className='border-b border-[#f1e9e6] last:border-0'
+              className='border-b border-line-soft last:border-0'
             >
               <Link
                 href={ROUTES.shops}
-                className='grid grid-cols-[1.25rem_2.25rem_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-lg px-1 py-3 outline-none transition-colors hover:bg-[#faf6f4] focus-visible:ring-3 focus-visible:ring-[#a52f47]/30'
+                className='grid grid-cols-[1.25rem_2.25rem_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-lg px-1 py-3 outline-none transition-colors hover:bg-canvas focus-visible:ring-3 focus-visible:ring-brand/30'
               >
-                <span className='text-center text-sm font-bold tabular-nums text-[#7a6f74]'>
+                <span className='text-center text-sm font-bold tabular-nums text-ink-muted'>
                   {faDigits(i + 1)}
                 </span>
-                <span className='flex size-9 items-center justify-center rounded-xl bg-[#fbeef0] text-sm font-extrabold text-[#a52f47]'>
+                <span className='flex size-9 items-center justify-center rounded-xl bg-[#fbeef0] text-sm font-extrabold text-brand'>
                   {shop.name[0]}
                 </span>
                 <span className='min-w-0'>
-                  <b className='block truncate text-sm font-bold text-[#241d20]'>
+                  <b className='block truncate text-sm font-bold text-ink'>
                     <bdi>{shop.name}</bdi>
                   </b>
-                  <span className='mt-0.5 flex gap-3 text-xs text-[#6b6065]'>
+                  <span className='mt-0.5 flex gap-3 text-xs text-ink-soft'>
                     <span>{fmtCompact(shop.clicks)} کلیک</span>
                     <span>{fmt(shop.products)} محصول</span>
                   </span>
                 </span>
                 <bdi
                   dir='ltr'
-                  className='justify-self-end rounded-full bg-[#e8f4ee] px-2 py-0.5 text-xs font-bold tabular-nums text-[#1f6e4e]'
+                  className='justify-self-end rounded-full bg-[#e8f4ee] px-2 py-0.5 text-xs font-bold tabular-nums text-success-ink'
                 >
                   {fmtPct(shop.growth)}
                 </bdi>

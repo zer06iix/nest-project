@@ -58,7 +58,7 @@ export function OverviewPage() {
   return (
     <AdminFrame title='نمای کلی'>
       <DirectionProvider direction='rtl'>
-        <div className='min-h-[calc(100vh-57px)] bg-[#faf6f4] text-[#241d20]'>
+        <div className='min-h-[calc(100vh-57px)] bg-canvas text-ink'>
           <div className='mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 md:px-8 md:py-8'>
             {!data ? (
               <OverviewSkeleton />

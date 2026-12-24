@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionButton } from '@/components/ui/action-button'
 import { CircleDollarSign } from 'lucide-react'
 import { AdminFrame } from '@/components/admin/layout'
 import { CARD } from '@/components/admin/overview/theme'
@@ -22,20 +23,22 @@ export function FinancialReportPage() {
           title='عملکرد مالی پلتفرم'
           description='روک‌تین درآمد قطعی فروشگاه‌ها را ثبت نمی‌کند؛ این صفحه فقط شاخص‌های قابل مشاهده را نشان می‌دهد.'
           action={
-            <button
+            <ActionButton
               type='button'
               onClick={() => notifySoon('دریافت گزارش')}
-              className='inline-flex items-center gap-2 rounded-xl border border-[#eadfdb] bg-white px-4 py-2.5 text-sm font-medium text-[#241d20] transition-colors hover:bg-[#faf6f4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a52f47]/30'
+              variant='surface'
+              size='lg'
+              className='inline-flex items-center gap-2 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30'
             >
               دریافت گزارش
-            </button>
+            </ActionButton>
           }
         />
 
         <div className={cn(CARD, 'p-8 text-center')}>
-          <CircleDollarSign className='mx-auto mb-3 size-10 text-[#a52f47]' />
-          <h3 className='text-lg font-bold text-[#241d20]'>داده مالی مستقیم موجود نیست</h3>
-          <p className='mx-auto mt-2 max-w-[520px] text-xs leading-relaxed text-[#6b6065]'>
+          <CircleDollarSign className='mx-auto mb-3 size-10 text-brand' />
+          <h3 className='text-lg font-bold text-ink'>داده مالی مستقیم موجود نیست</h3>
+          <p className='mx-auto mt-2 max-w-[520px] text-xs leading-relaxed text-ink-soft'>
             فروش و درآمد نهایی داخل سیستم فروشگاه‌ها انجام می‌شود. برای تحلیل مالی، گزارش کلیک
             خروجی، ارجاع و کمپین‌ها را بررسی کنید.
           </p>
@@ -44,10 +47,10 @@ export function FinancialReportPage() {
             {FIGURES.map(item => (
               <div
                 key={item.label}
-                className='flex flex-col rounded-xl border border-[#eadfdb] bg-[#faf6f4]/50 p-4'
+                className='flex flex-col rounded-xl border border-line bg-canvas/50 p-4'
               >
-                <span className='text-xs text-[#6b6065]'>{item.label}</span>
-                <b className='mt-1 text-lg font-bold tabular-nums text-[#241d20]'>{item.value}</b>
+                <span className='text-xs text-ink-soft'>{item.label}</span>
+                <b className='mt-1 text-lg font-bold tabular-nums text-ink'>{item.value}</b>
               </div>
             ))}
           </div>

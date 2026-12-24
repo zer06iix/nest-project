@@ -2,8 +2,8 @@
 
 import { useEffect, type ReactNode } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { useAuth, type BackendRole } from '@/lib/auth'
-import { isAdminRole } from '@/lib/navigation'
+import { Role, hasRole } from '@rookteen/shared'
+import { useAuth } from '@/lib/auth'
 
 export function AuthGuard({
   roles,
@@ -12,7 +12,7 @@ export function AuthGuard({
   loadingFallback,
   unauthorizedFallback = null,
 }: {
-  roles?: BackendRole[]
+  roles?: Role[]
   children: ReactNode
   redirectTo?: string
   loadingFallback?: ReactNode
@@ -39,10 +39,7 @@ export function AuthGuard({
   }
 
   if (roles && roles.length > 0) {
-    const allowed =
-      roles.includes(user.role) ||
-      (roles.includes('admin') && isAdminRole(user.role))
-    if (!allowed) return <>{unauthorizedFallback}</>
+    if (!hasRole(user.role, roles)) return <>{unauthorizedFallback}</>
   }
 
   return <>{children}</>

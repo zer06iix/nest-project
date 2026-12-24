@@ -1,4 +1,5 @@
 import { Entity, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { ADMIN_TITLES } from '@rookteen/shared';
 import { NanoidEntity } from '../../common/entities/nanoid.entity';
 
 @Entity('admins')
@@ -14,14 +15,7 @@ export class Admin extends NanoidEntity {
 
 	@Column({
 		type: 'enum',
-		enum: [
-			'super_admin',
-			'admin',
-			'product_manager',
-			'seller_manager',
-			'support_manager',
-			'analyst',
-		],
+		enum: [...ADMIN_TITLES],
 		default: 'admin',
 	})
 	role!: string;

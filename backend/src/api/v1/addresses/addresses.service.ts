@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { Address } from './entities/address.entity';
 import { CreateAddressDto } from './dto/create-address.dto';
@@ -6,6 +6,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { UsersService } from '../users/users.service';
 import { UpdateAddressDto } from './dto/update-address.dto';
 import { User } from '../users/entities/user.entity';
+
+import { isStaffRole } from '@rookteen/shared';
+import type { AuthenticatedUser } from '../common/types/authenticated-user';
 
 @Injectable()
 export class AddressesService {
@@ -36,9 +39,7 @@ export class AddressesService {
 			.getMany();
 	}
 
-	async findUserAddresses(userId: string, requesterId?: string) {
-		// If requesterId is provided and different from userId, verify ownership
-		// For admin users, this check can be bypassed (handled by guard)
+	async findUserAddresses(userId: string) {
 		const user = await this.userRepository.findOne({
 			where: { id: userId },
 			relations: { addresses: true },
@@ -55,6 +56,20 @@ export class AddressesService {
 		if (!address) throw new NotFoundException('آدرسی با این آیدی پیدا نشد');
 
 		return address;
+	}
+
+	async findOneFor(id: string, actor: AuthenticatedUser) {
+		const address = await this.addressRepository.findOneOrFail({
+			where: { id },
+			relations: { user: true },
+		});
+
+		if (!isStaffRole(actor.role) && address.user?.id !== actor.id) {
+			throw new ForbiddenException('شما به این آدرس دسترسی ندارید');
+		}
+
+		const { user: _user, ...result } = address;
+		return result;
 	}
 
 	async update(id: string, updateAddressDto: UpdateAddressDto) {

@@ -19,7 +19,7 @@ export function PriceHistoryPage() {
           title='تغییرات قیمت'
           description='رصد تغییرات قیمت و اختلاف پیشنهادها در فروشگاه‌های متصل.'
           action={
-            <select className='block h-10 rounded-xl border border-[#eadfdb] bg-white px-3 text-sm text-[#241d20] outline-none focus:border-[#a52f47] focus:ring-1 focus:ring-[#a52f47]/30'>
+            <select className='block h-10 rounded-xl border border-line bg-white px-3 text-sm text-ink outline-none focus:border-brand focus:ring-1 focus:ring-brand/30'>
               <option>۲۴ ساعت گذشته</option>
               <option>۷ روز گذشته</option>
               <option>۳۰ روز گذشته</option>

@@ -3,9 +3,7 @@
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { permissions, type AdminRole, type EntityKey } from '@/lib/admin-data'
 import {
-  ALWAYS_ALLOWED,
   adminNavGroups,
   adminSettingsItem,
   isAdminItemActive,
@@ -16,18 +14,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 // Re-exported for any file that imported it from here before.
 export const navGroups = adminNavGroups
-
-export function getVisibleGroups(role: AdminRole): AdminNavGroup[] {
-  return adminNavGroups
-    .map(group => ({
-      ...group,
-      items: group.items.filter(
-        item =>
-          ALWAYS_ALLOWED.includes(item.key) || permissions[role].includes(item.key as EntityKey)
-      ),
-    }))
-    .filter(group => group.items.length > 0)
-}
 
 /*
  * Sizing contract (this is what makes the collapse smooth):
@@ -72,10 +58,10 @@ function SidebarLink({
         className={cn(
           'relative flex h-10 w-full items-center overflow-hidden rounded-xl text-[13px] font-medium outline-none',
           'transition-[background-color,color,box-shadow,font-weight] duration-350 ease-out motion-reduce:transition-none',
-          'focus-visible:ring-2 focus-visible:ring-[#a52f47]/40',
+          'focus-visible:ring-2 focus-visible:ring-brand/40',
           active
-            ? 'bg-[#fff0ed] font-semibold text-[#a52f47]'
-            : 'text-[#5f5559] hover:bg-[#faf6f4] hover:text-[#241d20]'
+            ? 'bg-brand-tint font-semibold text-brand'
+            : 'text-ink-sub hover:bg-canvas hover:text-ink'
         )}
         style={{ fontFamily: "'IRANSansXV', 'IRANSansX', sans-serif" }}
       >
@@ -84,7 +70,7 @@ function SidebarLink({
           <span
             aria-hidden
             className={cn(
-              'absolute end-2.5 top-2 size-2 rounded-full bg-[#a52f47] ring-2 ring-white',
+              'absolute end-2.5 top-2 size-2 rounded-full bg-brand ring-2 ring-white',
               count > 0 && collapsed ? 'opacity-100' : 'opacity-0',
               FADE
             )}
@@ -101,7 +87,7 @@ function SidebarLink({
         {count > 0 && (
           <span
             className={cn(
-              'me-2 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#a52f47] px-1.5 text-[10px] font-bold text-white',
+              'me-2 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand px-1.5 text-[10px] font-bold text-white',
               fade(collapsed)
             )}
           >
@@ -126,7 +112,7 @@ export function SidebarBrand({
       href='/admin'
       onClick={onNavigate}
       aria-label='روک‌تین، پنل مدیریت'
-      className='flex h-16 shrink-0 items-center overflow-hidden border-b border-[#eadfdb] px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a52f47]/40'
+      className='flex h-16 shrink-0 items-center overflow-hidden border-b border-line px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40'
     >
       <span className='flex h-10 w-12 shrink-0 items-center justify-center'>
         <span className='flex size-9 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground'>
@@ -134,8 +120,8 @@ export function SidebarBrand({
         </span>
       </span>
       <span className={cn('flex min-w-0 flex-col whitespace-nowrap leading-tight', fade(collapsed))}>
-        <b className='truncate text-sm font-bold text-[#241d20]'>روک‌تین</b>
-        <span className='truncate text-[11px] text-[#7a6f74]'>پنل مدیریت</span>
+        <b className='truncate text-sm font-bold text-ink'>روک‌تین</b>
+        <span className='truncate text-[11px] text-ink-muted'>پنل مدیریت</span>
       </span>
     </Link>
   )
@@ -143,16 +129,15 @@ export function SidebarBrand({
 
 interface SidebarNavProps {
   collapsed: boolean
-  role: AdminRole
   /** e.g. { applications: 4 }. Badge is hidden when the value is 0 or missing. */
   badges?: Record<string, number>
   /** called after a link is clicked (use it to close the mobile drawer) */
   onNavigate?: () => void
 }
 
-export function SidebarNav({ collapsed, role, badges = {}, onNavigate }: SidebarNavProps) {
+export function SidebarNav({ collapsed, badges = {}, onNavigate }: SidebarNavProps) {
   const pathname = usePathname()
-  const groups = getVisibleGroups(role)
+  const groups = adminNavGroups
 
   return (
     <nav
@@ -166,7 +151,7 @@ export function SidebarNav({ collapsed, role, badges = {}, onNavigate }: Sidebar
           <div className='relative h-8'>
             <p
               className={cn(
-                'absolute inset-x-3.5 top-1/2 -translate-y-1/2 truncate whitespace-nowrap text-[11px] font-semibold text-[#7a6f74]',
+                'absolute inset-x-3.5 top-1/2 -translate-y-1/2 truncate whitespace-nowrap text-[11px] font-semibold text-ink-muted',
                 fade(collapsed)
               )}
             >
@@ -175,7 +160,7 @@ export function SidebarNav({ collapsed, role, badges = {}, onNavigate }: Sidebar
             <span
               aria-hidden
               className={cn(
-                'absolute inset-x-3 top-1/2 h-px -translate-y-1/2 bg-[#eadfdb]',
+                'absolute inset-x-3 top-1/2 h-px -translate-y-1/2 bg-line',
                 FADE,
                 collapsed ? 'opacity-100 group-data-[animate=true]/sidebar:delay-100' : 'opacity-0'
               )}
@@ -207,7 +192,6 @@ export function SidebarNav({ collapsed, role, badges = {}, onNavigate }: Sidebar
 /** Brand + scrollable nav + pinned Settings. Used by the desktop rail and the mobile drawer. */
 export function AdminSidebarPanel({
   collapsed,
-  role,
   badges,
   onNavigate,
 }: SidebarNavProps) {
@@ -223,13 +207,12 @@ export function AdminSidebarPanel({
       <div className='min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
         <SidebarNav
           collapsed={collapsed}
-          role={role}
           badges={badges}
           onNavigate={onNavigate}
         />
       </div>
 
-      <div className='shrink-0 border-t border-[#eadfdb] p-3'>
+      <div className='shrink-0 border-t border-line p-3'>
         <SidebarLink
           item={adminSettingsItem}
           active={isAdminItemActive(adminSettingsItem.href, pathname)}

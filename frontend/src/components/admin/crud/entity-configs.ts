@@ -1,4 +1,12 @@
 import {
+  ADMIN_TITLE_LABELS,
+  ADMIN_TITLES,
+  ROLE_LABELS,
+  ROLES,
+  parseRole,
+  type AdminTitle,
+} from '@rookteen/shared'
+import {
   fetchSellers,
   createSeller,
   updateSeller,
@@ -154,8 +162,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       id: item.id,
       name: item.displayName,
       subtitle: item.email ?? 'بدون ایمیل',
-      status:
-        item.role === 'super_admin' ? 'مدیر ارشد' : item.role === 'admin' ? 'مدیر' : item.role,
+      status: ADMIN_TITLE_LABELS[item.role as AdminTitle] ?? item.role,
       meta: item.userId ?? 'بدون کاربر',
       value: item.isActive ? 'فعال' : 'غیرفعال',
     }),
@@ -167,10 +174,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
         key: 'role',
         label: 'نقش',
         type: 'select',
-        options: [
-          { label: 'مدیر', value: 'admin' },
-          { label: 'مدیر ارشد', value: 'super_admin' },
-        ],
+        options: ADMIN_TITLES.map(title => ({ label: ADMIN_TITLE_LABELS[title], value: title })),
       },
     ],
   },
@@ -317,7 +321,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
   },
 
   users: {
-    list: p => fetchUsers({ page: p.page, limit: p.limit, search: p.search, role: p.role }),
+    list: p => fetchUsers({ page: p.page, limit: p.limit, role: p.role || undefined }),
     create: dto =>
       createUser({
         phoneNumber: dto.phoneNumber,
@@ -331,7 +335,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       id: item.id,
       name: item.displayName,
       subtitle: item.phoneNumber ?? 'بدون شماره تماس',
-      status: item.role === 'admin' ? 'مدیر' : 'کاربر',
+      status: ROLE_LABELS[parseRole(item.role)],
       meta: item.email ?? 'بدون ایمیل',
       value: 'فعال',
     }),
@@ -343,10 +347,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
         key: 'role',
         label: 'نقش',
         type: 'select',
-        options: [
-          { label: 'کاربر', value: 'user' },
-          { label: 'مدیر', value: 'admin' },
-        ],
+        options: ROLES.map(role => ({ label: ROLE_LABELS[role], value: role })),
       },
     ],
   },

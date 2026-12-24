@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionButton } from '@/components/ui/action-button'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import {
@@ -397,12 +398,12 @@ export function Filters({ onClose }: { onClose?: () => void }) {
           <input type='checkbox' /> کالاهای موجود
         </label>
       </div>
-      <button
-        className='primary-btn'
+      <ActionButton
+        variant='primary'
         onClick={onClose}
       >
         اعمال فیلتر
-      </button>
+      </ActionButton>
     </div>
   )
 }
@@ -410,12 +411,13 @@ export function MobileFilter({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button
-        className='secondary-btn lg:hidden'
+      <ActionButton
+        variant='secondary'
+        className='lg:hidden'
         onClick={() => setOpen(true)}
       >
         <SlidersHorizontal className='size-4' /> فیلترها
-      </button>
+      </ActionButton>
       {open && (
         <div className='mobile-drawer'>
           <div className='drawer-panel'>{children}</div>

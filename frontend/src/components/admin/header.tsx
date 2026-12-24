@@ -13,9 +13,9 @@ import {
   Search,
   Settings,
 } from 'lucide-react'
-import { adminRoleLabels, type AdminRole } from '@/lib/admin-data'
-import { adminSettingsItem } from '@/lib/admin-nav'
-import { getVisibleGroups } from '@/components/admin/sidebar-nav'
+import type { Role } from '@rookteen/shared'
+import { roleLabel } from '@/lib/navigation'
+import { adminNavGroups, adminSettingsItem } from '@/lib/admin-nav'
 import { initialOf } from '@/lib/navigation'
 import {
   DropdownMenu,
@@ -40,13 +40,13 @@ interface AdminHeaderProps {
   onToggleSidebar: () => void
   collapsed: boolean
   adminName: string
-  role: AdminRole
+  role: Role
   notifications?: AdminNotification[]
   onLogout?: () => void
   settingsHref?: string
 }
 
-function AdminSearch({ role }: { role: AdminRole }) {
+function AdminSearch() {
   const router = useRouter()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -55,12 +55,12 @@ function AdminSearch({ role }: { role: AdminRole }) {
     const q = query.trim()
     if (!q) return []
     return [
-      ...getVisibleGroups(role).flatMap(g => g.items.map(i => ({ ...i, group: g.label }))),
+      ...adminNavGroups.flatMap(g => g.items.map(i => ({ ...i, group: g.label }))),
       { ...adminSettingsItem, group: 'سیستم' },
     ]
       .filter(i => i.label.includes(q) || i.group.includes(q))
       .slice(0, 6)
-  }, [query, role])
+  }, [query])
 
   const go = (href: string) => {
     setOpen(false)
@@ -121,7 +121,7 @@ function AdminSearch({ role }: { role: AdminRole }) {
 }
 
 const TOGGLE_BUTTON =
-  'size-9 shrink-0 items-center justify-center rounded-lg border border-[#eadfdb] text-[#241d20] hover:bg-[#faf6f4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a52f47]/40'
+  'size-9 shrink-0 items-center justify-center rounded-lg border border-line text-ink hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40'
 
 export function AdminHeader({
   title,
@@ -139,7 +139,7 @@ export function AdminHeader({
   const toggleLabel = collapsed ? 'باز کردن منوی کناری' : 'جمع کردن منوی کناری'
 
   return (
-    <header className='admin-topbar flex h-16 shrink-0 items-center gap-3 border-b border-[#eadfdb] bg-white px-4 sm:px-6'>
+    <header className='admin-topbar flex h-16 shrink-0 items-center gap-3 border-b border-line bg-white px-4 sm:px-6'>
       {/* Mobile: opens the drawer */}
       <button
         type='button'
@@ -163,19 +163,19 @@ export function AdminHeader({
         {collapsed ? <PanelRightOpen className='size-4' /> : <PanelRightClose className='size-4' />}
       </button>
 
-      <div className='flex min-w-0 items-center gap-1.5 text-[13px] text-[#6b6065]'>
+      <div className='flex min-w-0 items-center gap-1.5 text-[13px] text-ink-soft'>
         <span className='hidden sm:inline'>مدیریت روک‌تین</span>
         <ChevronLeft
           className='hidden size-3.5 sm:block'
           aria-hidden
         />
-        <b className='truncate font-semibold text-[#241d20]'>{title}</b>
+        <b className='truncate font-semibold text-ink'>{title}</b>
       </div>
       <h1 className='sr-only'>{title}</h1>
 
       <div className='ms-auto flex items-center gap-2 sm:gap-3'>
         <div className='hidden w-56 md:block lg:w-72'>
-          <AdminSearch role={role} />
+          <AdminSearch />
         </div>
 
         <DropdownMenu>
@@ -221,10 +221,10 @@ export function AdminHeader({
               {initialOf(adminName)}
             </span>
             <span className='hidden flex-col items-start gap-0.5 text-right leading-tight md:flex'>
-              <b className='text-sm font-semibold text-[#241d20]'>
+              <b className='text-sm font-semibold text-ink'>
                 <bdi>{adminName}</bdi>
               </b>
-              <span className='text-xs text-[#6b6065]'>{adminRoleLabels[role]}</span>
+              <span className='text-xs text-ink-soft'>{roleLabel(role)}</span>
             </span>
             <ChevronDown className='hidden size-3.5 text-muted-foreground md:block' />
           </DropdownMenuTrigger>
@@ -233,7 +233,7 @@ export function AdminHeader({
               <b className='truncate text-sm'>
                 <bdi>{adminName}</bdi>
               </b>
-              <span className='text-xs text-muted-foreground'>{adminRoleLabels[role]}</span>
+              <span className='text-xs text-muted-foreground'>{roleLabel(role)}</span>
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => router.push(settingsHref)}>

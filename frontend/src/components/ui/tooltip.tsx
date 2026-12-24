@@ -36,7 +36,7 @@ function TooltipContent({
       >
         <TooltipPrimitive.Popup
           className={cn(
-            'rounded-lg bg-[#241d20] px-2.5 py-1.5 text-xs font-medium text-white shadow-lg',
+            'rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-lg',
             'transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none',
             'data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
             'data-[ending-style]:scale-95 data-[ending-style]:opacity-0',

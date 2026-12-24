@@ -22,7 +22,6 @@ import {
 export interface AdminNavItem {
   label: string
   href: string
-  /** permission key checked against `permissions[role]` (or ALWAYS_ALLOWED) */
   key: string
   icon: LucideIcon
   /** key into the `badges` map passed to SidebarNav */
@@ -98,9 +97,6 @@ export const adminSettingsItem: AdminNavItem = {
   key: 'settings',
   icon: Settings,
 }
-
-// Sections every admin can see; everything else is checked against `permissions`
-export const ALWAYS_ALLOWED = ['dashboard', 'analytics', 'financial', 'settings', 'audit']
 
 /** Active on exact match, or on nested routes. `/admin` itself only matches exactly. */
 export function isAdminItemActive(href: string, pathname: string): boolean {

@@ -1,18 +1,16 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
 import { AccessControlGuard } from '../common/guards/access-control.guard';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateAddressDto } from './dto/create-address.dto';
 import { AddressesService } from './addresses.service';
 import { ResponseMessage } from '../common/decorators/response-message.decorator';
-import { type Request } from 'express';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { UpdateAddressDto } from './dto/update-address.dto';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { RequireOwnership } from '../common/decorators/ownership.decorator';
 import { Permission } from '../common/enums/permission.enum';
-import { Role } from '../common/enums/role.enum';
-
-type AuthenticatedRequest = Request & { user: { userId: string; role: Role } };
 
 @ApiTags('آدرس‌های کاربران')
 @Controller('addresses')
@@ -23,23 +21,16 @@ export class AddressesController {
 	@Post()
 	@ResponseMessage('آدرس با موفقیت ساخته شد')
 	@ApiOperation({ summary: 'ساخت آدرس جدید' })
-	async create(@Body() createAddressDto: CreateAddressDto, @Req() req: AuthenticatedRequest) {
-		return await this.addressesService.create(createAddressDto, req.user.userId);
-	}
-
-	@Get(':id')
-	@ResponseMessage('ادرس با موفقیت دریافت شد')
-	@ApiOperation({ summary: 'دریافت یک آدرس' })
-	async findOne(@Param('id') id: string) {
-		return await this.addressesService.findOne(id);
+	async create(@Body() createAddressDto: CreateAddressDto, @CurrentUser() user: AuthenticatedUser) {
+		return await this.addressesService.create(createAddressDto, user.id);
 	}
 
 	@RequirePermissions(Permission.ADDRESSES_VIEW_OWN)
 	@Get('user')
 	@ResponseMessage('ادرس های کاربر با موفقیت دریافت شد')
 	@ApiOperation({ summary: 'دریافت آدرس های کاربر درخواست کننده' })
-	async findSelfAddresses(@Req() req: AuthenticatedRequest) {
-		return await this.addressesService.findUserAddresses(req.user.userId);
+	async findSelfAddresses(@CurrentUser() user: AuthenticatedUser) {
+		return await this.addressesService.findUserAddresses(user.id);
 	}
 
 	@RequirePermissions(Permission.ADDRESSES_READ)
@@ -51,8 +42,8 @@ export class AddressesController {
 	@Get('user/:id')
 	@ResponseMessage('ادرس های کاربر با موفقیت دریافت شد')
 	@ApiOperation({ summary: 'دریافت آدرس های یک کاربر توسط ادمین' })
-	async findUserAddresses(@Param('id') userId: string, @Req() req: AuthenticatedRequest) {
-		return await this.addressesService.findUserAddresses(userId, req.user.userId);
+	async findUserAddresses(@Param('id') userId: string) {
+		return await this.addressesService.findUserAddresses(userId);
 	}
 
 	@RequirePermissions(Permission.ADDRESSES_READ)
@@ -61,6 +52,13 @@ export class AddressesController {
 	@ApiOperation({ summary: 'دریافت آدرس های تمام کاربران توسط ادمین' })
 	async findAllAddresses() {
 		return await this.addressesService.findAllAddresses();
+	}
+
+	@Get(':id')
+	@ResponseMessage('ادرس با موفقیت دریافت شد')
+	@ApiOperation({ summary: 'دریافت یک آدرس' })
+	async findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+		return await this.addressesService.findOneFor(id, user);
 	}
 
 	@RequirePermissions(Permission.ADDRESSES_UPDATE)

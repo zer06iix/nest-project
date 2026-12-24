@@ -65,11 +65,11 @@ export function CategoryCard({ rows, className }: { rows: CategoryRow[]; classNa
                 className='size-2.5 rounded-full'
                 style={{ background: CATEGORY_COLORS[i] }}
               />
-              <span className='truncate text-[#3a2f33]'>{s.name}</span>
-              <span className='text-end text-[13px] tabular-nums text-[#6b6065]'>
+              <span className='truncate text-ink-strong'>{s.name}</span>
+              <span className='text-end text-[13px] tabular-nums text-ink-soft'>
                 {by === 'products' ? `${fmt(s.value)} محصول` : `${fmtCompact(s.value)} کلیک`}
               </span>
-              <b className='text-end font-extrabold tabular-nums text-[#241d20]'>
+              <b className='text-end font-extrabold tabular-nums text-ink'>
                 {faDigits(s.pct)}٪
               </b>
             </li>

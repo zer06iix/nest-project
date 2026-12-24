@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 const Separator = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
+  React.ComponentPropsWithoutRef<typeof SeparatorPrimitive>
 >(({ className, orientation = 'horizontal', ...props }, ref) => (
   <SeparatorPrimitive
     ref={ref}

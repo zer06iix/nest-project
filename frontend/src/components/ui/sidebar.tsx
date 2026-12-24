@@ -123,7 +123,7 @@ const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
         ...style,
       }}
       className={cn(
-        'group/sidebar relative z-30 hidden h-full shrink-0 flex-col overflow-hidden border-e border-[#eadfdb] bg-white text-sidebar-foreground lg:flex',
+        'group/sidebar relative z-30 hidden h-full shrink-0 flex-col overflow-hidden border-e border-line bg-white text-sidebar-foreground lg:flex',
         'data-[animate=true]:transition-[width] data-[animate=true]:duration-300 data-[animate=true]:ease-[cubic-bezier(0.22,1,0.36,1)]',
         'motion-reduce:transition-none',
         className

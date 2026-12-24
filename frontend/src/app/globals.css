@@ -140,6 +140,30 @@
 @import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
+@theme static {
+  --color-brand: #a52f47;
+  --color-brand-dark: #8e263b;
+  --color-ink: #241d20;
+  --color-line: #eadfdb;
+  --color-ink-soft: #6b6065;
+  --color-canvas: #faf6f4;
+  --color-ink-muted: #7a6f74;
+  --color-ink-sub: #5f5559;
+  --color-success: #2f8f6b;
+  --color-success-dark: #277a5b;
+  --color-success-ink: #1f6e4e;
+  --color-brand-tint: #fff0ed;
+  --color-brand-wash: #fdf2f4;
+  --color-track: #f0e9e6;
+  --color-line-soft: #f1e9e6;
+  --color-canvas-light: #fffaf9;
+  --color-warning: #d9903d;
+  --color-warning-ink: #8a5a12;
+  --color-warning-wash: #fbf3e6;
+  --color-highlight: #e99a59;
+  --color-ink-strong: #3a2f33;
+}
+
 @theme inline {
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -373,7 +397,7 @@ button {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: #fff0ed;
+  background: var(--color-brand-tint);
   color: var(--primary);
 }
 .success-state {
@@ -421,7 +445,7 @@ button {
   width: 44px;
   height: 44px;
   border-radius: 13px;
-  background: #fff0ed;
+  background: var(--color-brand-tint);
   color: var(--primary);
   font-weight: 950;
 }
@@ -590,7 +614,7 @@ button {
   color: #fff;
 }
 .admin-nav-item.active {
-  background: #a52f47;
+  background: var(--color-brand);
   color: #fff;
   box-shadow: 0 8px 20px #a52f4730;
 }
@@ -701,7 +725,7 @@ button {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: #a52f47;
+  background: var(--color-brand);
   color: #fff;
   font-size: 9px;
   font-style: normal;
@@ -717,8 +741,8 @@ button {
   width: 36px;
   height: 36px;
   border-radius: 11px;
-  background: #fff0ed;
-  color: #a52f47;
+  background: var(--color-brand-tint);
+  color: var(--color-brand);
   font-weight: 950;
 }
 .admin-profile b,
@@ -755,7 +779,7 @@ button {
   margin-bottom: 26px;
 }
 .admin-eyebrow {
-  color: #a52f47;
+  color: var(--color-brand);
   font-size: 11px;
   font-weight: 900;
 }
@@ -880,7 +904,7 @@ button {
   margin-top: 5px;
 }
 .panel-head > a {
-  color: #a52f47;
+  color: var(--color-brand);
   font-size: 11px;
   font-weight: 800;
 }
@@ -903,7 +927,7 @@ button {
   background: #9d68e9;
 }
 .chart-legend .orange {
-  background: #e99a59;
+  background: var(--color-highlight);
 }
 .chart-note {
   display: flex;
@@ -985,7 +1009,7 @@ button {
   background: #5975e8;
 }
 .activity-item > i.orange {
-  background: #e99a59;
+  background: var(--color-highlight);
 }
 .activity-item > i.red {
   background: #cb5966;
@@ -1033,8 +1057,8 @@ button {
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: #fff0ed;
-  color: #a52f47;
+  background: var(--color-brand-tint);
+  color: var(--color-brand);
   font-weight: 950;
   font-size: 12px;
 }
@@ -1105,9 +1129,9 @@ button {
   align-items: center;
   gap: 6px;
   border-radius: 9px;
-  background: #fff0ed;
+  background: var(--color-brand-tint);
   padding: 15px 5px;
-  color: #a52f47;
+  color: var(--color-brand);
 }
 .funnel div:nth-child(2) {
   background: #f1f3ff;
@@ -1142,7 +1166,7 @@ button {
 }
 .price-gap > b {
   float: left;
-  color: #a52f47;
+  color: var(--color-brand);
   font-size: 11px;
 }
 .price-gap > div {
@@ -1157,7 +1181,7 @@ button {
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: #a52f47;
+  background: var(--color-brand);
 }
 .table-panel {
   padding: 0;
@@ -1187,7 +1211,7 @@ button {
   border: 1px solid #e5d0d5;
   border-radius: 9px;
   background: #fff7f8;
-  color: #a52f47;
+  color: var(--color-brand);
   font-size: 11px;
   font-weight: 800;
   padding: 0 12px;
@@ -1272,7 +1296,7 @@ button {
   font-size: 10px;
 }
 .row-actions button:hover {
-  color: #a52f47;
+  color: var(--color-brand);
 }
 .row-actions svg {
   width: 15px;
@@ -1300,9 +1324,9 @@ button {
   font-size: 10px;
 }
 .table-footer b {
-  background: #a52f47;
+  background: var(--color-brand);
   color: #fff;
-  border-color: #a52f47;
+  border-color: var(--color-brand);
 }
 .admin-modal-backdrop {
   position: fixed;
@@ -1407,7 +1431,7 @@ button {
 .empty-financial > svg {
   width: 42px;
   height: 42px;
-  color: #a52f47;
+  color: var(--color-brand);
   margin: auto;
 }
 .empty-financial h3 {
@@ -1441,7 +1465,7 @@ button {
 }
 .setting-row input[type='checkbox'],
 .setting-toggle input[type='checkbox'] {
-  accent-color: #a52f47;
+  accent-color: var(--color-brand);
 }
 .setting-toggle {
   flex-direction: row;
@@ -1476,7 +1500,7 @@ button {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 25% 10%, #fff0ed, #f7f8fb 45%, #e9edf5);
+  background: radial-gradient(circle at 25% 10%, var(--color-brand-tint), #f7f8fb 45%, #e9edf5);
   padding: 20px;
 }
 .admin-login-card {
@@ -1527,7 +1551,7 @@ button {
 }
 .back-link {
   display: block;
-  color: #a52f47;
+  color: var(--color-brand);
   font-size: 11px;
   margin-top: 20px;
 }

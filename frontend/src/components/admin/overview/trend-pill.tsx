@@ -13,14 +13,14 @@ export function TrendPill({
   muted?: boolean
   showSuffix?: boolean
 }) {
-  if (delta === null) return <span className='text-xs text-[#7a6f74]'>— روند نامشخص</span>
+  if (delta === null) return <span className='text-xs text-ink-muted'>— روند نامشخص</span>
 
   const flat = muted || delta === 0
   const positive = delta > 0 === (good === 'up')
   const tone = flat
-    ? 'bg-[#f3eeec] text-[#6b6065]'
+    ? 'bg-[#f3eeec] text-ink-soft'
     : positive
-      ? 'bg-[#e8f4ee] text-[#1f6e4e]'
+      ? 'bg-[#e8f4ee] text-success-ink'
       : 'bg-[#fbf0dd] text-[#8a560e]'
   const Icon = delta >= 0 ? TrendingUp : TrendingDown
 
@@ -35,7 +35,7 @@ export function TrendPill({
         <Icon className='size-3.5' />
         <bdi dir='ltr'>{fmtPct(delta)}</bdi>
       </span>
-      {showSuffix && <span className='text-[#6b6065]'>{TREND_SUFFIX}</span>}
+      {showSuffix && <span className='text-ink-soft'>{TREND_SUFFIX}</span>}
     </p>
   )
 }

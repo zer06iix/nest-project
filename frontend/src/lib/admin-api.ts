@@ -1,11 +1,11 @@
 import { API_URL, ApiError, apiRequest } from './http'
 
-interface PaginatedResponse<T> {
+type PaginatedResponse<T, TMetadata extends object = {}> = {
   items: T[]
   total: number
   page: number
   limit: number
-}
+} & TMetadata
 
 interface ApiResponse<T> {
   success: boolean
@@ -18,7 +18,10 @@ function request<T>(input: string, init?: RequestInit): Promise<T> {
   return apiRequest<T>(input, init)
 }
 
-async function getList<T>(path: string, query?: unknown): Promise<PaginatedResponse<T>> {
+async function getList<T, TMetadata extends object = {}>(
+  path: string,
+  query?: unknown
+): Promise<PaginatedResponse<T, TMetadata>> {
   const params = new URLSearchParams()
   if (query && typeof query === 'object') {
     for (const [key, value] of Object.entries(query as Record<string, unknown>)) {
@@ -28,8 +31,23 @@ async function getList<T>(path: string, query?: unknown): Promise<PaginatedRespo
     }
   }
   const url = `${API_URL}/${path}${params.toString() ? '?' + params.toString() : ''}`
-  const json = await request<ApiResponse<PaginatedResponse<T>>>(url)
-  return json.data
+  const json = await request<ApiResponse<PaginatedResponse<T> | T[]>>(url)
+  const data = json.data
+
+  if (Array.isArray(data)) {
+    return {
+      items: data,
+      total: data.length,
+      page: Number((query as { page?: number } | undefined)?.page ?? 1),
+      limit: Number((query as { limit?: number } | undefined)?.limit ?? data.length),
+    } as PaginatedResponse<T, TMetadata>
+  }
+
+  if (data && typeof data === 'object' && Array.isArray((data as PaginatedResponse<T>).items)) {
+    return data as PaginatedResponse<T, TMetadata>
+  }
+
+  return { items: [], total: 0, page: 1, limit: 0 } as PaginatedResponse<T, TMetadata>
 }
 
 async function getOne<T>(path: string, id: string): Promise<T> {
@@ -117,6 +135,12 @@ export interface ApplicationFilters {
   limit?: number
   status?: string
   search?: string
+}
+
+export interface ApplicationStatusCounts {
+  pending: number
+  approved: number
+  rejected: number
 }
 
 export interface Offer {
@@ -465,18 +489,16 @@ export function deactivateAdmin(id: string) {
 }
 
 export function fetchSellerApplications(filters?: ApplicationFilters) {
-  return getList<SellerApplication>('seller-applications', filters)
+  return getList<SellerApplication, { statusCounts: ApplicationStatusCounts }>(
+    'seller-applications',
+    filters
+  )
 }
 
 export function fetchSellerApplication(id: string) {
   return getOne<SellerApplication>('seller-applications', id)
 }
 
-/**
- * Returns the authenticated user's own application, or null when none exists.
- * Requires backend route GET /seller-applications/me (not implemented yet).
- * 404 / 403 are treated as "no application" so the UI stays usable.
- */
 export async function fetchMySellerApplication(): Promise<SellerApplication | null> {
   try {
     const json = await request<ApiResponse<SellerApplication | null>>(
@@ -489,10 +511,6 @@ export async function fetchMySellerApplication(): Promise<SellerApplication | nu
   }
 }
 
-/**
- * `userId` is optional: customer submissions must let the backend derive it from the token.
- * Admin-side creation (if ever needed) may still pass it explicitly.
- */
 export function createSellerApplication(dto: {
   userId?: string
   shopName: string

@@ -1,3 +1,5 @@
+import { ROLE_LABELS, Role, isStaffRole, parseRole } from '@rookteen/shared'
+
 export interface NavLinkItem {
   label: string
   href: string
@@ -27,15 +29,9 @@ export const categoriesLink: NavLinkItem = {
 
 export const SLOGAN = 'مقایسه کن، هوشمندانه انتخاب کن'
 
-export function isAdminRole(role: unknown): boolean {
-  const value = String(role)
-  return value === 'admin' || value === 'owner'
-}
-
 export function roleLabel(role: unknown, isSeller = false): string {
-  if (isAdminRole(role)) return 'مدیر سیستم'
-  if (isSeller) return 'فروشنده'
-  return 'کاربر'
+  if (isSeller && !isStaffRole(role)) return 'فروشنده'
+  return ROLE_LABELS[parseRole(role, Role.USER)]
 }
 
 export function canRegisterShop(
@@ -44,7 +40,7 @@ export function canRegisterShop(
 ): boolean {
   if (!user) return true
   if (isSeller) return false
-  return !isAdminRole(user.role)
+  return !isStaffRole(user.role)
 }
 
 export function registerShopHref(user: { role?: unknown } | null | undefined): string {

@@ -1,5 +1,3 @@
-export type AdminRole =
-  'super_admin' | 'admin' | 'product_manager' | 'seller_manager' | 'support_manager' | 'analyst'
 export type EntityKey =
   | 'users'
   | 'sellers'
@@ -20,19 +18,10 @@ export type AdminRow = {
   meta: string
   value: string
 }
-export const adminRoleLabels: Record<AdminRole, string> = {
-  super_admin: 'مدیر ارشد',
-  admin: 'مدیر کل',
-  product_manager: 'مدیر محصولات',
-  seller_manager: 'مدیر فروشندگان',
-  support_manager: 'مدیر پشتیبانی',
-  analyst: 'تحلیل‌گر',
-}
 export const adminUser = {
   id: 'admin-1',
   name: 'مدیر سیستم',
   email: 'admin@rookteen.com',
-  role: 'super_admin' as AdminRole,
 }
 export const adminMetrics = [
   {
@@ -161,23 +150,3 @@ export const chartData = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌ش
     products: 90 + i * 18,
   })
 )
-export const permissions: Record<AdminRole, EntityKey[]> = {
-  super_admin: [
-    'users',
-    'sellers',
-    'shops',
-    'applications',
-    'products',
-    'categories',
-    'brands',
-    'offers',
-    'reviews',
-    'content',
-    'admins',
-  ],
-  admin: ['users', 'sellers', 'shops', 'applications', 'products', 'offers', 'reviews', 'content'],
-  product_manager: ['products', 'categories', 'brands', 'offers'],
-  seller_manager: ['sellers', 'shops', 'applications'],
-  support_manager: ['users', 'reviews'],
-  analyst: [],
-}

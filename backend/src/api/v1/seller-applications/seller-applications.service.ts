@@ -45,14 +45,41 @@ export class SellerApplicationsService {
 		}
 		builder.orderBy('application.createdAt', 'DESC');
 		builder.skip((query.page - 1) * query.limit).take(query.limit);
-		const [items, total] = await builder.getManyAndCount();
-		return { items, total, page: query.page, limit: query.limit };
+
+		const statusCountsQuery = this.applicationRepository
+			.createQueryBuilder('application')
+			.select('application.status', 'status')
+			.addSelect('COUNT(*)', 'count')
+			.groupBy('application.status');
+
+		const [[items, total], statusRows] = await Promise.all([
+			builder.getManyAndCount(),
+			statusCountsQuery.getRawMany<{ status: string; count: string }>(),
+		]);
+
+		const statusCounts = {
+			pending: 0,
+			approved: 0,
+			rejected: 0,
+		};
+
+		for (const row of statusRows) {
+			if (row.status === 'pending' || row.status === 'approved' || row.status === 'rejected') {
+				statusCounts[row.status] = Number(row.count);
+			}
+		}
+
+		return { items, total, page: query.page, limit: query.limit, statusCounts };
 	}
 
 	async findOne(id: string) {
 		const application = await this.applicationRepository.findOneBy({ id });
 		if (!application) throw new NotFoundException('Seller application not found');
 		return application;
+	}
+
+	findByUserId(userId: string) {
+		return this.applicationRepository.findOneBy({ userId });
 	}
 
 	async update(id: string, dto: UpdateSellerApplicationDto) {

@@ -13,8 +13,8 @@ export function SecuritySettingsCard() {
     <Card className={CARD}>
       <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
         <div>
-          <CardTitle className='text-base font-bold text-[#241d20]'>اعلان‌ها و امنیت</CardTitle>
-          <CardDescription className='text-[13px] text-[#6b6065]'>
+          <CardTitle className='text-base font-bold text-ink'>اعلان‌ها و امنیت</CardTitle>
+          <CardDescription className='text-[13px] text-ink-soft'>
             کنترل رویدادهای حساس
           </CardDescription>
         </div>
