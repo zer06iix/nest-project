@@ -3,9 +3,10 @@ import {
 	NotFoundException,
 	ConflictException,
 	BadRequestException,
+	ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 import { plainToInstance } from 'class-transformer';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -20,6 +21,7 @@ export class UsersService {
 	constructor(
 		@InjectRepository(User)
 		private readonly userRepository: Repository<User>,
+		private readonly dataSource: DataSource,
 	) {}
 
 	private normalizePhone(phone: string): string {
@@ -81,14 +83,51 @@ export class UsersService {
 		return this.sanitizeUser(user);
 	}
 
-	async update(id: string, updateUserDto: UpdateUserDto) {
-		await this.userRepository.update(id, {
-			displayName: updateUserDto.displayName,
-			role: updateUserDto.role,
-		});
-		const user = await this.userRepository.findOneByOrFail({ id });
+	async update(id: string, updateUserDto: UpdateUserDto, actorId: string) {
+		return this.dataSource.transaction(async (manager) => {
+			const users = manager.getRepository(User);
+			const actor = await users.findOne({
+				where: { id: actorId },
+				lock: { mode: 'pessimistic_write' },
+			});
+			if (!actor) throw new ForbiddenException('کاربر احراز هویت نشده است');
 
-		return this.sanitizeUser(user);
+			const user = await users.findOne({
+				where: { id },
+				lock: { mode: 'pessimistic_write' },
+			});
+			if (!user) throw new NotFoundException(`کاربر با آیدی ${id} پیدا نشد`);
+
+			const isSelfUpdate = actor.id === user.id;
+			if (updateUserDto.role === Role.OWNER) {
+				throw new ForbiddenException('نقش مالک را نمی‌توان از این مسیر تعیین کرد');
+			}
+			if (isSelfUpdate) {
+				if (updateUserDto.role !== undefined) {
+					throw new ForbiddenException('امکان تغییر نقش حساب خودتان وجود ندارد');
+				}
+			} else {
+				if (actor.role !== Role.ADMIN && actor.role !== Role.OWNER) {
+					throw new ForbiddenException('شما مجوز ویرایش کاربران را ندارید');
+				}
+				if (user.role === Role.OWNER) {
+					throw new ForbiddenException('حساب مالک سیستم قابل ویرایش نیست');
+				}
+				if (actor.role === Role.ADMIN && user.role === Role.ADMIN) {
+					throw new ForbiddenException('مدیران امکان ویرایش حساب مدیر دیگر را ندارند');
+				}
+				if (actor.role === Role.ADMIN && updateUserDto.role !== undefined && updateUserDto.role !== Role.USER) {
+					throw new ForbiddenException('مدیران نمی‌توانند نقش مدیر یا مالک را تعیین کنند');
+				}
+			}
+
+			if (updateUserDto.displayName !== undefined) {
+				user.displayName = updateUserDto.displayName;
+			}
+			if (updateUserDto.role !== undefined) user.role = updateUserDto.role;
+			const savedUser = await users.save(user);
+			return this.sanitizeUser(savedUser);
+		});
 	}
 
 	async updateHashedRefreshToken(id: string, hashedRefreshToken: string | null) {
@@ -97,10 +136,34 @@ export class UsersService {
 		await this.userRepository.update(id, { hashedRefreshToken });
 	}
 
-	async remove(id: string) {
-		const result = await this.userRepository.delete({ id });
+	async remove(id: string, actorId: string) {
+		return this.dataSource.transaction(async (manager) => {
+			const users = manager.getRepository(User);
+			const actor = await users.findOne({
+				where: { id: actorId },
+				lock: { mode: 'pessimistic_write' },
+			});
+			if (!actor) throw new ForbiddenException('کاربر احراز هویت نشده است');
+			if (actor.role !== Role.ADMIN && actor.role !== Role.OWNER) {
+				throw new ForbiddenException('شما مجوز حذف کاربران را ندارید');
+			}
 
-		if (result.affected === 0) throw new NotFoundException(`کاربر با آیدی ${id} پیدا نشد`);
+			const protectedRoles =
+				actor.role === Role.OWNER ? [Role.OWNER] : [Role.OWNER, Role.ADMIN];
+			const result = await users
+				.createQueryBuilder()
+				.delete()
+				.from(User)
+				.where('id = :id', { id })
+				.andWhere('role NOT IN (:...protectedRoles)', { protectedRoles })
+				.execute();
+			if (result.affected && result.affected > 0) return;
+
+			if (await users.existsBy({ id })) {
+				throw new ForbiddenException('این حساب کاربری با سطح دسترسی شما قابل حذف نیست');
+			}
+			throw new NotFoundException(`کاربر با آیدی ${id} پیدا نشد`);
+		});
 	}
 
 	// Includes sensitive fields like password and hashedRefreshToken

@@ -71,7 +71,7 @@ export class UsersController {
 		@CurrentUser() actor: AuthenticatedUser,
 		@Body() updateProfileDto: UpdateProfileDto,
 	) {
-		const user = await this.usersService.update(actor.id, updateProfileDto);
+		const user = await this.usersService.update(actor.id, updateProfileDto, actor.id);
 		return user;
 	}
 
@@ -106,8 +106,9 @@ export class UsersController {
 	async update(
 		@Param('id') id: string,
 		@Body() updateUserDto: UpdateUserDto,
+		@CurrentUser() actor: AuthenticatedUser,
 	) {
-		const user = await this.usersService.update(id, updateUserDto);
+		const user = await this.usersService.update(id, updateUserDto, actor.id);
 		return user;
 	}
 
@@ -115,8 +116,11 @@ export class UsersController {
 	@RequirePermissions(Permission.USERS_DELETE)
 	@ResponseMessage('کاربر با موفقیت حذف شد')
 	@ApiOperation({ summary: 'حذف کاربر' })
-	async remove(@Param('id') id: string) {
-		const user = await this.usersService.remove(id);
+	async remove(
+		@Param('id') id: string,
+		@CurrentUser() actor: AuthenticatedUser,
+	) {
+		const user = await this.usersService.remove(id, actor.id);
 		return user;
 	}
 }
