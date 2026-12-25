@@ -5,8 +5,11 @@ import {
 	NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { DataSource, EntityManager, QueryFailedError, Repository } from 'typeorm';
 import { SellerApplication } from './entities/seller-application.entity';
+import { Seller } from '../sellers/entities/seller.entity';
+import { Store } from '../stores/entities/store.entity';
+import { StoreStatus } from '../stores/enums/store-status.enum';
 import { CreateSellerApplicationDto } from './dto/create-seller-application.dto';
 import { UpdateSellerApplicationDto } from './dto/update-seller-application.dto';
 import { QuerySellerApplicationsDto } from './dto/query-seller-application.dto'; 
@@ -16,6 +19,7 @@ export class SellerApplicationsService {
 	constructor(
 		@InjectRepository(SellerApplication)
 		private readonly applicationRepository: Repository<SellerApplication>,
+		private readonly dataSource: DataSource,
 	) {}
 
 	async create(dto: CreateSellerApplicationDto, userId: string) {
@@ -83,13 +87,77 @@ export class SellerApplicationsService {
 	}
 
 	async update(id: string, dto: UpdateSellerApplicationDto) {
-		const application = await this.applicationRepository.findOneBy({ id });
-		if (!application) throw new NotFoundException('Seller application not found');
 		if (Object.keys(dto).length === 0) {
 			throw new BadRequestException('At least one field must be provided');
 		}
-		Object.assign(application, dto);
-		return this.applicationRepository.save(application);
+
+		return this.dataSource.transaction(async (manager) => {
+			const applications = manager.getRepository(SellerApplication);
+			const application = await applications.findOne({
+				where: { id },
+				lock: { mode: 'pessimistic_write' },
+			});
+			if (!application) throw new NotFoundException('Seller application not found');
+
+			Object.assign(application, dto);
+			if (application.status === 'approved') {
+				await this.ensureSellerAndStore(application, manager);
+			}
+			return applications.save(application);
+		});
+	}
+
+	private async ensureSellerAndStore(
+		application: SellerApplication,
+		manager: EntityManager,
+	): Promise<void> {
+		if (!application.userId) {
+			throw new BadRequestException(
+				'Cannot approve a seller application without an associated user',
+			);
+		}
+
+		const sellers = manager.getRepository(Seller);
+		let seller = await sellers.findOneBy({ userId: application.userId });
+		if (!seller) {
+			seller = await sellers.save(
+				sellers.create({
+					userId: application.userId,
+					businessName: application.shopName,
+					contactPhone: application.contactPhone,
+					description: application.description,
+					status: 'active',
+					isActive: true,
+				}),
+			);
+		} else if (seller.status === 'pending') {
+			seller.status = 'active';
+			seller.isActive = true;
+			seller = await sellers.save(seller);
+		}
+
+		const stores = manager.getRepository(Store);
+		const existingStore = await stores.findOneBy({ sellerId: seller.id });
+		if (existingStore) return;
+
+		const readableSlug = application.shopName
+			.normalize('NFKD')
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-+|-+$/g, '')
+			.slice(0, 220);
+		const slug = `${readableSlug || 'store'}-${seller.id}`;
+		await stores.save(
+			stores.create({
+				sellerId: seller.id,
+				name: application.shopName,
+				slug,
+				description: application.description,
+				website: application.websiteUrl,
+				phone: application.contactPhone,
+				status: StoreStatus.PENDING,
+			}),
+		);
 	}
 
 	private async saveWithConflict<T>(save: () => Promise<T>, message: string): Promise<T> {

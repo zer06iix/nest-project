@@ -1,7 +1,9 @@
-import { Entity, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, CreateDateColumn, UpdateDateColumn, Index, OneToOne } from 'typeorm';
 import { NanoidEntity } from '../../common/entities/nanoid.entity';
+import { Store } from '../../stores/entities/store.entity';
 
 @Entity('sellers')
+@Index('uq_sellers_user_id', ['userId'], { unique: true })
 export class Seller extends NanoidEntity {
 	@Column({ name: 'user_id', type: 'varchar', nullable: true })
 	userId!: string | null;
@@ -33,4 +35,7 @@ export class Seller extends NanoidEntity {
 
 	@UpdateDateColumn({ name: 'updated_at' })
 	updatedAt!: Date;
+
+	@OneToOne(() => Store, (store) => store.seller)
+	store?: Store;
 }

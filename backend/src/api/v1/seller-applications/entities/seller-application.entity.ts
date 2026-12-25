@@ -1,7 +1,8 @@
-import { Entity, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, CreateDateColumn, Index, UpdateDateColumn } from 'typeorm';
 import { NanoidEntity } from '../../common/entities/nanoid.entity';
 
 @Entity('seller_applications')
+@Index('uq_seller_applications_user_id', ['userId'], { unique: true })
 export class SellerApplication extends NanoidEntity {
 	@Column({ name: 'user_id', type: 'varchar', nullable: true })
 	userId!: string | null;
