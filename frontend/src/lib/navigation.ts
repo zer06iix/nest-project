@@ -1,4 +1,4 @@
-import { ROLE_LABELS, Role, isStaffRole, parseRole } from '@rookteen/shared'
+import { ROLE_LABELS, Role, isAdminConsoleRole, isStaffRole, parseRole } from '@rookteen/shared'
 
 export interface NavLinkItem {
   label: string
@@ -39,12 +39,18 @@ export function canRegisterShop(
   isSeller = false
 ): boolean {
   if (!user) return true
-  if (isSeller) return false
-  return !isStaffRole(user.role)
+  if (isSeller || user.role === Role.SELLER) return false
+  return !isAdminConsoleRole(user.role)
 }
 
 export function registerShopHref(user: { role?: unknown } | null | undefined): string {
   return user ? '/seller/register' : '/register-shop'
+}
+
+export function adminHrefForRole(role: unknown): string {
+  if (role === Role.SUPPORT) return '/admin/tickets'
+  if (role === Role.CATALOG_MANAGER) return '/admin/products'
+  return ADMIN_HREF
 }
 
 export function isLinkActive(item: NavLinkItem, pathname: string, sort: string | null): boolean {

@@ -82,6 +82,10 @@ export const adminNavGroups: AdminNavGroup[] = [
     ],
   },
   {
+    label: 'پشتیبانی',
+    items: [{ label: 'تیکت‌های پشتیبانی', href: '/admin/tickets', key: 'tickets', icon: MessageSquareText }],
+  },
+  {
     label: 'گزارش‌ها',
     items: [
       { label: 'گزارش‌های مالی', href: '/admin/financial', key: 'financial', icon: Wallet },

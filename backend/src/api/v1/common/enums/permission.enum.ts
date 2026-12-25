@@ -74,6 +74,7 @@ export enum Permission {
 	SELLER_APPLICATIONS_UPDATE = 'seller_applications:update',
 	SELLER_APPLICATIONS_DELETE = 'seller_applications:delete',
 	SELLER_APPLICATIONS_REVIEW = 'seller_applications:review',
+	SELLER_PORTAL_ACCESS = 'seller_portal:access',
 
 	// Offer/Discount Management
 	OFFERS_READ = 'offers:read',

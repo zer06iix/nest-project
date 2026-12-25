@@ -15,6 +15,10 @@ import { TicketStatus } from './enums/ticket-status.enum';
 import { Role } from '../common/enums/role.enum';
 import { isStaffRole } from '@rookteen/shared';
 
+function canManageTickets(role: Role): boolean {
+	return isStaffRole(role) || role === Role.SUPPORT;
+}
+
 @Injectable()
 export class TicketsService {
 	constructor(
@@ -33,10 +37,11 @@ export class TicketsService {
 		return this.ticketRepository.save(ticket);
 	}
 
-	async findAll(userId: string, role: Role, page = 1, limit = 20, status?: TicketStatus) {
+	async findAll(userId: string, page = 1, limit = 20, status?: TicketStatus) {
+		const role = await this.getCurrentRole(userId);
 		const where: FindOptionsWhere<Ticket> = {};
 
-		if (!isStaffRole(role)) where.userId = userId;
+		if (!canManageTickets(role)) where.userId = userId;
 
 		if (status) where.status = status;
 
@@ -51,7 +56,8 @@ export class TicketsService {
 		return { items: tickets, total, page, limit };
 	}
 
-	async findOne(id: string, userId: string, role: Role) {
+	async findOne(id: string, userId: string) {
+		const role = await this.getCurrentRole(userId);
 		const ticket = await this.ticketRepository.findOne({
 			where: { id },
 			relations: {
@@ -69,12 +75,13 @@ export class TicketsService {
 		return ticket;
 	}
 
-	async update(id: string, dto: UpdateTicketDto, userId: string, role: Role) {
+	async update(id: string, dto: UpdateTicketDto, userId: string) {
+		const role = await this.getCurrentRole(userId);
 		const ticket = await this.getTicket(id);
 
 		this.assertCanAccess(ticket, userId, role);
 
-		if (!isStaffRole(role)) {
+		if (!canManageTickets(role)) {
 			if (dto.status && dto.status !== TicketStatus.CLOSED)
 				throw new ForbiddenException('تغییر وضعیت تیکت فقط برای مدیر مجاز است');
 			if (dto.assignedToId !== undefined)
@@ -92,7 +99,8 @@ export class TicketsService {
 		return this.ticketRepository.save(ticket);
 	}
 
-	async addMessage(id: string, userId: string, role: Role, body: string) {
+	async addMessage(id: string, userId: string, body: string) {
+		const role = await this.getCurrentRole(userId);
 		const ticket = await this.getTicket(id);
 
 		this.assertCanAccess(ticket, userId, role);
@@ -106,7 +114,7 @@ export class TicketsService {
 			body,
 		});
 
-		if (isStaffRole(role)) ticket.status = TicketStatus.WAITING_FOR_CUSTOMER;
+		if (canManageTickets(role)) ticket.status = TicketStatus.WAITING_FOR_CUSTOMER;
 		else ticket.status = TicketStatus.IN_PROGRESS;
 
 		await this.ticketRepository.save(ticket);
@@ -122,8 +130,14 @@ export class TicketsService {
 		return ticket;
 	}
 
+	private async getCurrentRole(userId: string): Promise<Role> {
+		const user = await this.userRepository.findOneBy({ id: userId });
+		if (!user) throw new NotFoundException('User not found');
+		return user.role;
+	}
+
 	private assertCanAccess(ticket: Ticket, userId: string, role: Role) {
-		if (!isStaffRole(role) && ticket.userId !== userId)
+		if (!canManageTickets(role) && ticket.userId !== userId)
 			throw new ForbiddenException('شما به این تیکت دسترسی ندارید');
 	}
 }

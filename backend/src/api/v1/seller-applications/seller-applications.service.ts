@@ -149,6 +149,17 @@ export class SellerApplicationsService {
 				'Cannot approve a seller application without an associated user',
 			);
 		}
+		const user = await manager.getRepository(User).findOne({
+			where: { id: application.userId },
+			lock: { mode: 'pessimistic_write' },
+		});
+		if (!user) {
+			throw new BadRequestException('Cannot approve an application for a missing user');
+		}
+		if (user.role === Role.USER) {
+			user.role = Role.SELLER;
+			await manager.getRepository(User).save(user);
+		}
 
 		const sellers = manager.getRepository(Seller);
 		let seller = await sellers.findOneBy({ userId: application.userId });

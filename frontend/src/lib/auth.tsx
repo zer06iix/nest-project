@@ -25,7 +25,7 @@ import {
   type SellerApplication as ApiSellerApplication,
 } from './admin-api'
 import { API_URL, ApiError, apiRequest } from './http'
-import { Role, isStaffRole, parseRole } from '@rookteen/shared'
+import { Role, isAdminConsoleRole, parseRole } from '@rookteen/shared'
 
 export type SellerApplicationStatus = 'pending' | 'approved' | 'rejected'
 
@@ -184,7 +184,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadApplication = useCallback(
     async (forUser: User): Promise<SellerApplication | null> => {
-      if (forUser.isDemo || isStaffRole(forUser.role)) {
+      if (forUser.isDemo || isAdminConsoleRole(forUser.role)) {
         applyApplication(null)
         return null
       }

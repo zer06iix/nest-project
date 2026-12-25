@@ -52,7 +52,7 @@ export class CreateUserDto {
 		enum: Role,
 	})
 	@IsEnum(Role, {
-		message: 'نقش کاربر باید یکی از این مقادیر باشد: (user, admin)',
+		message: 'نقش کاربر معتبر نیست',
 	})
 	@IsOptional()
 	role?: Role;

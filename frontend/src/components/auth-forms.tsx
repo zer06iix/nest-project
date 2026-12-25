@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Store, CheckCircle2, Clock } from 'lucide-react'
 import { useState } from 'react'
-import { Role, isStaffRole } from '@rookteen/shared'
+import { isAdminConsoleRole } from '@rookteen/shared'
+import { adminHrefForRole } from '@/lib/navigation'
 import { useAuth } from '@/lib/auth'
 import { notifySoon } from '@/lib/notify'
 
@@ -245,8 +246,9 @@ export function LoginForm() {
       )
       const next = safeNext()
 
-      if (isStaffRole(authenticatedUser.role)) {
-        router.push(next?.startsWith('/admin') ? next : '/admin')
+      if (isAdminConsoleRole(authenticatedUser.role)) {
+        const roleHome = adminHrefForRole(authenticatedUser.role)
+        router.push(next?.startsWith(roleHome) ? next : roleHome)
       } else if (isSeller) {
         router.push(next ?? '/seller/dashboard')
       } else {

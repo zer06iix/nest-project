@@ -78,6 +78,12 @@ function AdminLoginRedirect() {
 function AdminSections({ section }: { section: string }) {
   const { user } = useAuth()
   const isDemo = user?.isDemo === true
+  const isSupport = user?.role === Role.SUPPORT
+  const isCatalogManager = user?.role === Role.CATALOG_MANAGER
+  if (isSupport && section !== 'tickets') return <ForbiddenPage />
+  if (isCatalogManager && !['products', 'categories', 'brands'].includes(section)) {
+    return <ForbiddenPage />
+  }
   if (section === 'dashboard') return <OverviewPage />
   if (section === 'analytics') return <AnalyticsPage />
   if (section === 'audit-logs') return <AuditLogsPage />
@@ -112,7 +118,7 @@ export function AdminRouter({ section = 'dashboard' }: { section?: string }) {
 
   return (
     <AuthGuard
-      roles={[Role.ADMIN]}
+      roles={[Role.ADMIN, Role.SUPPORT, Role.CATALOG_MANAGER]}
       loadingFallback={
         <PageLoading
           title='بررسی دسترسی'

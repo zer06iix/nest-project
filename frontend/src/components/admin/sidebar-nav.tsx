@@ -3,11 +3,11 @@
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { Role, isStaffRole } from '@rookteen/shared'
 import {
   adminNavGroups,
   adminSettingsItem,
   isAdminItemActive,
-  type AdminNavGroup,
   type AdminNavItem,
 } from '@/lib/admin-nav'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -103,13 +103,15 @@ function SidebarLink({
 export function SidebarBrand({
   collapsed,
   onNavigate,
+  href = '/admin',
 }: {
   collapsed: boolean
   onNavigate?: () => void
+  href?: string
 }) {
   return (
     <Link
-      href='/admin'
+      href={href}
       onClick={onNavigate}
       aria-label='روک‌تین، پنل مدیریت'
       className='flex h-16 shrink-0 items-center overflow-hidden border-b border-line px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40'
@@ -129,15 +131,34 @@ export function SidebarBrand({
 
 interface SidebarNavProps {
   collapsed: boolean
+  role?: Role
   /** e.g. { applications: 4 }. Badge is hidden when the value is 0 or missing. */
   badges?: Record<string, number>
   /** called after a link is clicked (use it to close the mobile drawer) */
   onNavigate?: () => void
 }
 
-export function SidebarNav({ collapsed, badges = {}, onNavigate }: SidebarNavProps) {
+export function SidebarNav({
+  collapsed,
+  badges = {},
+  onNavigate,
+  role = Role.ADMIN,
+}: SidebarNavProps) {
   const pathname = usePathname()
-  const groups = adminNavGroups
+  const allowedSections =
+    role === Role.SUPPORT
+      ? new Set(['tickets'])
+      : role === Role.CATALOG_MANAGER
+        ? new Set(['products', 'categories', 'brands'])
+        : null
+  const groups = allowedSections
+    ? adminNavGroups
+        .map(group => ({
+          ...group,
+          items: group.items.filter(item => allowedSections.has(item.key)),
+        }))
+        .filter(group => group.items.length > 0)
+    : adminNavGroups
 
   return (
     <nav
@@ -194,6 +215,7 @@ export function AdminSidebarPanel({
   collapsed,
   badges,
   onNavigate,
+  role = Role.ADMIN,
 }: SidebarNavProps) {
   const pathname = usePathname()
 
@@ -202,6 +224,13 @@ export function AdminSidebarPanel({
       <SidebarBrand
         collapsed={collapsed}
         onNavigate={onNavigate}
+        href={
+          role === Role.SUPPORT
+            ? '/admin/tickets'
+            : role === Role.CATALOG_MANAGER
+              ? '/admin/products'
+              : '/admin'
+        }
       />
 
       <div className='min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
@@ -209,17 +238,20 @@ export function AdminSidebarPanel({
           collapsed={collapsed}
           badges={badges}
           onNavigate={onNavigate}
+          role={role}
         />
       </div>
 
-      <div className='shrink-0 border-t border-line p-3'>
-        <SidebarLink
-          item={adminSettingsItem}
-          active={isAdminItemActive(adminSettingsItem.href, pathname)}
-          collapsed={collapsed}
-          onNavigate={onNavigate}
-        />
-      </div>
+      {isStaffRole(role) && (
+        <div className='shrink-0 border-t border-line p-3'>
+          <SidebarLink
+            item={adminSettingsItem}
+            active={isAdminItemActive(adminSettingsItem.href, pathname)}
+            collapsed={collapsed}
+            onNavigate={onNavigate}
+          />
+        </div>
+      )}
     </>
   )
 }

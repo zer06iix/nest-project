@@ -16,8 +16,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth, type User } from '@/lib/auth'
-import { ACCOUNT_HREF, ADMIN_HREF, initialOf, roleLabel } from '@/lib/navigation'
-import { isStaffRole } from '@rookteen/shared'
+import { ACCOUNT_HREF, adminHrefForRole, initialOf, roleLabel } from '@/lib/navigation'
+import { isAdminConsoleRole, isStaffRole } from '@rookteen/shared'
 import { notifySoon } from '@/lib/notify'
 import {
   DropdownMenu,
@@ -41,8 +41,13 @@ type AccountItem = {
 
 function buildItems(user: User, isSeller: boolean): AccountItem[] {
   const items: AccountItem[] = []
-  if (isStaffRole(user.role)) {
-    items.push({ key: 'admin', label: 'پنل مدیریت', icon: ShieldCheck, href: ADMIN_HREF })
+  if (isAdminConsoleRole(user.role)) {
+    items.push({
+      key: 'admin',
+      label: isStaffRole(user.role) ? 'پنل مدیریت' : 'پنل کاری',
+      icon: ShieldCheck,
+      href: adminHrefForRole(user.role),
+    })
   }
   if (isSeller) {
     items.push({

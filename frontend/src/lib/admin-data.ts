@@ -10,6 +10,7 @@ export type EntityKey =
   | 'reviews'
   | 'content'
   | 'admins'
+  | 'tickets'
 export type AdminRow = {
   id: string
   name: string
@@ -107,6 +108,7 @@ const names = {
   reviews: ['نظر درباره Galaxy A56', 'نظر درباره دیجی‌کالا', 'گزارش محتوای نامناسب'],
   content: ['بنر تابستانه', 'محصولات منتخب هفته', 'فروشگاه‌های پیشنهادی'],
   admins: ['آرمان رضایی', 'سحر نادری', 'کیان توکلی'],
+  tickets: ['مشکل در ثبت سفارش', 'پیگیری وضعیت ارسال', 'اصلاح اطلاعات حساب'],
 }
 export function rowsFor(entity: EntityKey): AdminRow[] {
   return (names[entity] || names.products).map((name, i) => ({

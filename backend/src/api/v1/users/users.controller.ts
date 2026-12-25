@@ -40,7 +40,7 @@ export class UsersController {
 		@Body() createUserDto: CreateUserDto,
 		@CurrentUser() actor: AuthenticatedUser,
 	) {
-		const createUser = await this.usersService.create(createUserDto);
+		const createUser = await this.usersService.create(createUserDto, actor.id);
 		return createUser;
 	}
 

@@ -12,6 +12,7 @@ export const ENTITY_SECTIONS: Record<string, [EntityKey, string]> = {
   reviews: ['reviews', 'نظرات و گزارش‌ها'],
   content: ['content', 'مدیریت محتوا'],
   admins: ['admins', 'مدیران سیستم'],
+  tickets: ['tickets', 'تیکت‌های پشتیبانی'],
 }
 
 export const DEFAULT_SECTION: [EntityKey, string] = ['products', 'مدیریت محصولات']

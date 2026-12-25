@@ -53,7 +53,6 @@ export class TicketsController {
 	) {
 		return this.ticketService.findAll(
 			user.id,
-			user.role,
 			page,
 			Math.min(limit, 100),
 			status,
@@ -64,7 +63,7 @@ export class TicketsController {
 	@ResponseMessage('تیکت با موفقیت پیدا شد')
 	@ApiOperation({ summary: 'پیدا کردن یک تیکت' })
 	findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
-		return this.ticketService.findOne(id, user.id, user.role);
+		return this.ticketService.findOne(id, user.id);
 	}
 
 	@Patch(':id')
@@ -75,7 +74,7 @@ export class TicketsController {
 		@Body() dto: UpdateTicketDto,
 		@CurrentUser() user: AuthenticatedUser,
 	) {
-		return this.ticketService.update(id, dto, user.id, user.role);
+		return this.ticketService.update(id, dto, user.id);
 	}
 
 	@Post(':id/messages')
@@ -87,6 +86,6 @@ export class TicketsController {
 		@Body() dto: CreateTicketMessageDto,
 		@CurrentUser() user: AuthenticatedUser,
 	) {
-		return this.ticketService.addMessage(id, user.id, user.role, dto.body);
+		return this.ticketService.addMessage(id, user.id, dto.body);
 	}
 }

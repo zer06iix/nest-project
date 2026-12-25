@@ -30,26 +30,45 @@ export class UsersService {
 		return normalized;
 	}
 
-	async create(createUserDto: CreateUserDto) {
+	async create(createUserDto: CreateUserDto, actorId?: string) {
 		const normalizedPhone = this.normalizePhone(createUserDto.phoneNumber);
-		const existingUser = await this.userRepository.findOne({
-			where: { phoneNumber: normalizedPhone },
-		});
-		if (existingUser) throw new ConflictException('کاربر با این مشخصات وجود دارد');
-
 		if (createUserDto.password === undefined) {
 			throw new BadRequestException('گذرواژه الزامی است');
 		}
-
+		const requestedRole = createUserDto.role ?? Role.USER;
+		if (requestedRole === Role.OWNER || requestedRole === Role.SELLER) {
+			throw new ForbiddenException('نقش مالک یا فروشنده از این مسیر قابل ایجاد نیست');
+		}
 		const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
-		const newUser = this.userRepository.create({
-			...createUserDto,
-			phoneNumber: normalizedPhone,
-			password: hashedPassword,
-		});
-		const savedUser = await this.userRepository.save(newUser);
 
-		return this.sanitizeUser(savedUser);
+		return this.dataSource.transaction(async (manager) => {
+			const users = manager.getRepository(User);
+			if (actorId) {
+				const actor = await users.findOne({
+					where: { id: actorId },
+					lock: { mode: 'pessimistic_write' },
+				});
+				if (!actor || (actor.role !== Role.ADMIN && actor.role !== Role.OWNER)) {
+					throw new ForbiddenException('شما مجوز ساخت کاربر را ندارید');
+				}
+				if (actor.role === Role.ADMIN && requestedRole !== Role.USER) {
+					throw new ForbiddenException('مدیران فقط می‌توانند کاربر عادی ایجاد کنند');
+				}
+			} else if (requestedRole !== Role.USER) {
+				throw new ForbiddenException('ثبت‌نام عمومی فقط برای کاربران عادی مجاز است');
+			}
+
+			if (await users.existsBy({ phoneNumber: normalizedPhone })) {
+				throw new ConflictException('کاربر با این مشخصات وجود دارد');
+			}
+			const newUser = users.create({
+				...createUserDto,
+				role: requestedRole,
+				phoneNumber: normalizedPhone,
+				password: hashedPassword,
+			});
+			return this.sanitizeUser(await users.save(newUser));
+		});
 	}
 
 	async findAll(role?: Role, limit: number = 20, page: number = 1) {
@@ -99,8 +118,11 @@ export class UsersService {
 			if (!user) throw new NotFoundException(`کاربر با آیدی ${id} پیدا نشد`);
 
 			const isSelfUpdate = actor.id === user.id;
-			if (updateUserDto.role === Role.OWNER) {
-				throw new ForbiddenException('نقش مالک را نمی‌توان از این مسیر تعیین کرد');
+			if (updateUserDto.role === Role.OWNER || updateUserDto.role === Role.SELLER) {
+				throw new ForbiddenException('نقش مالک یا فروشنده را نمی‌توان از این مسیر تعیین کرد');
+			}
+			if (user.role === Role.SELLER && updateUserDto.role !== undefined) {
+				throw new ForbiddenException('نقش فروشنده فقط از مسیر بررسی درخواست تغییر می‌کند');
 			}
 			if (isSelfUpdate) {
 				if (updateUserDto.role !== undefined) {

@@ -203,6 +203,7 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
                   <AdminSidebarPanel
                     collapsed={false}
                     onNavigate={() => setMobile(false)}
+                    role={role}
                   />
                 </div>
               </SheetContent>
@@ -215,6 +216,7 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
             >
               <AdminSidebarPanel
                 collapsed={collapsed}
+                role={role}
               />
             </Sidebar>
   

@@ -134,31 +134,66 @@ const ADMIN_PERMISSIONS: Permission[] = [
 	Permission.SETTINGS_DELETE,
 ];
 
+const USER_PERMISSIONS: Permission[] = [
+	Permission.USERS_VIEW_OWN,
+	Permission.USERS_UPDATE_OWN,
+
+	Permission.TICKETS_CREATE,
+	Permission.TICKETS_VIEW_OWN,
+	Permission.TICKETS_UPDATE_OWN,
+
+	Permission.ADDRESSES_VIEW_OWN,
+	Permission.ADDRESSES_MANAGE_OWN,
+
+	Permission.CART_MANAGE_OWN,
+	Permission.CART_MERGE,
+	Permission.CART_CONVERT,
+
+	Permission.SELLER_APPLICATIONS_CREATE,
+
+	Permission.ORDERS_VIEW_OWN,
+
+	Permission.CHECKOUT_PREVIEW,
+	Permission.CHECKOUT_CREATE,
+
+	Permission.REVIEWS_CREATE,
+];
+
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
-	[Role.USER]: [
-		Permission.USERS_VIEW_OWN,
-		Permission.USERS_UPDATE_OWN,
-
-		Permission.TICKETS_CREATE,
-		Permission.TICKETS_VIEW_OWN,
-		Permission.TICKETS_UPDATE_OWN,
-
-		Permission.ADDRESSES_VIEW_OWN,
-		Permission.ADDRESSES_MANAGE_OWN,
-
-		Permission.CART_MANAGE_OWN,
-		Permission.CART_MERGE,
-		Permission.CART_CONVERT,
-
-		Permission.SELLER_APPLICATIONS_CREATE,
-
-		Permission.ORDERS_VIEW_OWN,
-
-		Permission.CHECKOUT_PREVIEW,
-		Permission.CHECKOUT_CREATE,
-
-		Permission.REVIEWS_CREATE,
-
+	[Role.USER]: USER_PERMISSIONS,
+	[Role.SELLER]: [...USER_PERMISSIONS, Permission.SELLER_PORTAL_ACCESS],
+	[Role.SUPPORT]: [
+		...USER_PERMISSIONS,
+		Permission.TICKETS_READ,
+		Permission.TICKETS_UPDATE,
+		Permission.TICKETS_ASSIGN,
+		Permission.TICKETS_MANAGE_ALL,
+	],
+	[Role.CATALOG_MANAGER]: [
+		Permission.PRODUCTS_READ,
+		Permission.PRODUCTS_CREATE,
+		Permission.PRODUCTS_UPDATE,
+		Permission.PRODUCTS_DELETE,
+		Permission.PRODUCTS_PUBLISH,
+		Permission.PRODUCTS_ARCHIVE,
+		Permission.PRODUCTS_MANAGE_VARIANTS,
+		Permission.PRODUCTS_MANAGE_IMAGES,
+		Permission.PRODUCTS_MANAGE_ATTRIBUTES,
+		Permission.PRODUCTS_MANAGE_IDENTIFIERS,
+		Permission.CATEGORIES_READ,
+		Permission.CATEGORIES_CREATE,
+		Permission.CATEGORIES_UPDATE,
+		Permission.CATEGORIES_DELETE,
+		Permission.CATEGORIES_MANAGE_ATTRIBUTES,
+		Permission.BRANDS_READ,
+		Permission.BRANDS_CREATE,
+		Permission.BRANDS_UPDATE,
+		Permission.BRANDS_DELETE,
+		Permission.ATTRIBUTES_READ,
+		Permission.ATTRIBUTES_CREATE,
+		Permission.ATTRIBUTES_UPDATE,
+		Permission.ATTRIBUTES_DELETE,
+		Permission.ATTRIBUTES_MANAGE_OPTIONS,
 	],
 	[Role.ADMIN]: ADMIN_PERMISSIONS,
 
