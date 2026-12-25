@@ -7,9 +7,9 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import { SellerApplication } from './entities/seller-application.entity';
-import { CreateSellerApplicationDto } from './dto/seller-application.dto';
-import { UpdateSellerApplicationDto } from './dto/seller-application.dto';
-import { QuerySellerApplicationsDto } from './dto/seller-application.dto';
+import { CreateSellerApplicationDto } from './dto/create-seller-application.dto';
+import { UpdateSellerApplicationDto } from './dto/update-seller-application.dto';
+import { QuerySellerApplicationsDto } from './dto/query-seller-application.dto'; 
 
 @Injectable()
 export class SellerApplicationsService {

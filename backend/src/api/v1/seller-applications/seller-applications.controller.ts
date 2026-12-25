@@ -1,9 +1,9 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SellerApplicationsService } from './seller-applications.service';
-import { CreateSellerApplicationDto } from './dto/seller-application.dto';
-import { UpdateSellerApplicationDto } from './dto/seller-application.dto';
-import { QuerySellerApplicationsDto } from './dto/seller-application.dto';
+import { CreateSellerApplicationDto } from './dto/create-seller-application.dto';
+import { UpdateSellerApplicationDto } from './dto/update-seller-application.dto';
+import { QuerySellerApplicationsDto } from './dto/query-seller-application.dto'; 
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
 import { ParseEntityIdPipe } from '../common/pipes/parse-entity-id.pipe';
 import { Throttle } from '@nestjs/throttler';
