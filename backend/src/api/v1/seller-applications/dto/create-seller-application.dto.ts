@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsEnum, MaxLength } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateSellerApplicationDto {
@@ -34,21 +34,6 @@ export class CreateSellerApplicationDto {
 	productCount?: string;
 
 	@ApiPropertyOptional({ description: 'توضیحات', type: String })
-	@IsString()
-	@IsOptional()
-	description?: string;
-}
-
-export class UpdateSellerApplicationDto {
-	@ApiPropertyOptional({
-		description: 'وضعیت',
-		enum: ['pending', 'approved', 'rejected'],
-	})
-	@IsEnum(['pending', 'approved', 'rejected'])
-	@IsOptional()
-	status?: string;
-
-	@ApiPropertyOptional({ description: 'توضیحات' })
 	@IsString()
 	@IsOptional()
 	description?: string;

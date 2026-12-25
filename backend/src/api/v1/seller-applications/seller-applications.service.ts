@@ -1,6 +1,7 @@
 import {
 	BadRequestException,
 	ConflictException,
+	ForbiddenException,
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
@@ -9,9 +10,12 @@ import { DataSource, EntityManager, QueryFailedError, Repository } from 'typeorm
 import { SellerApplication } from './entities/seller-application.entity';
 import { Seller } from '../sellers/entities/seller.entity';
 import { Store } from '../stores/entities/store.entity';
+import { User } from '../users/entities/user.entity';
+import { Role } from '../common/enums/role.enum';
 import { StoreStatus } from '../stores/enums/store-status.enum';
 import { CreateSellerApplicationDto } from './dto/create-seller-application.dto';
 import { UpdateSellerApplicationDto } from './dto/update-seller-application.dto';
+import { UpdateOwnSellerApplicationDto } from './dto/update-own-seller-application.dto';
 import { QuerySellerApplicationsDto } from './dto/query-seller-application.dto'; 
 
 @Injectable()
@@ -86,12 +90,41 @@ export class SellerApplicationsService {
 		return this.applicationRepository.findOneBy({ userId });
 	}
 
-	async update(id: string, dto: UpdateSellerApplicationDto) {
+	async updateMine(userId: string, dto: UpdateOwnSellerApplicationDto) {
+		if (Object.keys(dto).length === 0) {
+			throw new BadRequestException('At least one editable field must be provided');
+		}
+
+		return this.dataSource.transaction(async (manager) => {
+			const applications = manager.getRepository(SellerApplication);
+			const application = await applications.findOne({
+				where: { userId },
+				lock: { mode: 'pessimistic_write' },
+			});
+			if (!application) throw new NotFoundException('Seller application not found');
+			if (application.status !== 'pending') {
+				throw new ConflictException('Only pending seller applications can be edited');
+			}
+
+			Object.assign(application, dto);
+			return applications.save(application);
+		});
+	}
+
+	async update(id: string, dto: UpdateSellerApplicationDto, reviewerId: string) {
 		if (Object.keys(dto).length === 0) {
 			throw new BadRequestException('At least one field must be provided');
 		}
 
 		return this.dataSource.transaction(async (manager) => {
+			const reviewer = await manager.getRepository(User).findOne({
+				where: { id: reviewerId },
+				lock: { mode: 'pessimistic_write' },
+			});
+			if (!reviewer || (reviewer.role !== Role.ADMIN && reviewer.role !== Role.OWNER)) {
+				throw new ForbiddenException('فقط مدیران می‌توانند درخواست فروشندگی را بررسی کنند');
+			}
+
 			const applications = manager.getRepository(SellerApplication);
 			const application = await applications.findOne({
 				where: { id },

@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SellerApplicationsService } from './seller-applications.service';
 import { CreateSellerApplicationDto } from './dto/create-seller-application.dto';
 import { UpdateSellerApplicationDto } from './dto/update-seller-application.dto';
+import { UpdateOwnSellerApplicationDto } from './dto/update-own-seller-application.dto';
 import { QuerySellerApplicationsDto } from './dto/query-seller-application.dto'; 
 import { JwtAccessGuard } from '../auth/guards/jwt-access.guard';
 import { ParseEntityIdPipe } from '../common/pipes/parse-entity-id.pipe';
@@ -27,7 +28,7 @@ export class SellerApplicationsController {
 	@Post()
 	@RequirePermissions(Permission.SELLER_APPLICATIONS_CREATE)
 	@ApiBearerAuth('jwt')
-	@ApiOperation({ summary: 'ایجاد درخواست فروشنده (فقط مدیر)' })
+	@ApiOperation({ summary: 'ثبت درخواست فروشندگی' })
 	create(
 		@Body() dto: CreateSellerApplicationDto,
 		@CurrentUser() user: AuthenticatedUser,
@@ -51,6 +52,17 @@ export class SellerApplicationsController {
 		return this.sellerApplicationsService.findByUserId(user.id);
 	}
 
+	@Patch('me')
+	@RequirePermissions(Permission.SELLER_APPLICATIONS_CREATE)
+	@ApiBearerAuth('jwt')
+	@ApiOperation({ summary: 'ویرایش درخواست فروشندگی در انتظار بررسی' })
+	updateMine(
+		@Body() dto: UpdateOwnSellerApplicationDto,
+		@CurrentUser() user: AuthenticatedUser,
+	) {
+		return this.sellerApplicationsService.updateMine(user.id, dto);
+	}
+
 	@Get(':id')
 	@RequirePermissions(Permission.SELLER_APPLICATIONS_READ)
 	@ApiBearerAuth('jwt')
@@ -66,7 +78,8 @@ export class SellerApplicationsController {
 	update(
 		@Param('id', new ParseEntityIdPipe()) id: string,
 		@Body() dto: UpdateSellerApplicationDto,
+		@CurrentUser() user: AuthenticatedUser,
 	) {
-		return this.sellerApplicationsService.update(id, dto);
+		return this.sellerApplicationsService.update(id, dto, user.id);
 	}
 }
