@@ -108,6 +108,7 @@ export class AuthService {
 		const tokenMatches = await bcrypt.compare(incomingRefreshToken, user.hashedRefreshToken);
 		if (!tokenMatches) {
 			await this.userService.updateHashedRefreshToken(id, null);
+			throw new UnauthorizedException('لطفا دوباره وارد شوید');
 		}
 
 		const tokens = await this.generateTokens(user);
